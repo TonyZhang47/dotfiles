@@ -320,7 +320,7 @@ hl.bind(mainMod .. " + semicolon", hl.dsp.exec_cmd(notion))
 --hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("supergfxctl -m Integrated"))
 --hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("supergfxctl -m Hybrid"))
 
-hl.bind(secondMod .. " + apostrophe", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
+hl.bind(secondMod .. " + apostrophe", hl.dsp.exec_cmd("/home/ping/.local/bin/hyprshutdown --post-cmd 'systemctl poweroff'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + J", hl.dsp.exec_cmd(music))
@@ -354,13 +354,13 @@ local function focusRaise(direction)
 end
 hl.bind(mainMod .. " + M", focusRaise("left"))
 hl.bind(mainMod .. " + Z", focusRaise("right"))
-hl.bind(mainMod .. " + W", focusRaise("up"))
-hl.bind(mainMod .. " + V", focusRaise("down"))
+hl.bind(mainMod .. " + V", focusRaise("up"))
+hl.bind(mainMod .. " + W", focusRaise("down"))
 
 hl.bind(secondMod .. " + M", hl.dsp.window.move({direction = "left"}))
 hl.bind(secondMod .. " + Z", hl.dsp.window.move({direction = "right"}))
-hl.bind(secondMod .. " + V", hl.dsp.window.move({direction = "down"}))
-hl.bind(secondMod .. " + W", hl.dsp.window.move({direction = "up"}))
+hl.bind(secondMod .. " + W", hl.dsp.window.move({direction = "down"}))
+hl.bind(secondMod .. " + V", hl.dsp.window.move({direction = "up"}))
 
 -- Super+arrows: same as Alt+arrows in the focused app
 -- (browser/file-manager back, forward, up a folder, open).
@@ -395,48 +395,9 @@ end
 hl.bind(mainMod .. " + N",         hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.window.move({ workspace = "special:magic" }))
 
--- Lock the session
+-- Lock the session. Shift+Super+L suspends.
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/lock.sh"))
-
--- Shift+Super suspends. Releasing the chord with no other key pressed
--- is the shortcut, so Super+Shift plus a letter still runs that bind.
-local suspendSuper = { [133] = true, [134] = true } -- Super_L, Super_R
-local suspendShift = { [50] = true, [62] = true } -- Shift_L, Shift_R
-local suspendHeld = {}
-local suspendExtra = false
-
-local function suspendMods()
-    local super, shift = false, false
-    for code, held in pairs(suspendHeld) do
-        if held and suspendSuper[code] then super = true end
-        if held and suspendShift[code] then shift = true end
-    end
-    return super, shift
-end
-
-hl.on("input.keyboard.key", function(keycode, _time, state)
-    local down = state ~= 0
-    local mod = suspendSuper[keycode] or suspendShift[keycode]
-    if not mod then
-        if down then
-            local super, shift = suspendMods()
-            if super and shift then suspendExtra = true end
-        end
-        return
-    end
-    if suspendHeld[keycode] == down then return end
-    if down then
-        suspendHeld[keycode] = true
-        return
-    end
-    local super, shift = suspendMods()
-    suspendHeld[keycode] = false
-    if super and shift and not suspendExtra then
-        hl.dispatch(hl.dsp.exec_cmd("systemctl suspend"))
-    end
-    super, shift = suspendMods()
-    if not super and not shift then suspendExtra = false end
-end)
+hl.bind(secondMod .. " + L", hl.dsp.exec_cmd("systemctl suspend"))
 
 -- Home widgets stay on the bottom layer. The F4 copy is a separate
 -- overlay and does not slide. A high order keeps that copy on top.

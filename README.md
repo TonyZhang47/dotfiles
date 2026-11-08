@@ -104,7 +104,7 @@ git pull
 
 The monitor line in `~/.config/hypr/hyprland.lua` may not match the panel. Switch to a TTY with `Ctrl+Alt+F3`, then either edit `mode` and `scale` in that file or run `./install.sh --configs` and accept the preferred mode.
 
-`Super+Shift+apostrophe` leaves Hyprland.
+`Super+Shift+apostrophe` powers off. `Super+Shift+L` suspends.
 
 ## Keybinds
 
@@ -127,13 +127,15 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | `Super+Shift+S` | Screenshot region saved to `~/Pictures/Screenshots` |
 | `Super+Alt+V` | Clipboard history |
 | `F4` | Show or hide the desktop overlay |
-| `Shift+Super`, then release | Suspend |
+| `Super+Shift+L` | Suspend |
 | `Super+apostrophe` | Close window |
-| `Super+Shift+apostrophe` | Exit Hyprland |
+| `Super+Shift+apostrophe` | Power off |
 | `Super+H` | Float |
 | `Super+B` | Fullscreen |
-| `Super+M` `Z` `W` `V` | Focus that way and raise the window |
-| `Super+Shift+M` `Z` `W` `V` | Move the window that way |
+| `Super+M` `Z` | Focus left, right and raise the window |
+| `Super+V` `W` | Focus up, down and raise the window |
+| `Super+Shift+M` `Z` | Move the window left, right |
+| `Super+Shift+V` `W` | Move the window up, down |
 | `Super+1` … `0` | Workspaces 1–10 |
 | `Super+Shift+1` … `0` | Move the window to that workspace |
 | `Super+N` | Scratchpad |
@@ -157,7 +159,7 @@ Hyprland/
 │   ├── wallpapers/         # pictures the picker shows
 │   └── systemd/user/       # wallpaper previews, hyprsunset, clipboard
 ├── home/.gtkrc-2.0         # GTK 2 theme
-├── local-bin/              # ags wrapper and hyprsunset
+├── local-bin/              # ags wrapper, hyprsunset, hyprshutdown
 ├── local-share/fonts/      # Comfortaa, used on the lock screen
 └── install.sh
 ```
