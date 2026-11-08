@@ -312,11 +312,11 @@ tune_hyprland() {
     echo "Hyprland keyboard variant set to US QWERTY."
   fi
   echo
-  echo "Monitor: the author's panel starts at 2880x1800 @ 60Hz, scale 1.5."
-  echo "On that laptop, plugging in power switches the built-in panel to 120 Hz."
+  echo "Monitor: the author's panel is 2880x1800 @ 120Hz, scale 1.5."
+  echo "On that laptop, unplugging power switches the built-in panel to 60 Hz."
   if confirm "Use this display's preferred mode and scale 1 instead?" y; then
     sed -i \
-      -e 's/mode     = "2880x1800@60"/mode     = "preferred"/' \
+      -e 's/mode     = "2880x1800@120"/mode     = "preferred"/' \
       -e 's/scale    = "1.5"/scale    = "1"/' \
       "$file"
     echo "Monitor set to preferred mode, scale 1. Edit ~/.config/hypr/hyprland.lua if the picture is the wrong size."

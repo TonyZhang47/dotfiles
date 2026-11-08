@@ -28,7 +28,7 @@ During a full install the script also asks three questions:
 
 1. **Chaotic-AUR.** AGS's libraries and Spotify are installed from Chaotic-AUR on the machine this rice came from. Saying yes adds that repo. Saying no builds the same packages with `yay`.
 2. **Keyboard.** The binds below are Dvorak. You can keep that or switch Hyprland to US QWERTY.
-3. **Monitor.** The author's panel starts at `2880x1800@60`, scale `1.5`. On that laptop, plugging in power switches the built-in screen to 120 Hz. Other machines should take the preferred mode.
+3. **Monitor.** The author's panel is `2880x1800@120`, scale `1.5`. On battery it drops to 60 Hz. Other machines should take the preferred mode.
 
 An optional prompt can install a CPU-boost-off tweak written for an ASUS laptop. Leave that off unless you want it.
 
@@ -130,9 +130,9 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | `Shift+Super`, then release | Suspend |
 | `Super+apostrophe` | Close window |
 | `Super+Shift+apostrophe` | Exit Hyprland |
-| `Super+X` | Float |
-| `Super+F` or `Super+B` | Fullscreen |
-| `Super+M` `Z` `W` `V` | Focus left, right, up, down |
+| `Super+H` | Float |
+| `Super+B` | Fullscreen |
+| `Super+M` `Z` `W` `V` | Focus that way and raise the window |
 | `Super+Shift+M` `Z` `W` `V` | Move the window that way |
 | `Super+1` … `0` | Workspaces 1–10 |
 | `Super+Shift+1` … `0` | Move the window to that workspace |
