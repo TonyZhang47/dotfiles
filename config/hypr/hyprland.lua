@@ -18,7 +18,7 @@
 -- and back to 120 Hz while charging.
 hl.monitor({
     output   = "",
-    mode     = "2880x1800@60",
+    mode     = "2880x1800@120",
     position = "auto",
     scale    = "1.5",
 })
@@ -42,8 +42,7 @@ local fileManager = "nemo"
 local browser = "firefox-developer-edition"
 local music = "spotify"
 local notion = "firefox-developer-edition https://calendar.notion.so/"
-
-local launcher        = "rofi -show drun -show-icons"
+local launcher = "rofi -show drun -show-icons"
 local runner = "rofi -show run"
 
 
@@ -305,16 +304,6 @@ hl.device({
 ---- KEYBINDINGS ----
 ---------------------
 
---bind = CTRL, 1, workspace, 1
---bind = CTRL, 2, workspace, 2
---bind = CTRL, 3, workspace, 3
---bind = CTRL, 4, workspace, 4
---bind = CTRL, 5, workspace, 5
---bind = CTRL, 6, workspace, 6
---bind = CTRL, 7, workspace, 7
---bind = CTRL, 8, workspace, 8
---bind = CTRL, 9, workspace, 9
-
 
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 local secondMod = "SUPER + SHIFT"
@@ -337,8 +326,7 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + J", hl.dsp.exec_cmd(music))
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(launcher))
 hl.bind(secondMod .. " + SPACE", hl.dsp.exec_cmd(runner))
-hl.bind(mainMod .. " + X", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+hl.bind(mainMod .. " + H", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + B", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
@@ -356,16 +344,23 @@ hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggl
 -- Clipboard history. Super+V is still focus-down.
 hl.bind("SUPER + ALT + V", hl.dsp.exec_cmd("/home/ping/.config/hypr/scripts/clip-history.py pick"))
 
--- Move focus with Super + M/Z/W/V. Super+arrows stay for in-app history.
-hl.bind(mainMod .. " + M",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + Z", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + W",    hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + V",  hl.dsp.focus({ direction = "down" }))
+-- Super + M/Z/W/V focuses that way and raises the window to the front.
+-- Super+arrows stay for in-app history.
+local function focusRaise(direction)
+    return function()
+        hl.dispatch(hl.dsp.focus({ direction = direction }))
+        hl.dispatch(hl.dsp.window.bring_to_top())
+    end
+end
+hl.bind(mainMod .. " + M", focusRaise("left"))
+hl.bind(mainMod .. " + Z", focusRaise("right"))
+hl.bind(mainMod .. " + W", focusRaise("up"))
+hl.bind(mainMod .. " + V", focusRaise("down"))
 
 hl.bind(secondMod .. " + M", hl.dsp.window.move({direction = "left"}))
 hl.bind(secondMod .. " + Z", hl.dsp.window.move({direction = "right"}))
-hl.bind(secondMod .. " + W", hl.dsp.window.move({direction = "up"}))
 hl.bind(secondMod .. " + V", hl.dsp.window.move({direction = "down"}))
+hl.bind(secondMod .. " + W", hl.dsp.window.move({direction = "up"}))
 
 -- Super+arrows: same as Alt+arrows in the focused app
 -- (browser/file-manager back, forward, up a folder, open).
@@ -445,16 +440,20 @@ end)
 
 -- Home widgets stay on the bottom layer. The F4 copy is a separate
 -- overlay and does not slide. A high order keeps that copy on top.
+-- layersIn is a slide. no_anim still starts that slide for one frame,
+-- which is the flick when the home set maps as fullscreen ends.
 hl.layer_rule({
     name = "desk-still",
     match = { namespace = "^ags-desk$" },
     no_anim = true,
+    animation = "fade",
 })
 
 hl.layer_rule({
     name = "desk-overlay",
     match = { namespace = "^ags-overlay$" },
     no_anim = true,
+    animation = "fade",
     order = 100,
 })
 
@@ -613,11 +612,11 @@ local suppressMaximizeRule = hl.window_rule({
 })
 -- suppressMaximizeRule:set_enabled(false)
 
--- Apps tile so two windows sit side by side. Super+F and Super+B are real
+-- Apps tile so two windows sit side by side. Super+B is real
 -- fullscreen (no gaps). Empty-class XWayland helpers stay unmatched.
 
 -- New GUI windows open floating and centered, about half the screen.
--- Super+X tiles them side by side.
+-- Super+H tiles them side by side.
 hl.window_rule({
     name  = "spawn-float",
     match = { class = ".+" },
