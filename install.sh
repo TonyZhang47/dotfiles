@@ -264,10 +264,11 @@ copy_configs() {
   mkdir -p "$HOME/.local/bin" "$HOME/.local/share/fonts"
   cp -a "$ROOT/local-bin/ags" "$HOME/.local/bin/ags"
   cp -a "$ROOT/local-bin/hyprsunset" "$HOME/.local/bin/hyprsunset"
+  cp -a "$ROOT/local-bin/hyprshutdown" "$HOME/.local/bin/hyprshutdown"
   cp -a "$ROOT/local-share/fonts/." "$HOME/.local/share/fonts/"
   rewrite_home
   tune_hyprland
-  chmod +x "$HOME/.local/bin/ags" "$HOME/.local/bin/hyprsunset"
+  chmod +x "$HOME/.local/bin/ags" "$HOME/.local/bin/hyprsunset" "$HOME/.local/bin/hyprshutdown"
   find "$HOME/.config/ags/scripts" "$HOME/.config/hypr/scripts" "$HOME/.config/rice" \
     -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} +
   command -v fc-cache >/dev/null && fc-cache -f >/dev/null || true
@@ -358,7 +359,7 @@ Super+comma opens Kitty. Super+E opens Nemo. Super+Space opens Rofi.
 Super+Shift+T picks a wallpaper. Wallpapers live in ~/.config/wallpapers.
 Super+C toggles the idle lock. Super+R toggles warm light. Super+L locks.
 F4 shows or hides the desktop overlay. Super+Alt+V opens clipboard history.
-Release Shift+Super, with no other key, to suspend.
+Super+Shift+L suspends. Super+Shift+apostrophe powers off.
 
 The binds are written for Dvorak unless you switched the layout during install.
 EOF

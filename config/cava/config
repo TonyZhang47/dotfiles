@@ -21,11 +21,11 @@ noise_reduction = 77
 
 [color]
 gradient = 1
-gradient_color_1 = '#63bbc8'
-gradient_color_2 = '#a9c1e1'
-gradient_color_3 = '#eac3df'
-gradient_color_4 = '#aebfb3'
-gradient_color_5 = '#c5ad5b'
-gradient_color_6 = '#d2a67f'
-gradient_color_7 = '#dd9ea8'
-gradient_color_8 = '#dba099'
+gradient_color_1 = '#6ec0cc'
+gradient_color_2 = '#b0c6e3'
+gradient_color_3 = '#edcbe2'
+gradient_color_4 = '#ccbdb4'
+gradient_color_5 = '#c9b265'
+gradient_color_6 = '#d5ac87'
+gradient_color_7 = '#dfa4ad'
+gradient_color_8 = '#dda69f'
