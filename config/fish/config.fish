@@ -10,18 +10,20 @@ end
 set -g fish_greeting ""
 
 # --- Syntax Highlighting ---
-# These name kitty's ANSI slots, which are rewritten from the wallpaper.
-# Bright black is the muted wallpaper tone. Quotes stay yellow so a commit
-# message cannot blend into the background.
+# Named colors follow kitty's wallpaper slots. Paths and the other slots that
+# used to be cyan/blue are pinned to the scheme's peach and mauve so they sit
+# with the tan prompt instead of reading as a cold accent. Quotes stay yellow
+# so a commit message cannot blend into the background.
 set -g fish_color_normal normal
 set -g fish_color_command white --bold
-set -g fish_color_param cyan
+set -g fish_color_param d5ac87
+set -g fish_color_valid_path --underline d5ac87
 set -g fish_color_keyword magenta
 set -g fish_color_quote yellow
-set -g fish_color_redirection brcyan
-set -g fish_color_end blue
+set -g fish_color_redirection edcbe2
+set -g fish_color_end c9b265
 set -g fish_color_operator brmagenta
-set -g fish_color_escape brblue
+set -g fish_color_escape edcbe2
 set -g fish_color_comment brblack
 set -g fish_color_autosuggestion brblack
 set -g fish_color_selection white --background=brblack

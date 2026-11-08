@@ -190,23 +190,23 @@
 
 # BEGIN RICE COLORS
 [colors]
-table_header_color = "#c3bec6"
-widget_title_color = "#ccc9ce"
-avg_cpu_color = "#c3bec6"
-cpu_core_colors = ["#c3bec6", "#bcb6bf", "#80d3a7", "#f1d7e9", "#ccc9ce", "#e2b2ac"]
-ram_color = "#c3bec6"
-swap_color = "#bcb6bf"
-arc_color = "#80d3a7"
-gpu_core_colors = ["#80d3a7", "#c3bec6", "#e2b2ac"]
-rx_color = "#80d3a7"
-tx_color = "#c3bec6"
-border_color = "#4d4f69"
-highlighted_border_color = "#c3bec6"
-text_color = "#ccc9ce"
-selected_text_color = "#2e2f3f"
-selected_bg_color = "#ccc9ce"
-graph_color = "#b3acb8"
-high_battery_color = "#80d3a7"
-medium_battery_color = "#c3bec6"
-low_battery_color = "#e2b2ac"
+table_header_color = "#9db7a4"
+widget_title_color = "#aebfb3"
+avg_cpu_color = "#9db7a4"
+cpu_core_colors = ["#9db7a4", "#93b19b", "#60c791", "#eac3df", "#aebfb3", "#dba099"]
+ram_color = "#9db7a4"
+swap_color = "#93b19b"
+arc_color = "#60c791"
+gpu_core_colors = ["#60c791", "#9db7a4", "#dba099"]
+rx_color = "#60c791"
+tx_color = "#9db7a4"
+border_color = "#464b55"
+highlighted_border_color = "#9db7a4"
+text_color = "#aebfb3"
+selected_text_color = "#222429"
+selected_bg_color = "#aebfb3"
+graph_color = "#87a88f"
+high_battery_color = "#60c791"
+medium_battery_color = "#9db7a4"
+low_battery_color = "#dba099"
 # END RICE COLORS

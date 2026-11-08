@@ -1,7 +1,7 @@
 [options]
-background = 2e2f3f
-overlay_text_color = ccc9ce
+background = 222429
+overlay_text_color = aebfb3
 overlay_text_alpha = ee
-overlay_background_color = 2e2f3f
+overlay_background_color = 222429
 overlay_background_alpha = cc
 overlay_font = Iosevka Nerd Font:11

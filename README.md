@@ -49,7 +49,7 @@ Spotify's login and editor, browser, and git profiles are not in this repo. Log 
 | Piece | Choice |
 | --- | --- |
 | Window manager | Hyprland, configured in Lua. Dwindle layout, blur, gaps, rounded corners |
-| Desktop | AGS clock, calendar, and stats. Hold Super and Ctrl to raise the clock |
+| Desktop | AGS clock, calendar, and stats. `F4` shows or hides the overlay copy |
 | Terminal | Kitty, JetBrainsMono Nerd Font |
 | Launcher | Rofi |
 | Files | Nemo (`Super+E`). Thunar config is included as well |
@@ -126,7 +126,8 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | `Super+S` | Screenshot region to the clipboard |
 | `Super+Shift+S` | Screenshot region saved to `~/Pictures/Screenshots` |
 | `Super+Alt+V` | Clipboard history |
-| `Super+Ctrl`, held | Raise the clock above windows |
+| `F4` | Show or hide the desktop overlay |
+| `Shift+Super`, then release | Suspend |
 | `Super+apostrophe` | Close window |
 | `Super+Shift+apostrophe` | Exit Hyprland |
 | `Super+X` | Float |

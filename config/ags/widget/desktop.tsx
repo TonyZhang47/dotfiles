@@ -4,14 +4,18 @@ import { Astal, Gtk } from "ags/gtk4"
 import { With } from "ags"
 import { createPoll } from "ags/time"
 import app from "ags/gtk4/app"
-import { exec } from "ags/process"
-import { SCRIPTS, jsonPoll, numPoll, type Clock, type Weather } from "../lib"
+import { SCRIPTS, jsonPoll, numPoll, type Weather } from "../lib"
 
-const clock = jsonPoll<Clock>(
-    { hms: "--:--", day: "", date: "" },
-    1000,
-    `"${SCRIPTS}/panel-clock.sh"`,
-)
+function deskTime() {
+    const d = new Date()
+    const pad = (n: number, w = 2) => String(n).padStart(w, "0")
+    return {
+        hm: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+        fine: `:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`,
+    }
+}
+
+const clock = createPoll(deskTime(), 16, deskTime)
 const weather = jsonPoll<Weather>(
     { icon: "☁", temp: "--", temp_c: "--", text: "", city: "" },
     60000,
@@ -38,51 +42,60 @@ function buildCalendar(): DeskCal {
     }
 }
 
-const deskWindows: Gtk.Window[] = []
-let revealing = false
+// Two copies. The home set stays on the bottom layer, under windows.
+// F4 only shows and hides the overlay copy. It never moves the home set,
+// because mapping that layer during fullscreen leaves it invisible.
+const HOME_NAMES = ["home-cal", "home-clock", "home-info"]
+const OVER_NAMES = ["over-cal", "over-clock", "over-info"]
+let homeShown = false
+let deskSeq = 0
 
-// Hyprland only fades the top layer back in after fullscreen. A bottom
-// layer mapped during fullscreen stays at alpha 0, so remap once the
-// fullscreen window is gone.
-function revealAfterFullscreen() {
-    if (revealing) return
-    let covered = false
+function overlayWanted() {
     try {
-        covered = /hasfullscreen:\s*1/.test(exec(["hyprctl", "activeworkspace"]))
-    } catch (err) {
-        printerr(`desk fullscreen: ${err}`)
-        return
+        const path = `${GLib.get_user_runtime_dir()}/desk-overlay`
+        const [ok, bytes] = GLib.file_get_contents(path)
+        if (!ok || !bytes) return true
+        return new TextDecoder().decode(bytes).trim() !== "0"
+    } catch {
+        return true
     }
-    if (!covered) return
+}
 
-    revealing = true
-    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 700, () => {
-        try {
-            if (/hasfullscreen:\s*1/.test(exec(["hyprctl", "activeworkspace"])))
-                return GLib.SOURCE_CONTINUE
-        } catch {
-            return GLib.SOURCE_CONTINUE
-        }
-        revealing = false
-        for (const win of deskWindows) win.set_visible(false)
-        GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-            for (const win of deskWindows) win.set_visible(true)
-            return GLib.SOURCE_REMOVE
-        })
+function paint(names: string[], shown: boolean) {
+    for (const name of names) {
+        const win = app.get_window(name)
+        if (!win || win.visible === shown) continue
+        win.set_visible(shown)
+    }
+}
+
+// Super+click shrinks a tiled or fullscreen window and the home layer
+// shows through the gap. Take only that copy down for the drag.
+export function setDeskHold() {
+    deskSeq++
+    paint(HOME_NAMES, false)
+}
+
+export function setDeskShow() {
+    const n = ++deskSeq
+    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 220, () => {
+        if (n !== deskSeq) return GLib.SOURCE_REMOVE
+        homeShown = true
+        paint(HOME_NAMES, true)
         return GLib.SOURCE_REMOVE
     })
 }
 
-// Super+Ctrl hold. The clock lives under windows; lift it above them
-// until either modifier is released. Change the layer in place. Hiding
-// the surface to retarget it plays the open animation, which flashes the clock.
-let clockRaised = false
-export function setClockRaised(raised: boolean) {
-    const win = app.get_window("desk-clock")
-    if (!win || raised === clockRaised) return
-    clockRaised = raised
-    win.set_layer(raised ? Astal.Layer.OVERLAY : Astal.Layer.BOTTOM)
-    if (!raised) revealAfterFullscreen()
+// First map of the home set. Hyprland calls this only when nothing is fullscreen.
+export function setHomeShow() {
+    if (homeShown) return
+    homeShown = true
+    deskSeq++
+    paint(HOME_NAMES, true)
+}
+
+export function setOverlay(on: boolean) {
+    paint(OVER_NAMES, on)
 }
 
 function passClicks(win: Gtk.Window) {
@@ -99,19 +112,20 @@ function passClicks(win: Gtk.Window) {
     win.connect("map", apply)
 }
 
-function shell(name: string, anchor: number, margins: {
-    top?: number
-    bottom?: number
-    left?: number
-    right?: number
-}) {
+function shell(
+    name: string,
+    namespace: string,
+    layer: Astal.Layer,
+    anchor: number,
+    margins: { top?: number; bottom?: number; left?: number; right?: number },
+    shown: boolean,
+) {
     return {
         name,
-        namespace: "ags-desk",
+        namespace,
         application: app,
         exclusivity: Astal.Exclusivity.IGNORE,
-        // Bottom sits above the wallpaper and below application windows.
-        layer: Astal.Layer.BOTTOM,
+        layer,
         keymode: Astal.Keymode.NONE,
         anchor,
         marginTop: margins.top ?? 0,
@@ -120,101 +134,97 @@ function shell(name: string, anchor: number, margins: {
         marginRight: margins.right ?? 0,
         visible: false,
         $: (self: Gtk.Window) => {
-            self.set_layer(Astal.Layer.BOTTOM)
+            self.set_layer(layer)
             passClicks(self)
-            deskWindows.push(self)
-            self.set_visible(true)
+            if (shown) self.set_visible(true)
         },
     }
+}
+
+function CalendarPane({ cal }: { cal: ReturnType<typeof createPoll<DeskCal>> }) {
+    return (
+        <With value={cal}>
+            {(c) => (
+                <box cssClasses={["desk-cal"]} orientation={Gtk.Orientation.VERTICAL} spacing={2} halign={Gtk.Align.START}>
+                    {c.days.map((day) => (
+                        <box halign={Gtk.Align.START} spacing={8}>
+                            <label
+                                cssClasses={day.today ? ["desk-date-num"] : ["desk-day"]}
+                                halign={Gtk.Align.CENTER}
+                                xalign={0.5}
+                                widthRequest={56}
+                                label={String(day.n)}
+                            />
+                            {day.today && (
+                                <box orientation={Gtk.Orientation.VERTICAL} valign={Gtk.Align.CENTER}>
+                                    <label cssClasses={["desk-date-text"]} halign={Gtk.Align.START} xalign={0} label={c.month} />
+                                    <label cssClasses={["desk-date-text"]} halign={Gtk.Align.START} xalign={0} label={c.weekday} />
+                                </box>
+                            )}
+                        </box>
+                    ))}
+                </box>
+            )}
+        </With>
+    )
+}
+
+function ClockPane({ user }: { user: string }) {
+    return (
+        <box orientation={Gtk.Orientation.VERTICAL} halign={Gtk.Align.END}>
+            <label cssClasses={["desk-user"]} halign={Gtk.Align.END} xalign={1} label={user} />
+            <box halign={Gtk.Align.END}>
+                <label cssClasses={["desk-clock"]} halign={Gtk.Align.END} xalign={1} label={clock((c) => c.hm)} />
+                <label
+                    cssClasses={["desk-clock-fine"]}
+                    halign={Gtk.Align.END}
+                    valign={Gtk.Align.END}
+                    xalign={1}
+                    label={clock((c) => c.fine)}
+                />
+            </box>
+        </box>
+    )
+}
+
+function InfoPane() {
+    return (
+        <box cssClasses={["desk-info"]} halign={Gtk.Align.END}>
+            <box spacing={18} halign={Gtk.Align.END}>
+                <box orientation={Gtk.Orientation.VERTICAL} halign={Gtk.Align.END}>
+                    <label cssClasses={["desk-temp"]} halign={Gtk.Align.END} label={weather((w) => w.temp_c)} />
+                    <label cssClasses={["desk-muted"]} halign={Gtk.Align.END} label={weather((w) => w.text)} />
+                    <label cssClasses={["desk-muted"]} halign={Gtk.Align.END} label={weather((w) => w.city)} />
+                </box>
+                <box orientation={Gtk.Orientation.VERTICAL} spacing={4}>
+                    <label cssClasses={["desk-stat", "desk-cpu"]} halign={Gtk.Align.START} label={cpu((v) => `CPU: ${v}%`)} />
+                    <label cssClasses={["desk-stat", "desk-ram"]} halign={Gtk.Align.START} label={memory((v) => `RAM: ${v}%`)} />
+                    <label cssClasses={["desk-stat", "desk-disk"]} halign={Gtk.Align.START} label={disk((v) => `Disk: ${v}%`)} />
+                    <label cssClasses={["desk-stat", "desk-battery"]} halign={Gtk.Align.START} label={battery((v) => `Battery: ${v}%`)} />
+                </box>
+            </box>
+        </box>
+    )
 }
 
 export function Desktop() {
     const user = GLib.get_user_name()
     const cal = createPoll(buildCalendar(), 60 * 1000, () => buildCalendar())
-
-    const windows = [
-        <window {...shell("desk-cal", Astal.WindowAnchor.LEFT, { left: 28 })}>
-            <With value={cal}>
-                {(c) => (
-                    <box cssClasses={["desk-cal"]} orientation={Gtk.Orientation.VERTICAL} spacing={2} halign={Gtk.Align.START}>
-                        {c.days.map((day) => (
-                            <box halign={Gtk.Align.START} spacing={8}>
-                                <label
-                                    cssClasses={day.today ? ["desk-date-num"] : ["desk-day"]}
-                                    halign={Gtk.Align.CENTER}
-                                    xalign={0.5}
-                                    widthRequest={56}
-                                    label={String(day.n)}
-                                />
-                                {day.today && (
-                                    <box orientation={Gtk.Orientation.VERTICAL} valign={Gtk.Align.CENTER}>
-                                        <label cssClasses={["desk-date-text"]} halign={Gtk.Align.START} xalign={0} label={c.month} />
-                                        <label cssClasses={["desk-date-text"]} halign={Gtk.Align.START} xalign={0} label={c.weekday} />
-                                    </box>
-                                )}
-                            </box>
-                        ))}
-                    </box>
-                )}
-            </With>
-        </window>,
-        <window {...shell("desk-clock", Astal.WindowAnchor.TOP | Astal.WindowAnchor.RIGHT, { top: 22, right: 28 })}>
-            <box orientation={Gtk.Orientation.VERTICAL} halign={Gtk.Align.END} widthRequest={250}>
-                <label cssClasses={["desk-user"]} halign={Gtk.Align.END} xalign={1} label={user} />
-                <label
-                    cssClasses={["desk-clock"]}
-                    halign={Gtk.Align.END}
-                    xalign={1}
-                    label={clock((c) => c.hms.slice(0, 5))}
-                />
-            </box>
-        </window>,
-        <window {...shell("desk-info", Astal.WindowAnchor.BOTTOM | Astal.WindowAnchor.RIGHT, { bottom: 28, right: 28 })}>
-            <box cssClasses={["desk-info"]} halign={Gtk.Align.END}>
-                <box spacing={18} halign={Gtk.Align.END}>
-                    <box orientation={Gtk.Orientation.VERTICAL} halign={Gtk.Align.END}>
-                        <label
-                            cssClasses={["desk-temp"]}
-                            halign={Gtk.Align.END}
-                            label={weather((w) => w.temp_c)}
-                        />
-                        <label
-                            cssClasses={["desk-muted"]}
-                            halign={Gtk.Align.END}
-                            label={weather((w) => w.text)}
-                        />
-                        <label
-                            cssClasses={["desk-muted"]}
-                            halign={Gtk.Align.END}
-                            label={weather((w) => w.city)}
-                        />
-                    </box>
-                    <box orientation={Gtk.Orientation.VERTICAL} spacing={4}>
-                        <label
-                            cssClasses={["desk-stat", "desk-cpu"]}
-                            halign={Gtk.Align.START}
-                            label={cpu((v) => `CPU: ${v}%`)}
-                        />
-                        <label
-                            cssClasses={["desk-stat", "desk-ram"]}
-                            halign={Gtk.Align.START}
-                            label={memory((v) => `RAM: ${v}%`)}
-                        />
-                        <label
-                            cssClasses={["desk-stat", "desk-disk"]}
-                            halign={Gtk.Align.START}
-                            label={disk((v) => `Disk: ${v}%`)}
-                        />
-                        <label
-                            cssClasses={["desk-stat", "desk-battery"]}
-                            halign={Gtk.Align.START}
-                            label={battery((v) => `Battery: ${v}%`)}
-                        />
-                    </box>
-                </box>
-            </box>
-        </window>,
+    const over = overlayWanted()
+    const copies = [
+        { prefix: "home", namespace: "ags-desk", layer: Astal.Layer.BOTTOM, shown: false },
+        { prefix: "over", namespace: "ags-overlay", layer: Astal.Layer.OVERLAY, shown: over },
     ]
-    revealAfterFullscreen()
-    return windows
+
+    return copies.flatMap((copy) => [
+        <window {...shell(`${copy.prefix}-cal`, copy.namespace, copy.layer, Astal.WindowAnchor.LEFT, { left: 28 }, copy.shown)}>
+            <CalendarPane cal={cal} />
+        </window>,
+        <window {...shell(`${copy.prefix}-clock`, copy.namespace, copy.layer, Astal.WindowAnchor.TOP | Astal.WindowAnchor.RIGHT, { top: 22, right: 28 }, copy.shown)}>
+            <ClockPane user={user} />
+        </window>,
+        <window {...shell(`${copy.prefix}-info`, copy.namespace, copy.layer, Astal.WindowAnchor.BOTTOM | Astal.WindowAnchor.RIGHT, { bottom: 28, right: 28 }, copy.shown)}>
+            <InfoPane />
+        </window>,
+    ])
 }

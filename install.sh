@@ -357,7 +357,8 @@ Run fish, or change it with:  chsh -s /usr/bin/fish
 Super+comma opens Kitty. Super+E opens Nemo. Super+Space opens Rofi.
 Super+Shift+T picks a wallpaper. Wallpapers live in ~/.config/wallpapers.
 Super+C toggles the idle lock. Super+R toggles warm light. Super+L locks.
-Hold Super and Ctrl to raise the clock. Super+Alt+V opens clipboard history.
+F4 shows or hides the desktop overlay. Super+Alt+V opens clipboard history.
+Release Shift+Super, with no other key, to suspend.
 
 The binds are written for Dvorak unless you switched the layout during install.
 EOF
