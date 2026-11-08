@@ -5,7 +5,7 @@ import { exec } from "ags/process"
 import { monitorFile, readFile, writeFile } from "ags/file"
 import { CONFIG } from "./lib"
 import { ControlCenter } from "./widget/control-center"
-import { Desktop, setClockRaised } from "./widget/desktop"
+import { Desktop, setDeskHold, setDeskShow, setHomeShow, setOverlay } from "./widget/desktop"
 import { Wallpaper } from "./widget/wallpaper"
 
 const WINDOWS = ["control-center", "wallpaper"] as const
@@ -55,8 +55,11 @@ function applyToggleFile() {
 app.start({
     css: `${CONFIG}/style.css`,
     requestHandler(argv, res) {
-        if (argv.includes("clock-raise")) setClockRaised(true)
-        else if (argv.includes("clock-lower")) setClockRaised(false)
+        if (argv.includes("overlay-on")) setOverlay(true)
+        else if (argv.includes("overlay-off")) setOverlay(false)
+        else if (argv.includes("home-show")) setHomeShow()
+        else if (argv.includes("desk-hold")) setDeskHold()
+        else if (argv.includes("desk-show")) setDeskShow()
         else {
             const name = argv.find((a) => WINDOWS.includes(a as (typeof WINDOWS)[number]))
             if (name) toggleNamed(name)

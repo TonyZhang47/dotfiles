@@ -1,9 +1,9 @@
 :root {
-  --rice-bg: #2e2f3f;
-  --rice-bg-2: #3e3f54;
-  --rice-bg-3: #494b64;
-  --rice-muted: #b3acb8;
-  --rice-fg: #ccc9ce;
-  --rice-accent: #c3bec6;
-  --rice-border: #4d4f69;
+  --rice-bg: #222429;
+  --rice-bg-2: #33363d;
+  --rice-bg-3: #3f434c;
+  --rice-muted: #87a88f;
+  --rice-fg: #aebfb3;
+  --rice-accent: #9db7a4;
+  --rice-border: #464b55;
 }

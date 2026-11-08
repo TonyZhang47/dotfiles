@@ -143,7 +143,9 @@ hl.config({
         rounding = 14,
 
         active_opacity   = 1.0,
-        inactive_opacity = 0.9,
+        -- Stay fully opaque. A fade to 0.9 shows the desktop overlay
+        -- through the window and blinks it when a drag starts.
+        inactive_opacity = 1.0,
 
         blur = {
             enabled         = true,
@@ -152,7 +154,9 @@ hl.config({
             size            = 5,
             passes          = 2,
             ignore_opacity  = true,
-            new_optimizations = true,
+            -- The cached blur buffer is cleared for a frame when a
+            -- window moves, which blinks the overlay underneath.
+            new_optimizations = false,
         },
 
         shadow = {
@@ -350,7 +354,6 @@ hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggl
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle-warm-light.sh"))
 
 -- Clipboard history. Super+V is still focus-down.
--- Super+Ctrl is the clock hold, so this stays on Alt.
 hl.bind("SUPER + ALT + V", hl.dsp.exec_cmd("/home/ping/.config/hypr/scripts/clip-history.py pick"))
 
 -- Move focus with Super + M/Z/W/V. Super+arrows stay for in-app history.
@@ -400,31 +403,139 @@ hl.bind(mainMod .. " + SHIFT + N", hl.dsp.window.move({ workspace = "special:mag
 -- Lock the session
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/lock.sh"))
 
--- Hold Super and Ctrl (either side, any order) to lift the top-right
--- clock above the front window. Releasing either key puts it back.
-local clockRaised = false
-local clockHeld = {}
-local clockSuper = { [133] = true, [134] = true } -- Super_L, Super_R
-local clockCtrl = { [37] = true, [105] = true } -- Control_L, Control_R
+-- Shift+Super suspends. Releasing the chord with no other key pressed
+-- is the shortcut, so Super+Shift plus a letter still runs that bind.
+local suspendSuper = { [133] = true, [134] = true } -- Super_L, Super_R
+local suspendShift = { [50] = true, [62] = true } -- Shift_L, Shift_R
+local suspendHeld = {}
+local suspendExtra = false
 
-local function syncClockLayer()
-    local super, ctrl = false, false
-    for code, down in pairs(clockHeld) do
-        if down and clockSuper[code] then super = true end
-        if down and clockCtrl[code] then ctrl = true end
+local function suspendMods()
+    local super, shift = false, false
+    for code, held in pairs(suspendHeld) do
+        if held and suspendSuper[code] then super = true end
+        if held and suspendShift[code] then shift = true end
     end
-    local want = super and ctrl
-    if want == clockRaised then return end
-    clockRaised = want
-    local arg = want and "clock-raise" or "clock-lower"
-    hl.dispatch(hl.dsp.exec_cmd("/home/ping/.local/bin/ags request " .. arg))
+    return super, shift
 end
 
 hl.on("input.keyboard.key", function(keycode, _time, state)
-    if not clockSuper[keycode] and not clockCtrl[keycode] then return end
-    clockHeld[keycode] = state ~= 0
-    syncClockLayer()
+    local down = state ~= 0
+    local mod = suspendSuper[keycode] or suspendShift[keycode]
+    if not mod then
+        if down then
+            local super, shift = suspendMods()
+            if super and shift then suspendExtra = true end
+        end
+        return
+    end
+    if suspendHeld[keycode] == down then return end
+    if down then
+        suspendHeld[keycode] = true
+        return
+    end
+    local super, shift = suspendMods()
+    suspendHeld[keycode] = false
+    if super and shift and not suspendExtra then
+        hl.dispatch(hl.dsp.exec_cmd("systemctl suspend"))
+    end
+    super, shift = suspendMods()
+    if not super and not shift then suspendExtra = false end
 end)
+
+-- Home widgets stay on the bottom layer. The F4 copy is a separate
+-- overlay and does not slide. A high order keeps that copy on top.
+hl.layer_rule({
+    name = "desk-still",
+    match = { namespace = "^ags-desk$" },
+    no_anim = true,
+})
+
+hl.layer_rule({
+    name = "desk-overlay",
+    match = { namespace = "^ags-overlay$" },
+    no_anim = true,
+    order = 100,
+})
+
+-- F4 toggles the overlay copy. Login starts with it on.
+-- The flag lives in the runtime dir so a Hyprland reload keeps the
+-- choice, and a reboot starts over with the overlay on.
+local deskStatePath = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/desk-overlay"
+
+local function deskRequest(arg)
+    return "/home/ping/.local/bin/ags request " .. arg .. " >/dev/null 2>&1"
+end
+
+local function readDeskRaised()
+    local f = io.open(deskStatePath, "r")
+    if not f then return true end
+    local line = f:read("*l")
+    f:close()
+    return line ~= "0"
+end
+
+local function writeDeskRaised(raised)
+    local f = io.open(deskStatePath, "w")
+    if not f then return end
+    f:write(raised and "1\n" or "0\n")
+    f:close()
+end
+
+-- A real fullscreen window (not maximized) makes Hyprland map a new
+-- bottom-layer surface at alpha 0, and that alpha never comes back.
+local function anyFullscreen()
+    local ok, wins = pcall(hl.get_windows)
+    if not ok or type(wins) ~= "table" then return false end
+    for _, w in pairs(wins) do
+        local readOk, fs = pcall(function() return w.fullscreen end)
+        if readOk and fs == 2 then return true end
+    end
+    return false
+end
+
+local function pushOverlay()
+    local arg = readDeskRaised() and "overlay-on" or "overlay-off"
+    hl.dispatch(hl.dsp.exec_cmd(deskRequest(arg)))
+end
+
+local function showHome()
+    if anyFullscreen() then return end
+    hl.dispatch(hl.dsp.exec_cmd(deskRequest("home-show")))
+end
+
+local deskHidden = false
+
+local function showDesk()
+    if not deskHidden then return end
+    -- Mapping the home set back while a window is still fullscreen
+    -- leaves it at alpha 0. Wait until fullscreen is gone.
+    if anyFullscreen() then return end
+    deskHidden = false
+    hl.dispatch(hl.dsp.exec_cmd(deskRequest("desk-show")))
+end
+
+hl.bind("F4", function()
+    writeDeskRaised(not readDeskRaised())
+    pushOverlay()
+end)
+
+hl.on("window.fullscreen", function()
+    showHome()
+    showDesk()
+end)
+
+hl.timer(function()
+    showHome()
+    pushOverlay()
+end, { timeout = 800, type = "oneshot" })
+
+local function activeWindow()
+    if hl.get_active_window == nil then return nil end
+    local ok, w = pcall(hl.get_active_window)
+    if not ok then return nil end
+    return w
+end
 
 -- Alt+Tab: Windows tap — last two windows on this desktop.
 -- Super+Tab: Windows Task View — every window on every desktop.
@@ -436,7 +547,38 @@ hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 
 -- Super + click drag moves. Super + Shift + click drag resizes.
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
+-- Floor the float size at the current window so the drag pickup cannot
+-- scale a tiled window down and open a gap over the desk widgets.
+local dragCover = hl.window_rule({
+    name = "drag-keep-cover",
+    match = { class = ".*", float = false },
+    min_size = { "window_w", "window_h" },
+})
+dragCover:set_enabled(false)
+
+local function dragUncoversDesk()
+    local w = activeWindow()
+    if w == nil then return false end
+    if type(w.fullscreen) == "number" and w.fullscreen ~= 0 then return true end
+    return not w.floating
+end
+
+hl.bind(mainMod .. " + mouse:272", function()
+    local uncover = dragUncoversDesk()
+    if uncover then
+        pcall(function() dragCover:set_enabled(true) end)
+        -- Sync so the widgets are already undrawn on the frame the window shrinks.
+        deskHidden = true
+        os.execute(deskRequest("desk-hold"))
+    end
+    hl.dispatch(hl.dsp.window.drag())
+    if uncover then
+        pcall(function() dragCover:set_enabled(false) end)
+    end
+end, { mouse = true })
+hl.bind(mainMod .. " + mouse:272", showDesk, { release = true })
+-- Super can be released before the button. This still puts the widgets back.
+hl.bind("mouse:272", showDesk, { release = true, non_consuming = true })
 hl.bind(secondMod .. " + mouse:272", hl.dsp.window.resize(), { mouse = true })
 
 -- Laptop multimedia keys for volume and LCD brightness
