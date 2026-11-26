@@ -7,12 +7,14 @@ return {
       local json_path = vim.fn.expand("~/.config/nvim/colors/lush-colors.json")
       local file = io.open(json_path, "r")
       local fallback = {
-        background = "#1a1b26",
-        foreground = "#c0caf5",
-        color1 = "#f7768e",
-        color4 = "#7aa2f7",
-        color8 =
-        "#414868"
+        background = "#0d1620",
+        foreground = "#b1bac5",
+        color0 = "#0d1620",
+        color1 = "#d58f87",
+        color2 = "#60c791",
+        color3 = "#c3aa55",
+        color4 = "#96b3da",
+        color8 = "#8298af",
       }
 
       if not file then return fallback end

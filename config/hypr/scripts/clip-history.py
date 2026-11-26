@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Clipboard history. Watch with `watch`, pick with `pick` (Ctrl+Super+V)."""
+"""Clipboard history. Watch with `watch`, pick with `pick` (Super+Alt+V)."""
 from __future__ import annotations
 
 import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "clip-history"
@@ -69,7 +70,62 @@ def cmd_watch() -> None:
     )
 
 
+# Terminals paste with Ctrl+Shift+V. Everything else uses Ctrl+V.
+TERMINALS = {
+    "kitty",
+    "foot",
+    "alacritty",
+    "wezterm",
+    "ghostty",
+    "org.wezfurlong.wezterm",
+}
+
+
+def focused_window() -> dict:
+    try:
+        raw = subprocess.check_output(["hyprctl", "activewindow", "-j"], text=True)
+        data = json.loads(raw)
+        return data if isinstance(data, dict) else {}
+    except (subprocess.CalledProcessError, json.JSONDecodeError):
+        return {}
+
+
+def paste_text(window: dict, text: str) -> None:
+    copied = subprocess.run(
+        ["wl-copy", "--type", "text/plain"],
+        input=text.encode(),
+        check=False,
+    )
+    if copied.returncode != 0:
+        return
+    addr = window.get("address")
+    target = ""
+    if isinstance(addr, str) and addr:
+        target = f', window = "address:{addr}"'
+        subprocess.run(
+            [
+                "hyprctl",
+                "eval",
+                f'hl.dispatch(hl.dsp.focus({{ window = "address:{addr}" }}))',
+            ],
+            check=False,
+        )
+    cls = str(window.get("class") or window.get("initialClass") or "").lower()
+    mods = "CTRL + SHIFT" if cls in TERMINALS else "CTRL"
+    # Rofi still owns the seat for a moment after it closes.
+    time.sleep(0.08)
+    subprocess.run(
+        [
+            "hyprctl",
+            "eval",
+            f'hl.dispatch(hl.dsp.send_shortcut({{ mods = "{mods}", key = "v"{target} }}))',
+        ],
+        check=False,
+    )
+
+
 def cmd_pick() -> None:
+    target = focused_window()
     items = load()
     if not items:
         subprocess.run(
@@ -95,8 +151,8 @@ def cmd_pick() -> None:
         text = items[idx]
     except (ValueError, IndexError):
         return
-    subprocess.run(["wl-copy", "--", text], check=False)
     add_text(text)
+    paste_text(target, text)
 
 
 def main() -> None:

@@ -90,14 +90,6 @@ output_path = '~/.config/rice/fzf.sh'
 input_path = '~/.config/matugen/templates/mpv-colors.conf'
 output_path = '~/.config/mpv/colors.conf'
 
-[templates.imv]
-input_path = '~/.config/matugen/templates/imv-config'
-output_path = '~/.config/imv/config'
-
-[templates.satty]
-input_path = '~/.config/matugen/templates/satty-config.toml'
-output_path = '~/.config/satty/config.toml'
-
 [templates.bottom]
 input_path = '~/.config/matugen/templates/bottom-colors.toml'
 output_path = '~/.config/rice/bottom-colors.toml'
@@ -109,3 +101,7 @@ output_path = '~/.config/rice/colors.env'
 [templates.fastfetch]
 input_path = '~/.config/matugen/templates/fastfetch-color.json'
 output_path = '~/.config/rice/fastfetch-color.json'
+
+[templates.hyprtoolkit]
+input_path = '~/.config/matugen/templates/hyprtoolkit.conf'
+output_path = '~/.config/hypr/hyprtoolkit.conf'

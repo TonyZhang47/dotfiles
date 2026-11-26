@@ -1,6 +1,6 @@
 * {
   all: unset;
-  font-family: "Iosevka Nerd Font";
+  font-family: "Iosevka Nerd Font Mono";
   font-weight: bold;
 }
 
@@ -14,8 +14,8 @@ box.music-widget,
 box.resources,
 box.calendar-container,
 box.window {
-  background-color: #272736;
-  color: #ccbdb4;
+  background-color: #0d1620;
+  color: #b1bac5;
   opacity: 1;
 }
 
@@ -25,7 +25,7 @@ box.window {
 }
 
 .icon-glyph {
-  font-family: "Iosevka Nerd Font Propo", "Iosevka NFP";
+  font-family: "Iosevka Nerd Font Mono";
   padding: 0;
   margin: 0;
 }
@@ -40,8 +40,8 @@ box.window {
 }
 
 .dash-card {
-  background-color: #272736;
-  color: #ccbdb4;
+  background-color: #0d1620;
+  color: #b1bac5;
   border-radius: 16px;
   padding: 14px 16px;
 }
@@ -62,19 +62,19 @@ box.window {
 
 .dash-clock-time {
   font-size: 32px;
-  color: #ccbdb4;
+  color: #b1bac5;
   font-weight: 700;
 }
 
 .dash-clock-day {
   font-size: 14px;
-  color: #c5a999;
+  color: #90a4b8;
   margin-top: 2px;
 }
 
 .dash-clock-date {
   font-size: 12px;
-  color: #c5a999;
+  color: #90a4b8;
 }
 
 .dash-uptime-inline {
@@ -83,12 +83,12 @@ box.window {
 
 .dash-uptime-icon {
   font-size: 28px;
-  color: #cbb1a2;
+  color: #9eafc1;
 }
 
 .dash-uptime-h {
   font-size: 16px;
-  color: #cbb1a2;
+  color: #9eafc1;
 }
 
 .dash-power {
@@ -102,28 +102,28 @@ box.window {
   padding: 0;
   margin: 0;
   border-radius: 14px;
-  background-color: rgb(19.6470588235%, 19.6470588235%, 27.1764705882%);
-  color: #ccbdb4;
+  background-color: rgb(10.1568627451%, 14.3921568627%, 19.0196078431%);
+  color: #b1bac5;
 }
 
 .dash-power-lock {
-  color: #ccbdb4;
+  color: #b1bac5;
 }
 
 .dash-power-sleep {
-  color: #cbb1a2;
+  color: #9eafc1;
 }
 
 .dash-power-reboot {
-  color: #c5a999;
+  color: #90a4b8;
 }
 
 .dash-power-off {
-  color: #ccbdb4;
+  color: #b1bac5;
 }
 
 .dash-power-btn:hover {
-  background-color: rgb(42.1176470588%, 36.4705882353%, 36.7058823529%);
+  background-color: rgb(25.7450980392%, 31.568627451%, 37.7843137255%);
 }
 
 .dash-weather-icon {
@@ -132,24 +132,24 @@ box.window {
 
 .dash-weather-temp {
   font-size: 30px;
-  color: #cbb1a2;
+  color: #9eafc1;
   font-weight: 700;
 }
 
 .dash-weather-city {
   font-size: 13px;
-  color: #cbb1a2;
+  color: #9eafc1;
   margin-top: 4px;
 }
 
 .dash-weather-text {
   font-size: 13px;
-  color: #c5a999;
+  color: #90a4b8;
 }
 
 .dash-weather-c {
   font-size: 11px;
-  color: #c5a999;
+  color: #90a4b8;
   margin-top: 2px;
 }
 
@@ -162,39 +162,39 @@ box.window {
   min-height: 32px;
   padding: 0;
   border-radius: 8px;
-  color: #c5a999;
+  color: #90a4b8;
   background-color: transparent;
 }
 
 .dash-ws.empty {
-  color: #bf9f8e;
+  color: #8298af;
 }
 
 .dash-ws.occupied {
-  color: #c5a999;
+  color: #90a4b8;
 }
 
 .dash-ws:hover {
-  color: #cbb1a2;
-  background-color: rgb(17.2941176471%, 17.2941176471%, 23.8823529412%);
+  color: #9eafc1;
+  background-color: rgb(7.568627451%, 11.2156862745%, 15.137254902%);
 }
 
 .dash-ws.active {
-  background-color: #ccbdb4;
-  color: #272736;
+  background-color: #b1bac5;
+  color: #0d1620;
   font-weight: 700;
 }
 
 .dash-folder {
   padding: 3px 4px;
   border-radius: 6px;
-  color: #c5a999;
+  color: #90a4b8;
   font-size: 13px;
 }
 
 .dash-folder:hover {
-  color: #ccbdb4;
-  background-color: rgb(16.6274509804%, 16.6274509804%, 22.9803921569%);
+  color: #b1bac5;
+  background-color: rgb(6.7450980392%, 10.3529411765%, 14.2745098039%);
 }
 
 .dash-mid-col {
@@ -202,7 +202,7 @@ box.window {
 }
 
 .controls {
-  background-color: #272736;
+  background-color: #0d1620;
   padding: 14px 16px;
   border-radius: 16px;
 }
@@ -217,19 +217,19 @@ box.window {
   padding: 0;
   border-radius: 10px;
   font-size: 16px;
-  color: #cbb1a2;
-  background-color: rgb(16.0941176471%, 16.0941176471%, 22.2588235294%);
+  color: #9eafc1;
+  background-color: rgb(6.0862745098%, 9.662745098%, 13.5843137255%);
 }
 
 .slider-icon:hover {
-  background-color: rgb(17.2941176471%, 17.2941176471%, 23.8823529412%);
+  background-color: rgb(7.568627451%, 11.2156862745%, 15.137254902%);
 }
 
 .slider-bar trough,
 .brightness-control-bar trough,
 .volume-control-bar trough,
 .musicbar-widget trough {
-  background-color: rgb(29.5294117647%, 28.2352941176%, 32.0470588235%);
+  background-color: rgb(19.2470588235%, 22.7764705882%, 26.7843137255%);
   border-radius: 6px;
   min-height: 8px;
   min-width: 80px;
@@ -241,7 +241,7 @@ box.window {
 .volume-control-bar highlight,
 .musicbar-widget highlight {
   min-height: 8px;
-  background-color: rgb(77.5294117647%, 67.0588235294%, 61.0588235294%);
+  background-color: rgb(57.7647058824%, 65.1764705882%, 72.6666666667%);
   border-radius: 6px;
 }
 
@@ -250,7 +250,7 @@ box.window {
 }
 
 .musicbar-widget highlight {
-  background-color: rgb(79.6470588235%, 69.8823529412%, 64.2352941176%);
+  background-color: rgb(62.7058823529%, 69.0588235294%, 75.8431372549%);
 }
 
 .quick-tile {
@@ -259,40 +259,40 @@ box.window {
   padding: 0;
   border-radius: 10px;
   font-size: 16px;
-  color: #cbb1a2;
-  background-color: rgb(16.0941176471%, 16.0941176471%, 22.2588235294%);
+  color: #9eafc1;
+  background-color: rgb(6.0862745098%, 9.662745098%, 13.5843137255%);
 }
 
 .quick-tile-on {
-  background-color: rgb(33.8823529412%, 30.5882352941%, 32.8235294118%);
+  background-color: rgb(20.5098039216%, 25.3333333333%, 30.431372549%);
 }
 
 .quick-tile:hover {
-  background-color: rgb(17.2941176471%, 17.2941176471%, 23.8823529412%);
+  background-color: rgb(7.568627451%, 11.2156862745%, 15.137254902%);
 }
 
 .music-widget {
   padding: 14px 16px;
   border-radius: 16px;
-  background-color: #272736;
-  color: #ccbdb4;
+  background-color: #0d1620;
+  color: #b1bac5;
 }
 
 .music-title {
   font-size: 14px;
-  color: #ccbdb4;
+  color: #b1bac5;
 }
 
 .artist-widget {
   font-size: 12px;
-  color: #c5a999;
+  color: #90a4b8;
   min-height: 14px;
 }
 
 .song-cover-art-widget {
   background-size: cover;
   background-position: center;
-  background-color: rgb(16.4941176471%, 16.4941176471%, 22.8%);
+  background-color: rgb(6.5803921569%, 10.1803921569%, 14.1019607843%);
   min-height: 72px;
   min-width: 72px;
   margin: 0 14px 0 0;
@@ -301,7 +301,7 @@ box.window {
 
 .song-cover-glyph {
   font-size: 22px;
-  color: #c5a999;
+  color: #90a4b8;
 }
 
 .prev-widget,
@@ -311,17 +311,17 @@ box.window {
   min-width: 24px;
   min-height: 22px;
   padding: 0;
-  color: #cbb1a2;
+  color: #9eafc1;
 }
 
 .prev-widget:hover,
 .pause-widget:hover,
 .next-widget:hover {
-  color: #ccbdb4;
+  color: #b1bac5;
 }
 
 .resources {
-  background-color: #272736;
+  background-color: #0d1620;
   padding: 14px 16px;
   border-radius: 16px;
 }
@@ -333,13 +333,13 @@ box.window {
 .meter-name {
   min-width: 48px;
   font-size: 12px;
-  color: #c5a999;
+  color: #90a4b8;
 }
 
 .meter-val {
   min-width: 40px;
   font-size: 12px;
-  color: #cbb1a2;
+  color: #9eafc1;
 }
 
 .meter-bar {
@@ -354,7 +354,7 @@ box.window {
   margin: 0;
   padding: 0;
   border-radius: 6px;
-  background-color: rgb(34.7058823529%, 32.9411764706%, 36%);
+  background-color: rgb(24.3921568627%, 27.9215686275%, 31.9607843137%);
 }
 
 .meter-bar progress {
@@ -364,44 +364,44 @@ box.window {
 }
 
 .meter-CPU progress {
-  background-color: #bf9f8e;
+  background-color: #8298af;
 }
 
 .meter-TEMP progress {
-  background-color: #ccbdb4;
+  background-color: #b1bac5;
 }
 
 .meter-MEM progress {
-  background-color: rgb(79.6470588235%, 69.8823529412%, 64.2352941176%);
+  background-color: rgb(62.7058823529%, 69.0588235294%, 75.8431372549%);
 }
 
 .meter-DSK progress {
-  background-color: #cbb1a2;
+  background-color: #9eafc1;
 }
 
 .meter-HOME progress {
-  background-color: #bf9f8e;
+  background-color: #8298af;
 }
 
 .meter-BAT progress {
-  background-color: #c5a999;
+  background-color: #90a4b8;
 }
 
 .calendar-container {
   padding: 12px;
   border-radius: 14px;
-  background-color: #272736;
-  color: #ccbdb4;
+  background-color: #0d1620;
+  color: #b1bac5;
 }
 
 .calendar-title {
   font-size: 20px;
   font-weight: bold;
-  color: #cbb1a2;
+  color: #9eafc1;
 }
 
 .weekdays label {
-  color: #c5a999;
+  color: #90a4b8;
 }
 
 .calendar-grid .day {
@@ -410,8 +410,8 @@ box.window {
 }
 
 .calendar-grid .today {
-  color: #272736;
-  background-color: #cbb1a2;
+  color: #0d1620;
+  background-color: #9eafc1;
   border-radius: 6px;
   font-weight: bold;
   padding: 2px;
@@ -428,38 +428,38 @@ box.window {
   font-size: 22px;
   font-weight: 600;
   min-height: 26px;
-  color: #ccbdb4;
+  color: #b1bac5;
 }
 
 .desk-date-num {
   font-size: 52px;
   font-weight: 700;
-  color: #ccbdb4;
+  color: #b1bac5;
 }
 
 .desk-date-text {
   font-size: 18px;
   font-weight: 600;
-  color: #b0c6e3;
+  color: #96b3da;
 }
 
 .desk-user {
   font-size: 13px;
   font-weight: 600;
-  color: #cbb1a2;
+  color: #9eafc1;
 }
 
 .desk-clock {
   font-size: 68px;
   font-weight: 700;
-  color: #ccbdb4;
+  color: #b1bac5;
   margin-top: -6px;
 }
 
 .desk-clock-fine {
   font-size: 26px;
   font-weight: 700;
-  color: #ccbdb4;
+  color: #b1bac5;
   margin-left: 2px;
   margin-bottom: 8px;
 }
@@ -467,28 +467,28 @@ box.window {
 .desk-temp {
   font-size: 42px;
   font-weight: 700;
-  color: #ccbdb4;
+  color: #b1bac5;
 }
 
 .desk-muted {
   font-size: 18px;
   font-weight: 600;
-  color: #cbb1a2;
+  color: #9eafc1;
 }
 
 .desk-stat {
   font-size: 18px;
   font-weight: 700;
-  color: #ccbdb4;
+  color: #b1bac5;
 }
 
 .desk-stat-name {
-  color: #cbb1a2;
+  color: #9eafc1;
   font-weight: 600;
 }
 
 .window {
-  background-color: #272736;
+  background-color: #0d1620;
   padding: 8px;
   border-radius: 12px;
 }
@@ -507,7 +507,7 @@ box.window {
 
 .wp-section-title {
   font-size: 13px;
-  color: #cbb1a2;
+  color: #9eafc1;
 }
 
 .image-container {
@@ -517,7 +517,7 @@ box.window {
 }
 
 .image-container:hover {
-  background-color: rgb(17.2941176471%, 17.2941176471%, 23.8823529412%);
+  background-color: rgb(7.568627451%, 11.2156862745%, 15.137254902%);
 }
 
 /*# sourceMappingURL=style.css.map */

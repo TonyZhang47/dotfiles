@@ -1,4 +1,4 @@
-font=Iosevka Nerd Font 13
+font=Iosevka Nerd Font Mono 13
 background-color={{base16.base00.default.hex}}EE
 text-color={{base16.base07.default.hex}}FF
 border-color={{base16.base06.default.hex}}FF

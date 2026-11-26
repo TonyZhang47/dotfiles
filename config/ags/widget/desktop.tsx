@@ -42,22 +42,21 @@ function buildCalendar(): DeskCal {
     }
 }
 
-// Two copies. The home set stays on the bottom layer, under windows.
-// F4 only shows and hides the overlay copy. It never moves the home set,
-// because mapping that layer during fullscreen leaves it invisible.
+// Two copies. The home set stays mapped on the bottom layer at full
+// opacity. Nothing here hides it or fades it. F4 only shows and hides
+// the second copy, which is on the overlay layer, above fullscreen.
 const HOME_NAMES = ["home-cal", "home-clock", "home-info"]
 const OVER_NAMES = ["over-cal", "over-clock", "over-info"]
 let homeShown = false
-let deskSeq = 0
 
 function overlayWanted() {
     try {
         const path = `${GLib.get_user_runtime_dir()}/desk-overlay`
         const [ok, bytes] = GLib.file_get_contents(path)
-        if (!ok || !bytes) return true
+        if (!ok || !bytes) return false
         return new TextDecoder().decode(bytes).trim() !== "0"
     } catch {
-        return true
+        return false
     }
 }
 
@@ -69,29 +68,20 @@ function paint(names: string[], shown: boolean) {
     }
 }
 
-// Super+click shrinks a tiled or fullscreen window and the home layer
-// shows through the gap. Take only that copy down for the drag.
-export function setDeskHold() {
-    deskSeq++
-    paint(HOME_NAMES, false)
-}
+// The home set is never taken down. These stay so an old request cannot hide it.
+export function setDeskHold() {}
 
 export function setDeskShow() {
-    const n = ++deskSeq
-    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 220, () => {
-        if (n !== deskSeq) return GLib.SOURCE_REMOVE
-        homeShown = true
-        paint(HOME_NAMES, true)
-        return GLib.SOURCE_REMOVE
-    })
+    homeShown = true
+    paint(HOME_NAMES, true)
 }
 
 // First map of the home set. Hyprland calls this only when nothing is fullscreen.
 export function setHomeShow() {
     if (homeShown) return
-    homeShown = true
-    deskSeq++
+    if (HOME_NAMES.some((name) => !app.get_window(name))) return
     paint(HOME_NAMES, true)
+    homeShown = true
 }
 
 export function setOverlay(on: boolean) {
