@@ -12,7 +12,7 @@ PACMAN_PKGS=(
   hyprland hypridle hyprlock hyprsunset hyprpolkitagent hyprpaper hyprshot
   xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
   kitty rofi nemo mako
-  playerctl brightnessctl grim slurp wl-clipboard satty
+  playerctl brightnessctl grim slurp wl-clipboard tesseract tesseract-data-eng
   pipewire pipewire-alsa pipewire-pulse wireplumber pavucontrol
   cava gtk4 gtk4-layer-shell gjs dart-sass
   gobject-introspection imagemagick inotify-tools curl
@@ -23,7 +23,7 @@ PACMAN_PKGS=(
   starship fastfetch neovim fish
   qt6ct qt5ct nwg-look nwg-displays
   power-profiles-daemon
-  imv mpv btop bluetui
+  mpv btop bluetui
   awww matugen firefox-developer-edition polkit
   thunar thunar-volman thunar-archive-plugin
 )
@@ -40,9 +40,9 @@ AUR_PKGS=(
 
 CONFIG_DIRS=(
   ags bottom btop cava easyeffects fastfetch firefox-theme fish fontconfig
-  ghostty gtk-3.0 gtk-4.0 hypr imv kitty live-wallpapers mako matugen mpv
-  nemo nmrs nvim nwg-displays nwg-look qt5ct qt6ct rice rofi rog satty
-  Thunar xfce4 xsettingsd yazi zsh
+  ghostty gtk-3.0 gtk-4.0 hypr kitty live-wallpapers mako matugen mpv
+  nemo nmrs nvim nwg-displays nwg-look qt5ct qt6ct rice rofi rog
+  Thunar xsettingsd yazi zsh
 )
 
 CONFIG_FILES=(
@@ -313,10 +313,11 @@ tune_hyprland() {
     echo "Hyprland keyboard variant set to US QWERTY."
   fi
   echo
-  echo "Monitor: the author's panel is 2880x1800 @ 120Hz, scale 1.5."
-  echo "On that laptop, unplugging power switches the built-in panel to 60 Hz."
+  echo "Monitor: the built-in panel is eDP-1, 2880x1800 @ 120Hz, scale 1.5."
+  echo "On that laptop, unplugging power switches that panel to 60 Hz."
   if confirm "Use this display's preferred mode and scale 1 instead?" y; then
     sed -i \
+      -e 's/output   = "eDP-1"/output   = ""/' \
       -e 's/mode     = "2880x1800@120"/mode     = "preferred"/' \
       -e 's/scale    = "1.5"/scale    = "1"/' \
       "$file"

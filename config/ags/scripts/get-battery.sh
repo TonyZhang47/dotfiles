@@ -27,6 +27,33 @@ for d in /sys/class/power_supply/*; do
 done
 [ "$found" = 1 ] || exit 0
 
+# One toast at 20%, one critical toast at 15%, until the charger is plugged in.
+warn_low_battery() {
+    local dir="${XDG_RUNTIME_DIR:-/tmp}"
+    local f20="$dir/battery-warned-20"
+    local f15="$dir/battery-warned-15"
+    if [ "$online" != 0 ]; then
+        rm -f "$f20" "$f15"
+        return 0
+    fi
+    if [ "$cap" -le 15 ]; then
+        if [ ! -f "$f15" ]; then
+            notify-send -u critical -a Battery "Battery low" "${cap}% left"
+            : >"$f15"
+            : >"$f20"
+        fi
+    elif [ "$cap" -le 20 ]; then
+        if [ ! -f "$f20" ]; then
+            notify-send -a Battery "Battery low" "${cap}% left"
+            : >"$f20"
+        fi
+        rm -f "$f15"
+    else
+        rm -f "$f20" "$f15"
+    fi
+}
+warn_low_battery
+
 panel_hz() {
     hyprctl monitors -j 2>/dev/null | python3 -c '
 import json, sys

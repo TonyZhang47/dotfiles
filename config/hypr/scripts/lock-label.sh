@@ -2,9 +2,9 @@
 # Text for hyprlock labels. argv: day | time | cava
 case "${1:-}" in
     day)
-        # Rainmeter-style weekday: Comfortaa Light + wide tracking.
+        # Wide-tracked weekday in the same light face as the lock clock.
         d=$(date +%A | tr '[:upper:]' '[:lower:]')
-        printf '<span font_family="Comfortaa" font_weight="300" letter_spacing="11000">%s</span>\n' "$d"
+        printf '<span font_family="Iosevka Nerd Font Mono" font_weight="300" letter_spacing="11000">%s</span>\n' "$d"
         ;;
     time)
         date +"- %I:%M%p -"

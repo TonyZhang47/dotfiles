@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
 HOME = Path.home()
@@ -79,6 +80,16 @@ def merge_fastfetch() -> None:
     data = json.loads(stripped)
     display = data.setdefault("display", {})
     display["color"] = color
+    logo = data.setdefault("logo", {})
+    if isinstance(logo, dict):
+        logo_color = logo.get("color")
+        if not isinstance(logo_color, dict):
+            logo_color = {}
+        # The ASCII mark uses the wallpaper's warm accent, same as shell paths.
+        peach = colors().get("RICE_ORANGE")
+        if peach:
+            logo_color["1"] = peach
+            logo["color"] = logo_color
     dump_json(path, data)
 
 
@@ -118,6 +129,74 @@ def merge_bottom() -> None:
     dest.write_text(body, encoding="utf-8")
 
 
+def patch_fish() -> None:
+    """Syntax colors that are pinned off the ANSI names still follow the wallpaper."""
+    c = colors()
+    orange, yellow, magenta = c.get("RICE_ORANGE"), c.get("RICE_YELLOW"), c.get("RICE_MAGENTA")
+    if not all((orange, yellow, magenta)):
+        return
+    path = HOME / ".config/fish/config.fish"
+    if not path.is_file():
+        return
+    orange, yellow, magenta = orange.lstrip("#"), yellow.lstrip("#"), magenta.lstrip("#")
+    text = path.read_text(encoding="utf-8")
+    swaps = {
+        "fish_color_param": orange,
+        "fish_color_valid_path": f"--underline {orange}",
+        "fish_color_redirection": magenta,
+        "fish_color_end": yellow,
+        "fish_color_escape": magenta,
+    }
+    for name, value in swaps.items():
+        text = re.sub(
+            rf"^(set -g {name} ).*$",
+            rf"\g<1>{value}",
+            text,
+            flags=re.M,
+        )
+    path.write_text(text, encoding="utf-8")
+
+
+def patch_starship() -> None:
+    c = colors()
+    needed = ("RICE_YELLOW", "RICE_ERR", "RICE_ORANGE", "RICE_GREEN")
+    if not all(c.get(key) for key in needed):
+        return
+    path = HOME / ".config/starship.toml"
+    if not path.is_file():
+        return
+    text = path.read_text(encoding="utf-8")
+    roles = {
+        "gold": c["RICE_YELLOW"],
+        "red": c["RICE_ERR"],
+        "tan": c["RICE_ORANGE"],
+        "green": c["RICE_GREEN"],
+    }
+    if 'palette = "rice"' not in text:
+        text = text.replace(
+            'add_newline = true\n',
+            'add_newline = true\npalette = "rice"\n',
+            1,
+        )
+    block = "[palettes.rice]\n" + "\n".join(f'{name} = "{hex_}"' for name, hex_ in roles.items()) + "\n"
+    if "[palettes.rice]" in text:
+        text = re.sub(r"\[palettes\.rice\]\n(?:[^\[]*\n)*", block, text)
+    else:
+        text = text.rstrip() + "\n\n" + block
+    named = {
+        "#e3a054": "gold",
+        "#ca9460": "tan",
+        "#e98276": "red",
+        "#b3c68b": "green",
+        "#df913a": "tan",
+        "#e09541": "tan",
+        "#a1b86f": "green",
+    }
+    for hex_, name in named.items():
+        text = text.replace(f"bold {hex_}", f"bold {name}")
+    path.write_text(text, encoding="utf-8")
+
+
 def patch_hyprlock() -> None:
     c = colors()
     dest = HOME / ".config/hypr/hyprlock.conf"
@@ -134,9 +213,12 @@ def patch_hyprlock() -> None:
         nonlocal idx
         alpha = label_alphas[min(idx, len(label_alphas) - 1)]
         idx += 1
-        return f"color = {rgba(fg, alpha)}"
+        # Keep the indent. A replacement that dropped it stopped matching
+        # on the next wallpaper, so the clock stayed on the old color.
+        indent = match.group(1) or "    "
+        return f"{indent}color = {rgba(fg, alpha)}"
 
-    text = re.sub(r"^    color = rgba\([^)]+\)$", next_label, text, flags=re.M)
+    text = re.sub(r"^([ \t]*)color = rgba\([^)]+\)$", next_label, text, flags=re.M)
     replacements = {
         r"^    outer_color = rgba\([^)]+\)$": f"    outer_color = {rgba(fg, 0.28)}",
         r"^    inner_color = rgba\([^)]+\)$": f"    inner_color = {rgba(bg, 0.42)}",
@@ -261,12 +343,16 @@ def install_firefox_host() -> None:
         "type": "stdio",
         "allowed_extensions": ["rice-theme@local"],
     }
+    payload = json.dumps(manifest, indent=2) + "\n"
     for directory in (
         HOME / ".mozilla/native-messaging-hosts",
         HOME / ".config/mozilla/native-messaging-hosts",
     ):
-        directory.mkdir(parents=True, exist_ok=True)
-        (directory / "rice_theme.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+            (directory / "rice_theme.json").write_text(payload, encoding="utf-8")
+        except OSError as exc:
+            print(f"apply-app-theme: firefox host {directory}: {exc}", file=sys.stderr)
 
 
 def install_firefox_theme() -> None:
@@ -400,14 +486,23 @@ def install_firefox_theme() -> None:
 
 
 def main() -> None:
-    merge_vscode()
-    merge_fastfetch()
-    merge_heroic()
-    merge_bottom()
-    patch_hyprlock()
-    ensure_mpv_include()
-    ensure_btop_theme()
-    install_firefox_theme()
+    # One app failing to take the palette must not leave the others behind.
+    for step in (
+        merge_vscode,
+        merge_fastfetch,
+        merge_heroic,
+        merge_bottom,
+        patch_hyprlock,
+        patch_fish,
+        patch_starship,
+        ensure_mpv_include,
+        ensure_btop_theme,
+        install_firefox_theme,
+    ):
+        try:
+            step()
+        except Exception as exc:
+            print(f"apply-app-theme: {step.__name__}: {exc}", file=sys.stderr)
 
 
 if __name__ == "__main__":

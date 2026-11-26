@@ -37,6 +37,29 @@ function toggleNamed(name: string) {
     }
 }
 
+function anyFullscreen() {
+    try {
+        const clients = JSON.parse(exec(["hyprctl", "clients", "-j"]))
+        return Array.isArray(clients) && clients.some((c: { fullscreen?: number }) => c?.fullscreen === 2)
+    } catch {
+        return false
+    }
+}
+
+// The bottom layer sticks at alpha 0 if it is mapped under a real fullscreen
+// window, so never map while one exists. Leaving fullscreen maps it from Hyprland.
+function revealHome(left: number) {
+    if (anyFullscreen()) {
+        if (left <= 0) return
+        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 400, () => {
+            revealHome(left - 1)
+            return GLib.SOURCE_REMOVE
+        })
+        return
+    }
+    setHomeShow()
+}
+
 let lastToken = ""
 
 function applyToggleFile() {
@@ -90,5 +113,8 @@ app.start({
         } catch {
             // toggle.sh waits for this file
         }
+        // Map the permanent set from here. The Hyprland boot request is only
+        // a backup, and it used to miss a slow AGS start after reboot.
+        revealHome(150)
     },
 })

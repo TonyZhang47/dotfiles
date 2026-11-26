@@ -8,7 +8,7 @@
 
 configuration {
     modi:                       "drun,run";
-    font:                       "Font Awesome 6 Free 24";
+    font:                       "Iosevka Nerd Font Mono 24";
 }
 
 window {
@@ -89,7 +89,7 @@ element selected.normal {
 }
 
 message {
-    background-color: red;
+    background-color: @error;
     border: 0px solid;
 }
 

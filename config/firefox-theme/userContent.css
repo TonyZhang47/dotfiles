@@ -3,9 +3,9 @@
                url("about:privatebrowsing"),
                url("about:blank") {
   :root {
-    --newtab-background-color: #272736 !important;
-    --newtab-text-primary-color: #ccbdb4 !important;
-    --newtab-textbox-background-color: #38384d !important;
+    --newtab-background-color: #0d1620 !important;
+    --newtab-text-primary-color: #b1bac5 !important;
+    --newtab-textbox-background-color: #222c36 !important;
   }
 
   html,
@@ -13,22 +13,22 @@
   .outer-wrapper,
   .search-wrapper,
   main {
-    background-color: #272736 !important;
-    color: #ccbdb4 !important;
+    background-color: #0d1620 !important;
+    color: #b1bac5 !important;
   }
 
   .search-handoff-button,
   .search-inner-wrapper,
   input {
-    background-color: #38384d !important;
-    color: #ccbdb4 !important;
-    border-color: #4c4c69 !important;
+    background-color: #222c36 !important;
+    color: #b1bac5 !important;
+    border-color: #384757 !important;
     border-radius: 12px !important;
   }
 
   .top-site-outer .tile,
   .top-site-inner {
-    background-color: #38384d !important;
+    background-color: #222c36 !important;
     border-radius: 12px !important;
     box-shadow: none !important;
   }
@@ -36,10 +36,10 @@
 
 @-moz-document url-prefix("about:") {
   :root {
-    --in-content-page-background: #272736 !important;
-    --in-content-page-color: #ccbdb4 !important;
-    --in-content-box-background: #38384d !important;
-    --in-content-box-border-color: #4c4c69 !important;
-    --in-content-primary-button-background: #44445d !important;
+    --in-content-page-background: #0d1620 !important;
+    --in-content-page-color: #b1bac5 !important;
+    --in-content-box-background: #222c36 !important;
+    --in-content-box-border-color: #384757 !important;
+    --in-content-primary-button-background: #2d3947 !important;
   }
 }

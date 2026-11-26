@@ -10,6 +10,12 @@ STATIC="$HOME/.config/wallpapers"
 LIVE="$HOME/.config/live-wallpapers"
 [ -n "$NAME" ] || exit 1
 
+# Login restore passes the saved absolute path.
+if [ -f "$NAME" ]; then
+    printf '%s\n' "$NAME"
+    exit 0
+fi
+
 find_in() {
     local dir="$1" stem="$2"
     shift 2

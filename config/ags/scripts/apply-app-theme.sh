@@ -51,6 +51,9 @@ sync_gtk_dark "$HOME/.config/gtk-3.0"
 sync_gtk_dark "$HOME/.config/gtk-4.0"
 
 if command -v gsettings >/dev/null 2>&1; then
+    gsettings set org.gnome.desktop.interface font-name 'Iosevka Nerd Font Mono 11' >/dev/null 2>&1 || true
+    gsettings set org.gnome.desktop.interface document-font-name 'Iosevka Nerd Font Mono 11' >/dev/null 2>&1 || true
+    gsettings set org.gnome.desktop.interface monospace-font-name 'Iosevka Nerd Font Mono 11' >/dev/null 2>&1 || true
     gsettings set org.gnome.desktop.interface color-scheme prefer-dark >/dev/null 2>&1 || true
     gsettings set org.gnome.desktop.interface gtk-application-prefer-dark-theme true >/dev/null 2>&1 || true
     # Nemo reads the Cinnamon theme name and would stay on stock Adwaita.

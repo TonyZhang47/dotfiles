@@ -28,7 +28,7 @@ During a full install the script also asks three questions:
 
 1. **Chaotic-AUR.** AGS's libraries and Spotify are installed from Chaotic-AUR on the machine this rice came from. Saying yes adds that repo. Saying no builds the same packages with `yay`.
 2. **Keyboard.** The binds below are Dvorak. You can keep that or switch Hyprland to US QWERTY.
-3. **Monitor.** The author's panel is `2880x1800@120`, scale `1.5`. On battery it drops to 60 Hz. Other machines should take the preferred mode.
+3. **Monitor.** The built-in panel is named `eDP-1`, at `2880x1800@120`, scale `1.5`. On battery it drops to 60 Hz. Other machines should take the preferred mode.
 
 An optional prompt can install a CPU-boost-off tweak written for an ASUS laptop. Leave that off unless you want it.
 
@@ -49,8 +49,8 @@ Spotify's login and editor, browser, and git profiles are not in this repo. Log 
 | Piece | Choice |
 | --- | --- |
 | Window manager | Hyprland, configured in Lua. Dwindle layout, blur, gaps, rounded corners |
-| Desktop | AGS clock, calendar, and stats. `F4` shows or hides the overlay copy |
-| Terminal | Kitty, JetBrainsMono Nerd Font |
+| Desktop | AGS clock, calendar, and stats. `F4` shows or hides the overlay, which starts hidden |
+| Terminal | Kitty, Iosevka Nerd Font Mono |
 | Launcher | Rofi |
 | Files | Nemo (`Super+E`). Thunar config is included as well |
 | Notifications | Mako |
@@ -127,6 +127,7 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | `Super+Shift+S` | Screenshot region saved to `~/Pictures/Screenshots` |
 | `Super+Alt+V` | Clipboard history |
 | `F4` | Show or hide the desktop overlay |
+| `Alt+S` | Copy text from a screen region |
 | `Super+Shift+L` | Suspend |
 | `Super+apostrophe` | Close window |
 | `Super+Shift+apostrophe` | Power off |
@@ -168,7 +169,7 @@ Hyprland/
 
 Official repositories:
 
-`hyprland` `hypridle` `hyprlock` `hyprsunset` `hyprpolkitagent` `hyprpaper` `hyprshot` `xdg-desktop-portal-hyprland` `xdg-desktop-portal-gtk` `kitty` `rofi` `nemo` `mako` `awww` `matugen` `firefox-developer-edition` `pipewire` `wireplumber` `cava` `satty` `grim` `slurp` `wl-clipboard` `playerctl` `brightnessctl` `adw-gtk-theme` `qt6ct` `nwg-look` `fish` `starship` `fastfetch` `neovim` `ttf-jetbrains-mono-nerd` `ttf-iosevka-nerd` `noto-fonts` `adwaita-fonts`
+`hyprland` `hypridle` `hyprlock` `hyprsunset` `hyprpolkitagent` `hyprpaper` `hyprshot` `xdg-desktop-portal-hyprland` `xdg-desktop-portal-gtk` `kitty` `rofi` `nemo` `mako` `awww` `matugen` `firefox-developer-edition` `pipewire` `wireplumber` `cava` `grim` `slurp` `wl-clipboard` `tesseract` `playerctl` `brightnessctl` `adw-gtk-theme` `qt6ct` `nwg-look` `fish` `starship` `fastfetch` `neovim` `ttf-jetbrains-mono-nerd` `ttf-iosevka-nerd` `noto-fonts` `adwaita-fonts`
 
 Chaotic-AUR, or the AUR through yay:
 

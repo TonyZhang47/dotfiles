@@ -37,7 +37,7 @@ for monitor in monitors:
         break
 ' 2>/dev/null || true)
     [ "$cur" = "$want" ] && return 0
-    hyprctl eval "hl.monitor({ output = \"eDP-1\", mode = \"2880x1800@${want}\", position = \"auto\", scale = 1.5 })" >/dev/null 2>&1 || true
+    hyprctl eval "hl.monitor({ output = \"eDP-1\", mode = \"2880x1800@${want}\", position = \"0x0\", scale = 1.5 })" >/dev/null 2>&1 || true
 }
 
 start_idle() {

@@ -15,13 +15,22 @@
 ------------------
 
 -- Startup mode. on-power-source.sh moves this panel to 60 Hz on battery
--- and back to 120 Hz while charging.
+-- and back to 120 Hz while charging. Named so it does not override
+-- DisplayLink and other external screens.
 hl.monitor({
-    output   = "",
+    output   = "eDP-1",
     mode     = "2880x1800@120",
     position = "auto",
     scale    = "1.5",
 })
+
+-- USB DisplayLink screens and any other external output.
+-- hl.monitor({
+--     output   = "",
+--     mode     = "preferred",
+--     position = "auto",
+--     scale    = "1.5",
+-- })
 
 -- XWayland apps (Spotify, Discord) ignore the monitor scale and come up
 -- the wrong size. Render them at 1x and let Hyprland scale the window.
@@ -312,9 +321,10 @@ local secondMod = "SUPER + SHIFT"
 hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + apostrophe", hl.dsp.window.close())
 
---Screenshot
+--Screenshot. Alt+S copies text from a region.
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/screenshot-bind.sh clip"))
 hl.bind(secondMod .. " + S", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/screenshot-bind.sh save"))
+hl.bind("ALT + S", hl.dsp.exec_cmd("/home/ping/.config/hypr/scripts/text-extractor.sh"))
 hl.bind(mainMod .. " + semicolon", hl.dsp.exec_cmd(notion))
 
 --hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("supergfxctl -m Integrated"))
@@ -327,7 +337,15 @@ hl.bind(mainMod .. " + J", hl.dsp.exec_cmd(music))
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(launcher))
 hl.bind(secondMod .. " + SPACE", hl.dsp.exec_cmd(runner))
 hl.bind(mainMod .. " + H", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + B", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+-- Snap fullscreen. An animated shrink keeps the window over the
+-- corner widgets for a moment after you leave.
+hl.bind(mainMod .. " + B", function()
+    hl.config({ animations = { enabled = false } })
+    pcall(function()
+        hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+    end)
+    hl.config({ animations = { enabled = true } })
+end)
 
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 --hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
@@ -399,10 +417,9 @@ hl.bind(mainMod .. " + SHIFT + N", hl.dsp.window.move({ workspace = "special:mag
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/lock.sh"))
 hl.bind(secondMod .. " + L", hl.dsp.exec_cmd("systemctl suspend"))
 
--- Home widgets stay on the bottom layer. The F4 copy is a separate
--- overlay and does not slide. A high order keeps that copy on top.
--- layersIn is a slide. no_anim still starts that slide for one frame,
--- which is the flick when the home set maps as fullscreen ends.
+-- Home widgets stay on the bottom layer, always mapped, never faded.
+-- The F4 copy is a separate set on the overlay layer, above windows
+-- and above a fullscreen window.
 hl.layer_rule({
     name = "desk-still",
     match = { namespace = "^ags-desk$" },
@@ -418,9 +435,9 @@ hl.layer_rule({
     order = 100,
 })
 
--- F4 toggles the overlay copy. Login starts with it on.
+-- F4 toggles the overlay copy. Login starts with it off.
 -- The flag lives in the runtime dir so a Hyprland reload keeps the
--- choice, and a reboot starts over with the overlay on.
+-- choice, and a reboot starts over with the overlay off.
 local deskStatePath = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/desk-overlay"
 
 local function deskRequest(arg)
@@ -429,7 +446,7 @@ end
 
 local function readDeskRaised()
     local f = io.open(deskStatePath, "r")
-    if not f then return true end
+    if not f then return false end
     local line = f:read("*l")
     f:close()
     return line ~= "0"
@@ -454,25 +471,35 @@ local function anyFullscreen()
     return false
 end
 
+-- follow_mouse stays at 2, so a click is what gives keyboard focus.
+-- A window sitting on top of a fullscreen window is also floating, and
+-- that pair does not count as a float/tile change, so hover never
+-- focuses it. While any window is fullscreen, allow that hover.
+local function syncOverlayFocus()
+    hl.config({
+        input = {
+            float_switch_override_focus = anyFullscreen() and 2 or 1,
+        },
+    })
+end
+
+local function syncOverlayFocusSoon()
+    syncOverlayFocus()
+    hl.timer(syncOverlayFocus, { timeout = 50, type = "oneshot" })
+end
+
 local function pushOverlay()
+    -- F4 owns this copy, including while a window is fullscreen.
+    -- The overlay layer is above that window. The home set is not touched.
     local arg = readDeskRaised() and "overlay-on" or "overlay-off"
     hl.dispatch(hl.dsp.exec_cmd(deskRequest(arg)))
 end
 
 local function showHome()
+    -- Map the home set once, and only while nothing is fullscreen.
+    -- Mapping it during fullscreen leaves the surface at alpha 0.
     if anyFullscreen() then return end
     hl.dispatch(hl.dsp.exec_cmd(deskRequest("home-show")))
-end
-
-local deskHidden = false
-
-local function showDesk()
-    if not deskHidden then return end
-    -- Mapping the home set back while a window is still fullscreen
-    -- leaves it at alpha 0. Wait until fullscreen is gone.
-    if anyFullscreen() then return end
-    deskHidden = false
-    hl.dispatch(hl.dsp.exec_cmd(deskRequest("desk-show")))
 end
 
 hl.bind("F4", function()
@@ -482,13 +509,33 @@ end)
 
 hl.on("window.fullscreen", function()
     showHome()
-    showDesk()
+    pushOverlay()
+    syncOverlayFocusSoon()
 end)
 
-hl.timer(function()
-    showHome()
-    pushOverlay()
-end, { timeout = 800, type = "oneshot" })
+hl.on("window.close", function()
+    syncOverlayFocusSoon()
+end)
+
+syncOverlayFocus()
+
+-- AGS is still compiling when Hyprland's first timer used to fire, so the
+-- permanent copy never got mapped. Wait until AGS says it is up and nothing
+-- is fullscreen, then map the home set. The overlay copy stays off on boot.
+local agsReadyPath = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/ags-ready"
+local function bootDesk(left)
+    return function()
+        local ready = io.open(agsReadyPath, "r")
+        if ready then ready:close() end
+        if (not ready or anyFullscreen()) and left > 0 then
+            hl.timer(bootDesk(left - 1), { timeout = 500, type = "oneshot" })
+            return
+        end
+        showHome()
+        pushOverlay()
+    end
+end
+hl.timer(bootDesk(360), { timeout = 500, type = "oneshot" })
 
 local function activeWindow()
     if hl.get_active_window == nil then return nil end
@@ -519,7 +566,7 @@ dragCover:set_enabled(false)
 local function dragUncoversDesk()
     local w = activeWindow()
     if w == nil then return false end
-    if type(w.fullscreen) == "number" and w.fullscreen ~= 0 then return true end
+    if type(w.fullscreen) == "number" and w.fullscreen ~= 0 then return false end
     return not w.floating
 end
 
@@ -527,18 +574,12 @@ hl.bind(mainMod .. " + mouse:272", function()
     local uncover = dragUncoversDesk()
     if uncover then
         pcall(function() dragCover:set_enabled(true) end)
-        -- Sync so the widgets are already undrawn on the frame the window shrinks.
-        deskHidden = true
-        os.execute(deskRequest("desk-hold"))
     end
     hl.dispatch(hl.dsp.window.drag())
     if uncover then
         pcall(function() dragCover:set_enabled(false) end)
     end
 end, { mouse = true })
-hl.bind(mainMod .. " + mouse:272", showDesk, { release = true })
--- Super can be released before the button. This still puts the widgets back.
-hl.bind("mouse:272", showDesk, { release = true, non_consuming = true })
 hl.bind(secondMod .. " + mouse:272", hl.dsp.window.resize(), { mouse = true })
 
 -- Laptop multimedia keys for volume and LCD brightness
@@ -573,7 +614,7 @@ local suppressMaximizeRule = hl.window_rule({
 })
 -- suppressMaximizeRule:set_enabled(false)
 
--- Apps tile so two windows sit side by side. Super+B is real
+-- Apps tile so two windows sit side by side. Super+F is real
 -- fullscreen (no gaps). Empty-class XWayland helpers stay unmatched.
 
 -- New GUI windows open floating and centered, about half the screen.

@@ -20,3 +20,7 @@ awww img "$WP" --resize crop >/dev/null 2>&1 || {
     sleep 0.5
     awww img "$WP" --resize crop >/dev/null 2>&1
 }
+
+# The picture is back. Rebuild the palette from it so a reboot, a new
+# terminal, and the lock screen all read the same colors.
+"$HOME/.config/ags/scripts/update-color.sh" "$WP" --quiet >/dev/null 2>&1 || true

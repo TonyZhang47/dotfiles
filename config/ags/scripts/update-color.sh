@@ -11,6 +11,12 @@ run_if_exists() {
 
 SELECTED_WALLPAPER=$1
 RELOAD_APPS=$2
+# --quiet: rewrite every theme file without the fade or the toast.
+# Used on login so a reboot comes back on the saved wallpaper's palette.
+QUIET=0
+if [[ "$RELOAD_APPS" == "--quiet" || "$RELOAD_APPS" == "--reapply" ]]; then
+    QUIET=1
+fi
 WP_PATH=$("$HOME/.config/ags/scripts/resolve-wallpaper.sh" "$SELECTED_WALLPAPER") || {
     echo "Error: Wallpaper not found: $SELECTED_WALLPAPER"
     exit 1
@@ -43,19 +49,21 @@ still_for() {
 }
 STILL=$(still_for "$WP_PATH")
 
-if ! pgrep -x awww-daemon >/dev/null && ! pgrep -x awww >/dev/null; then
-    awww-daemon >/dev/null 2>&1 &
-    sleep 0.3
+if [ "$QUIET" -eq 0 ]; then
+    if ! pgrep -x awww-daemon >/dev/null && ! pgrep -x awww >/dev/null; then
+        awww-daemon >/dev/null 2>&1 &
+        sleep 0.3
+    fi
+    # Fade at the panel refresh rate, and wait until it finishes.
+    # Generating colors during the fade drops frames.
+    awww img "$WP_PATH" \
+        --resize crop \
+        --filter Lanczos3 \
+        --transition-type fade \
+        --transition-duration 1.8 \
+        --transition-fps 120 \
+        --transition-bezier 0.42,0,0.58,1
 fi
-# Fade at the panel refresh rate, and wait until it finishes.
-# Generating colors during the fade drops frames.
-awww img "$WP_PATH" \
-    --resize crop \
-    --filter Lanczos3 \
-    --transition-type fade \
-    --transition-duration 1.8 \
-    --transition-fps 120 \
-    --transition-bezier 0.42,0,0.58,1
 printf '%s\n' "$WP_PATH" > "$HOME/.config/wallpapers/.current"
 
 LOCK_CONFIG="$HOME/.config/hypr/hyprlock.conf"
@@ -79,9 +87,7 @@ mkdir -p \
     "$HOME/.config/qt6ct/colors" \
     "$HOME/.config/btop/themes" \
     "$HOME/.config/heroic/themes" \
-    "$HOME/.config/mpv" \
-    "$HOME/.config/imv" \
-    "$HOME/.config/satty"
+    "$HOME/.config/mpv"
 SCHEME="$HOME/.config/rice/scheme.json"
 if ! command -v matugen >/dev/null 2>&1; then
     echo "Skip: Command matugen not found."
@@ -92,28 +98,31 @@ else
     matugen json -q -m dark "$SCHEME"
 fi
 
-if [[ "$RELOAD_APPS" == "--generate-only" || "$RELOAD_APPS" == "-g" ]]; then
-    echo "Generate only. Skipping app reload."
-    exit 0
-fi
+# File rewrites (lock screen, shell, editor, Firefox, GTK) always run.
+# --generate-only skips poking apps that are already open.
+if [[ "$RELOAD_APPS" != "--generate-only" && "$RELOAD_APPS" != "-g" ]]; then
+    if command -v makoctl >/dev/null 2>&1; then
+        makoctl reload >/dev/null 2>&1 || true
+    fi
 
-if command -v makoctl >/dev/null 2>&1; then
-    makoctl reload >/dev/null 2>&1 || true
+    if [ "$QUIET" -eq 0 ]; then
+        "$HOME/.config/ags/scripts/notify.sh" Wallpaper "Wallpaper" "$NOTIFY_NAME" "$STILL"
+    fi
 fi
-
-"$HOME/.config/ags/scripts/notify.sh" Wallpaper "Wallpaper" "$NOTIFY_NAME" "$STILL"
 
 # listen_on is unix:/tmp/kitty. Older windows also use /tmp/kitty-<pid>.
-for SOCKET in /tmp/kitty /tmp/kitty-*; do
-    if [ -S "$SOCKET" ]; then
-        run_if_exists kitty @ --to "unix:$SOCKET" set-colors -a -c ~/.config/kitty/kitty-colors.conf
-    fi
-done
+if [[ "$RELOAD_APPS" != "--generate-only" && "$RELOAD_APPS" != "-g" ]]; then
+    for SOCKET in /tmp/kitty /tmp/kitty-*; do
+        if [ -S "$SOCKET" ]; then
+            run_if_exists kitty @ --to "unix:$SOCKET" set-colors -a -c ~/.config/kitty/kitty-colors.conf
+        fi
+    done
 
-for sock in /tmp/nvim*; do
-    if [ -S "$sock" ]; then
-        run_if_exists nvim --server "$sock" --remote-send "<cmd>colorscheme lush-colors<CR>"
-    fi
-done
+    for sock in /tmp/nvim*; do
+        if [ -S "$sock" ]; then
+            run_if_exists nvim --server "$sock" --remote-send "<cmd>colorscheme lush-colors<CR>"
+        fi
+    done
+fi
 
 "$HOME/.config/ags/scripts/apply-app-theme.sh" || true

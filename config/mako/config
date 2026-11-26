@@ -1,7 +1,7 @@
-font=Iosevka Nerd Font 13
-background-color=#272736EE
-text-color=#ccbdb4FF
-border-color=#cbb1a2FF
+font=Iosevka Nerd Font Mono 13
+background-color=#0d1620EE
+text-color=#b1bac5FF
+border-color=#9eafc1FF
 border-size=2
 border-radius=14
 padding=16
@@ -19,13 +19,13 @@ markup=1
 format=<b>%s</b>\n%b
 max-visible=4
 sort=-time
-progress-color=over #cbb1a2FF
+progress-color=over #9eafc1FF
 group-by=app-name
 
 [urgency=low]
-border-color=#44445dFF
+border-color=#2d3947FF
 default-timeout=4000
 
 [urgency=high]
-border-color=#dfa4adFF
+border-color=#d78c98FF
 default-timeout=0
