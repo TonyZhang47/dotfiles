@@ -3,62 +3,49 @@
   "display": {
     "separator": "   ",
     "key": {
-      "width": 12
+      "width": 8
+    },
+    "duration": {
+      "abbreviation": true,
+      "spaceBeforeUnit": "never"
     },
     "color": {
-      "keys": "#9eafc1",
-      "title": "#b1bac5",
-      "output": "#b1bac5",
-      "separator": "#8298af"
+      "keys": "#bfa28d",
+      "title": "#e6b7d8",
+      "output": "#c0ada1",
+      "separator": "#b39279"
     }
   },
   "logo": {
     "type": "file",
-    "source": "~/.config/fastfetch/logos/logo.txt",
+    "source": "~/.config/fastfetch/logos/cat.txt",
     "color": {
-      "1": "#ca9668"
+      "1": "#c0ada1"
     },
     "padding": {
-      "top": 1,
-      "left": 3,
-      "right": 8
+      "top": 0,
+      "left": 0,
+      "right": 2
     }
   },
   "modules": [
     {
       "type": "title",
-      "format": "{user-name}@{host-name}"
+      "format": "{user-name-colored}{at-symbol-colored}{host-name-colored}"
     },
     {
       "type": "os",
-      "key": "OS"
-    },
-    {
-      "type": "kernel",
-      "key": "Kernel"
+      "key": "os",
+      "format": "{pretty-name}"
     },
     {
       "type": "uptime",
-      "key": "Uptime"
+      "key": "uptime"
     },
     {
       "type": "packages",
-      "key": "Packages"
-    },
-    {
-      "type": "cpu",
-      "key": "CPU"
-    },
-    {
-      "type": "memory",
-      "key": "Memory"
-    },
-    {
-      "type": "break"
-    },
-    {
-      "type": "colors",
-      "symbol": "circle"
+      "key": "pkgs",
+      "format": "{pacman}"
     }
   ]
 }

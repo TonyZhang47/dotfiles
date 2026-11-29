@@ -9,7 +9,7 @@ ASSUME_YES=0
 BACKUP=""
 
 PACMAN_PKGS=(
-  hyprland hypridle hyprlock hyprsunset hyprpolkitagent hyprpaper hyprshot
+  hyprland hypridle hyprlock hyprsunset hyprshutdown hyprpolkitagent hyprpaper hyprshot
   xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
   kitty rofi nemo mako
   playerctl brightnessctl grim slurp wl-clipboard tesseract tesseract-data-eng
@@ -25,7 +25,6 @@ PACMAN_PKGS=(
   power-profiles-daemon
   mpv btop bluetui
   awww matugen firefox-developer-edition polkit
-  thunar thunar-volman thunar-archive-plugin
 )
 
 # Present in Chaotic-AUR on the machine this rice came from.
@@ -42,7 +41,7 @@ CONFIG_DIRS=(
   ags bottom btop cava easyeffects fastfetch firefox-theme fish fontconfig
   ghostty gtk-3.0 gtk-4.0 hypr kitty live-wallpapers mako matugen mpv
   nemo nmrs nvim nwg-displays nwg-look qt5ct qt6ct rice rofi rog
-  Thunar xsettingsd yazi zsh
+  xsettingsd yazi zsh
 )
 
 CONFIG_FILES=(
@@ -264,11 +263,10 @@ copy_configs() {
   mkdir -p "$HOME/.local/bin" "$HOME/.local/share/fonts"
   cp -a "$ROOT/local-bin/ags" "$HOME/.local/bin/ags"
   cp -a "$ROOT/local-bin/hyprsunset" "$HOME/.local/bin/hyprsunset"
-  cp -a "$ROOT/local-bin/hyprshutdown" "$HOME/.local/bin/hyprshutdown"
   cp -a "$ROOT/local-share/fonts/." "$HOME/.local/share/fonts/"
   rewrite_home
   tune_hyprland
-  chmod +x "$HOME/.local/bin/ags" "$HOME/.local/bin/hyprsunset" "$HOME/.local/bin/hyprshutdown"
+  chmod +x "$HOME/.local/bin/ags" "$HOME/.local/bin/hyprsunset"
   find "$HOME/.config/ags/scripts" "$HOME/.config/hypr/scripts" "$HOME/.config/rice" \
     -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} +
   command -v fc-cache >/dev/null && fc-cache -f >/dev/null || true
@@ -318,7 +316,7 @@ tune_hyprland() {
   if confirm "Use this display's preferred mode and scale 1 instead?" y; then
     sed -i \
       -e 's/output   = "eDP-1"/output   = ""/' \
-      -e 's/mode     = "2880x1800@120"/mode     = "preferred"/' \
+      -e 's/mode     = "2880x1800"/mode     = "preferred"/' \
       -e 's/scale    = "1.5"/scale    = "1"/' \
       "$file"
     echo "Monitor set to preferred mode, scale 1. Edit ~/.config/hypr/hyprland.lua if the picture is the wrong size."

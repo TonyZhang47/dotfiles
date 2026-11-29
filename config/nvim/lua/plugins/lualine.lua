@@ -26,7 +26,7 @@ return {
 
     local c = get_colors()
 
-    local wallust_lualine = {
+    local statusline = {
       normal = {
         a = { bg = c.color4, fg = c.background, gui = "bold" },
         b = { bg = c.color0, fg = c.foreground },
@@ -53,7 +53,7 @@ return {
 
     require("lualine").setup({
       options = {
-        theme = wallust_lualine,
+        theme = statusline,
         component_separators = "",
         section_separators = "",
         globalstatus = true,

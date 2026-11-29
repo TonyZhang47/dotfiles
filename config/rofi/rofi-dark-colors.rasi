@@ -1,9 +1,9 @@
 * {
-    active-background: #384757;
+    active-background: #46442d;
     active-foreground: @foreground;
     normal-background: @background;
     normal-foreground: @foreground;
-    urgent-background: #0d1620;
+    urgent-background: #1c1b11;
     urgent-foreground: @foreground;
 
     alternate-active-background: @background;
@@ -13,17 +13,17 @@
     alternate-urgent-background: @background;
     alternate-urgent-foreground: @foreground;
 
-    selected-active-background: #0d1620;
+    selected-active-background: #1c1b11;
     selected-active-foreground: @foreground;
-    selected-normal-background: #384757;
+    selected-normal-background: #46442d;
     selected-normal-foreground: @foreground;
-    selected-urgent-background: #2d3947;
+    selected-urgent-background: #3f3c28;
     selected-urgent-foreground: @foreground;
 
     background-color: @background;
-    background: #0d1620;
-    foreground: #b1bac5;
-    error: #d58f87;
+    background: #1c1b11;
+    foreground: #c0ada1;
+    error: #b3ac65;
     border-color: @background;
     spacing: 2;
 }

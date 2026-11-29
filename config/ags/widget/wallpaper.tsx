@@ -2,11 +2,68 @@ import GLib from "gi://GLib?version=2.0"
 import Gio from "gi://Gio?version=2.0"
 import { Astal, Gdk, Gtk } from "ags/gtk4"
 import { With } from "ags"
+import { createPoll } from "ags/time"
+import { execAsync } from "ags/process"
 import app from "ags/gtk4/app"
-import { HOME, jsonPoll, script } from "../lib"
+import { HOME, script } from "../lib"
 
-const live = jsonPoll<string[]>([], 10000, `"${HOME}/.config/ags/scripts/get-live-wallpapers.sh"`)
-const stills = jsonPoll<string[]>([], 10000, `"${HOME}/.config/ags/scripts/get-wallpapers.sh"`)
+let vadj: Gtk.Adjustment | null = null
+
+export function wallpaperScrollY() {
+    return vadj?.get_value() ?? 0
+}
+
+// Theme reload and list rebuilds both drop the adjustment to 0. Put it back
+// once the tiles have a height again, and keep it there through the style pass.
+export function restoreWallpaperScroll(y: number) {
+    if (y <= 1) return
+    const started = GLib.get_monotonic_time()
+    let stable = 0
+    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+        if (!vadj) return GLib.SOURCE_REMOVE
+        const max = Math.max(0, vadj.get_upper() - vadj.get_page_size())
+        if (max + 1 < y) {
+            stable = 0
+            if (GLib.get_monotonic_time() - started > 600000) return GLib.SOURCE_REMOVE
+            return GLib.SOURCE_CONTINUE
+        }
+        const target = Math.min(y, max)
+        if (Math.abs(vadj.get_value() - target) > 1) {
+            vadj.set_value(target)
+            stable = 0
+        } else {
+            stable += 1
+        }
+        if (stable >= 4) return GLib.SOURCE_REMOVE
+        if (GLib.get_monotonic_time() - started > 500000) return GLib.SOURCE_REMOVE
+        return GLib.SOURCE_CONTINUE
+    })
+}
+
+function sameNames(a: string[], b: string[]) {
+    return a.length === b.length && a.every((name, i) => name === b[i])
+}
+
+function namesPoll(cmd: string) {
+    return createPoll<string[]>([], 10000, async (prev) => {
+        try {
+            const out = await execAsync(["bash", "-c", cmd])
+            const next = JSON.parse(out) as string[]
+            if (!Array.isArray(next) || sameNames(next, prev)) return prev
+            const y = wallpaperScrollY()
+            GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                restoreWallpaperScroll(y)
+                return GLib.SOURCE_REMOVE
+            })
+            return next
+        } catch {
+            return prev
+        }
+    })
+}
+
+const live = namesPoll(`"${HOME}/.config/ags/scripts/get-live-wallpapers.sh"`)
+const stills = namesPoll(`"${HOME}/.config/ags/scripts/get-wallpapers.sh"`)
 
 function previewPath(kind: "live" | "static", name: string) {
     const dir = kind === "live" ? `${HOME}/.config/live-wallpapers` : `${HOME}/.config/wallpapers`
@@ -19,6 +76,9 @@ function Tile({ name, kind }: { name: string; kind: "live" | "static" }) {
     return (
         <button
             cssClasses={["image-container"]}
+            focusable={false}
+            canFocus={false}
+            focusOnClick={false}
             onClicked={() =>
                 script("change-wallpaper.sh", kind === "live" ? `live:${name}` : name)
             }
@@ -67,7 +127,18 @@ export function Wallpaper() {
             heightRequest={height}
         >
             <box cssClasses={["window"]} orientation={Gtk.Orientation.VERTICAL}>
-                <scrolledwindow hexpand vexpand>
+                <scrolledwindow
+                    hexpand
+                    vexpand
+                    focusable={false}
+                    $={(sw) => {
+                        vadj = sw.get_vadjustment()
+                        const content = sw.get_child()
+                        const vp =
+                            content instanceof Gtk.Viewport ? content : content?.get_parent()
+                        if (vp instanceof Gtk.Viewport) vp.scroll_to_focus = false
+                    }}
+                >
                     <box orientation={Gtk.Orientation.VERTICAL}>
                         <box cssClasses={["wp-section-head"]} hexpand>
                             <label

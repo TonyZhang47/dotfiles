@@ -52,7 +52,7 @@ Spotify's login and editor, browser, and git profiles are not in this repo. Log 
 | Desktop | AGS clock, calendar, and stats. `F4` shows or hides the overlay, which starts hidden |
 | Terminal | Kitty, Iosevka Nerd Font Mono |
 | Launcher | Rofi |
-| Files | Nemo (`Super+E`). Thunar config is included as well |
+| Files | Nemo (`Super+E`) |
 | Notifications | Mako |
 | Lock screen | hyprlock, Comfortaa, cava bars |
 | Wallpaper | `awww`. Files live in `~/.config/wallpapers` |
@@ -122,6 +122,7 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | `Super+C` | Toggle idle lock |
 | `Super+R` | Toggle warm light |
 | `Super+Shift+T` | Wallpaper picker |
+| `Super+Shift+A` | Machine specs |
 | `Super+L` | Lock |
 | `Super+S` | Screenshot region to the clipboard |
 | `Super+Shift+S` | Screenshot region saved to `~/Pictures/Screenshots` |
@@ -160,7 +161,7 @@ Hyprland/
 │   ├── wallpapers/         # pictures the picker shows
 │   └── systemd/user/       # wallpaper previews, hyprsunset, clipboard
 ├── home/.gtkrc-2.0         # GTK 2 theme
-├── local-bin/              # ags wrapper, hyprsunset, hyprshutdown
+├── local-bin/              # ags wrapper, hyprsunset
 ├── local-share/fonts/      # Comfortaa, used on the lock screen
 └── install.sh
 ```
@@ -169,7 +170,7 @@ Hyprland/
 
 Official repositories:
 
-`hyprland` `hypridle` `hyprlock` `hyprsunset` `hyprpolkitagent` `hyprpaper` `hyprshot` `xdg-desktop-portal-hyprland` `xdg-desktop-portal-gtk` `kitty` `rofi` `nemo` `mako` `awww` `matugen` `firefox-developer-edition` `pipewire` `wireplumber` `cava` `grim` `slurp` `wl-clipboard` `tesseract` `playerctl` `brightnessctl` `adw-gtk-theme` `qt6ct` `nwg-look` `fish` `starship` `fastfetch` `neovim` `ttf-jetbrains-mono-nerd` `ttf-iosevka-nerd` `noto-fonts` `adwaita-fonts`
+`hyprland` `hypridle` `hyprlock` `hyprsunset` `hyprshutdown` `hyprpolkitagent` `hyprpaper` `hyprshot` `xdg-desktop-portal-hyprland` `xdg-desktop-portal-gtk` `kitty` `rofi` `nemo` `mako` `awww` `matugen` `firefox-developer-edition` `pipewire` `wireplumber` `cava` `grim` `slurp` `wl-clipboard` `tesseract` `playerctl` `brightnessctl` `adw-gtk-theme` `qt6ct` `nwg-look` `fish` `starship` `fastfetch` `neovim` `ttf-jetbrains-mono-nerd` `ttf-iosevka-nerd` `noto-fonts` `adwaita-fonts`
 
 Chaotic-AUR, or the AUR through yay:
 

@@ -4,6 +4,7 @@ case "${1:-}" in
     day)
         # Wide-tracked weekday in the same light face as the lock clock.
         d=$(date +%A | tr '[:upper:]' '[:lower:]')
+        d="$(printf '%s' "${d:0:1}" | tr '[:lower:]' '[:upper:]')${d:1}"
         printf '<span font_family="Iosevka Nerd Font Mono" font_weight="300" letter_spacing="11000">%s</span>\n' "$d"
         ;;
     time)

@@ -43,7 +43,7 @@ format = "on [$symbol$branch]($style) "
 style = "bold red"
 format = "[$all_status$ahead_behind]($style) "
 
-# --- Programming Runtimes / Tools (Tokyo Night Colors) ---
+# --- Programming Runtimes / Tools ---
 [c]
 symbol = " "
 style = "bold gold"
@@ -224,6 +224,6 @@ Zorin = " "
 
 [palettes.rice]
 gold = "#c3aa55"
-red = "#d58f87"
-tan = "#ca9668"
+red = "#b3ac65"
+tan = "#cd9b6f"
 green = "#60c791"

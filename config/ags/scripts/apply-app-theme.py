@@ -71,26 +71,37 @@ def merge_vscode() -> None:
 
 def merge_fastfetch() -> None:
     color = load_json(RICE / "fastfetch-color.json", {})
-    path = HOME / ".config/fastfetch/config.jsonc"
-    if not color or not path.is_file():
+    if not color:
         return
-    raw = path.read_text(encoding="utf-8")
-    # Strip // comments so json.loads can read the jsonc we own.
-    stripped = re.sub(r"^\s*//.*$", "", raw, flags=re.M)
-    data = json.loads(stripped)
-    display = data.setdefault("display", {})
-    display["color"] = color
-    logo = data.setdefault("logo", {})
-    if isinstance(logo, dict):
-        logo_color = logo.get("color")
-        if not isinstance(logo_color, dict):
-            logo_color = {}
-        # The ASCII mark uses the wallpaper's warm accent, same as shell paths.
-        peach = colors().get("RICE_ORANGE")
-        if peach:
-            logo_color["1"] = peach
-            logo["color"] = logo_color
-    dump_json(path, data)
+    # The shell banner's name stays on the wallpaper mauve, like the screenshot.
+    banner = dict(color)
+    magenta = colors().get("RICE_MAGENTA")
+    if magenta:
+        banner["title"] = magenta
+    peach = colors().get("RICE_ORANGE")
+    for path, palette in (
+        (HOME / ".config/fastfetch/config.jsonc", banner),
+        (HOME / ".config/fastfetch/specs.jsonc", color),
+    ):
+        if not path.is_file():
+            continue
+        raw = path.read_text(encoding="utf-8")
+        # Strip // comments so json.loads can read the jsonc we own.
+        stripped = re.sub(r"^\s*//.*$", "", raw, flags=re.M)
+        data = json.loads(stripped)
+        display = data.setdefault("display", {})
+        display["color"] = palette
+        logo = data.setdefault("logo", {})
+        if isinstance(logo, dict) and logo.get("type") != "none":
+            logo_color = logo.get("color")
+            if not isinstance(logo_color, dict):
+                logo_color = {}
+            # The cat uses the wallpaper foreground, same ink as the banner text.
+            ink = colors().get("RICE_FG") or peach
+            if ink:
+                logo_color["1"] = ink
+                logo["color"] = logo_color
+        dump_json(path, data)
 
 
 def merge_heroic() -> None:

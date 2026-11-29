@@ -16,14 +16,14 @@ set -g fish_greeting ""
 # apply-app-theme.py rewrites the hex values when the wallpaper changes.
 set -g fish_color_normal normal
 set -g fish_color_command white --bold
-set -g fish_color_param ca9668
-set -g fish_color_valid_path --underline ca9668
+set -g fish_color_param cd9b6f
+set -g fish_color_valid_path --underline cd9b6f
 set -g fish_color_keyword magenta
 set -g fish_color_quote yellow
-set -g fish_color_redirection e4b1d5
+set -g fish_color_redirection e6b7d8
 set -g fish_color_end c3aa55
 set -g fish_color_operator brmagenta
-set -g fish_color_escape e4b1d5
+set -g fish_color_escape e6b7d8
 set -g fish_color_comment brblack
 set -g fish_color_autosuggestion brblack
 set -g fish_color_selection white --background=brblack

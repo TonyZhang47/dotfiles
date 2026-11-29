@@ -5,7 +5,7 @@ return {
   config = function()
     local lush = require("lush")
 
-    local function get_wallust_theme()
+    local function get_theme_colors()
       local path = vim.fn.expand("~/.config/nvim/colors/lush-colors.json")
       local file = io.open(path, "r")
 
@@ -16,7 +16,7 @@ return {
       return vim.fn.json_decode(content) or {}
     end
 
-    local c = get_wallust_theme()
+    local c = get_theme_colors()
 
     local theme = lush(function(injected_functions)
       local sym = injected_functions.sym
