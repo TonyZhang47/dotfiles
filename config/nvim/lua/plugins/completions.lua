@@ -6,18 +6,12 @@ return {
 		"L3MON4D3/LuaSnip",
 		dependencies = {
 			"saadparwaiz1/cmp_luasnip",
-			"rafamadriz/friendly-snippets",  -- Include friendly snippets
+			"rafamadriz/friendly-snippets",
 		},
 		config = function()
 			require("luasnip").setup()
-
-			-- Load all friendly-snippets
 			require("luasnip.loaders.from_vscode").lazy_load()
 
-			-- Optionally: Load only specific snippets
-			-- luasnip.loaders.from_vscode.lazy_load({ paths = { "./path/to/your/snippets" } })
-
-			-- Key mappings for snippet navigation
 			vim.api.nvim_set_keymap("i", "<C-j>", "<cmd>lua require'luasnip'.jump(1)<CR>", { silent = true })
 			vim.api.nvim_set_keymap("s", "<C-j>", "<cmd>lua require'luasnip'.jump(1)<CR>", { silent = true })
 			vim.api.nvim_set_keymap("i", "<C-k>", "<cmd>lua require'luasnip'.jump(-1)<CR>", { silent = true })

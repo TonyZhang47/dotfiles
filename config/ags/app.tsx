@@ -6,20 +6,32 @@ import { monitorFile, readFile, writeFile } from "ags/file"
 import { CONFIG } from "./lib"
 import { ControlCenter } from "./widget/control-center"
 import { Desktop, setDeskHold, setDeskShow, setHomeShow, setOverlay } from "./widget/desktop"
-import { Wallpaper } from "./widget/wallpaper"
+import { Wallpaper, restoreWallpaperScroll, wallpaperScrollY } from "./widget/wallpaper"
 
 const WINDOWS = ["control-center", "wallpaper"] as const
 const RUN = GLib.get_user_runtime_dir()
 const TOGGLE = `${RUN}/ags-toggle`
 const READY = `${RUN}/ags-ready`
 
+let cssTimer = 0
+let cssScroll = 0
+
 function compileCss() {
-    try {
-        exec(["sass", `${CONFIG}/style.scss`, `${CONFIG}/style.css`])
-        app.apply_css(`${CONFIG}/style.css`, true)
-    } catch (err) {
-        printerr(`ags css: ${err}`)
-    }
+    // colors.scss is rewritten on every wallpaper. Capture the list position
+    // before the style reload, which otherwise clamps the scroller to the top.
+    if (!cssTimer) cssScroll = wallpaperScrollY()
+    if (cssTimer) GLib.source_remove(cssTimer)
+    cssTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 80, () => {
+        cssTimer = 0
+        try {
+            exec(["sass", `${CONFIG}/style.scss`, `${CONFIG}/style.css`])
+            app.apply_css(`${CONFIG}/style.css`, true)
+            restoreWallpaperScroll(cssScroll)
+        } catch (err) {
+            printerr(`ags css: ${err}`)
+        }
+        return GLib.SOURCE_REMOVE
+    })
 }
 
 function toggleNamed(name: string) {

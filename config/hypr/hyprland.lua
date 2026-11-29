@@ -1,15 +1,3 @@
--- This is an example Hyprland Lua config file.
--- Refer to the wiki for more information.
--- https://wiki.hypr.land/configuring/
-
--- Please note not all available settings / options are set here.
--- For a full list, see the wiki
-
--- You can (and should!!) split this configuration into multiple files
--- Create your files separately and then require them like this:
--- require("myColors")
-
-
 ------------------
 ---- MONITORS ----
 ------------------
@@ -19,7 +7,7 @@
 -- DisplayLink and other external screens.
 hl.monitor({
     output   = "eDP-1",
-    mode     = "2880x1800@120",
+    mode     = "2880x1800",
     position = "auto",
     scale    = "1.5",
 })
@@ -45,7 +33,6 @@ hl.config({
 ---- MY PROGRAMS ----
 ---------------------
 
--- Set programs that you use
 local terminal    = "kitty"
 local fileManager = "nemo"
 local browser = "firefox-developer-edition"
@@ -62,14 +49,7 @@ local runner = "rofi -show run"
 
 
 
--- See https://wiki.hypr.land/configuring/core/autostart/
-
--- Autostart necessary processes (like notifications daemons, status bars, etc.)
--- Or execute your favorite apps at launch like this:
---
-hl.on("hyprland.start", function () 
- -- hl.exec_cmd(terminal)
- -- hl.exec_cmd("nm-applet")
+hl.on("hyprland.start", function ()
 
 --wallpaper
 hl.exec_cmd("awww-daemon > /dev/null 2>&1 &")
@@ -94,8 +74,6 @@ end)
 ---- ENVIRONMENT VARIABLES ----
 -------------------------------
 
--- See https://wiki.hypr.land/configuring/core/environment-variables/
-
 hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")
 hl.env("XCURSOR_SIZE", "20")
 hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Ice")
@@ -104,30 +82,9 @@ hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("PATH", "/home/ping/.local/bin:" .. (os.getenv("PATH") or "/usr/bin"))
 
 -----------------------
------ PERMISSIONS -----
------------------------
-
--- See https://wiki.hypr.land/configuring/core/advanced-configuration/permissions/
--- Please note permission changes here require a Hyprland restart and are not applied on-the-fly
--- for security reasons
-
--- hl.config({
---   ecosystem = {
---     enforce_permissions = true,
---   },
--- })
-
--- hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
--- hl.permission("/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland", "screencopy", "allow")
--- hl.permission("/usr/(bin|local/bin)/hyprpm", "plugin", "allow")
-
-
------------------------
 ---- LOOK AND FEEL ----
 -----------------------
 
--- Refer to https://wiki.hypr.land/configuring/core/config-options/
--- Zenities look. Keybinds below are unchanged.
 hl.config({
     general = {
         -- Hyprland adds gaps_in on both sides of a split, so the visible
@@ -202,25 +159,6 @@ hl.animation({ leaf = "windowsMove", enabled = true, speed = 1.6, bezier = "ease
 hl.animation({ leaf = "fade",        enabled = true, speed = 1.4, bezier = "easeOut" })
 hl.animation({ leaf = "workspaces",  enabled = true, speed = 2.0, bezier = "easeOut", style = "slide" })
 
--- Ref https://wiki.hypr.land/configuring/core/rules/workspace-rules/
--- "Smart gaps" / "No gaps when only"
--- uncomment all if you wish to use that.
--- hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
--- hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
--- hl.window_rule({
---     name  = "no-gaps-wtv1",
---     match = { float = false, workspace = "w[tv1]" },
---     border_size = 0,
---     rounding    = 0,
--- })
--- hl.window_rule({
---     name  = "no-gaps-f1",
---     match = { float = false, workspace = "f[1]" },
---     border_size = 0,
---     rounding    = 0,
--- })
-
--- See https://wiki.hypr.land/configuring/layouts/dwindle-layout/ for more
 hl.config({
     dwindle = {
         preserve_split = true,
@@ -228,14 +166,12 @@ hl.config({
     },
 })
 
--- See https://wiki.hypr.land/configuring/layouts/master-layout/ for more
 hl.config({
     master = {
         new_status = "master",
     },
 })
 
--- See https://wiki.hypr.land/configuring/layouts/scrolling-layout/ for more
 hl.config({
     scrolling = {
         fullscreen_on_one_column = true,
@@ -301,25 +237,19 @@ hl.gesture({
     action = "workspace"
 })
 
--- Example per-device config
--- See https://wiki.hypr.land/configuring/core/devices/ for more
-hl.device({
-    name        = "epic-mouse-v1",
-    sensitivity = -0.5,
-})
-
-
 ---------------------
 ---- KEYBINDINGS ----
 ---------------------
 
 
-local mainMod = "SUPER" -- Sets "Windows" key as main modifier
+local mainMod = "SUPER"
 local secondMod = "SUPER + SHIFT"
 
--- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
 hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + apostrophe", hl.dsp.window.close())
+-- Close apps, leave Hyprland, then power off through systemd so
+-- services stop and disks sync before the machine goes down.
+hl.bind(secondMod .. " + apostrophe", hl.dsp.exec_cmd("/usr/bin/hyprshutdown --post-cmd 'systemctl poweroff'"))
 
 --Screenshot. Alt+S copies text from a region.
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/screenshot-bind.sh clip"))
@@ -330,7 +260,6 @@ hl.bind(mainMod .. " + semicolon", hl.dsp.exec_cmd(notion))
 --hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("supergfxctl -m Integrated"))
 --hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("supergfxctl -m Hybrid"))
 
-hl.bind(secondMod .. " + apostrophe", hl.dsp.exec_cmd("/home/ping/.local/bin/hyprshutdown --post-cmd 'systemctl poweroff'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + J", hl.dsp.exec_cmd(music))
@@ -352,6 +281,9 @@ hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 
 -- Wallpaper picker: live GIFs plus static stills.
 hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle.sh wallpaper"))
+
+-- Full machine specs, fetched once when the window opens. Press again to close.
+hl.bind(secondMod .. " + A", hl.dsp.exec_cmd("/home/ping/.config/hypr/scripts/specs.sh"))
 
 -- Idle lock: dim, lock, and sleep after idle. The sleep-only helper stays either way.
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle-idle.sh"))
@@ -582,7 +514,6 @@ hl.bind(mainMod .. " + mouse:272", function()
 end, { mouse = true })
 hl.bind(secondMod .. " + mouse:272", hl.dsp.window.resize(), { mouse = true })
 
--- Laptop multimedia keys for volume and LCD brightness
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/volume-key.sh up"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/volume-key.sh down"), { locked = true, repeating = true })
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/volume-key.sh mute"), { locked = true })
@@ -590,7 +521,6 @@ hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/
 hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/brightness-key.sh up"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/brightness-key.sh down"), { locked = true, repeating = true })
 
--- Requires playerctl
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/media-key.sh next"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/media-key.sh toggle"), { locked = true })
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/media-key.sh toggle"), { locked = true })
@@ -601,18 +531,13 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/media-
 ---- WINDOWS AND WORKSPACES ----
 --------------------------------
 
--- See https://wiki.hypr.land/configuring/core/rules/
-
--- Example window rules that are useful
-
-local suppressMaximizeRule = hl.window_rule({
-    -- Ignore maximize requests from all apps. You'll probably like this.
+hl.window_rule({
+    -- Ignore maximize requests from all apps.
     name  = "suppress-maximize-events",
     match = { class = ".*" },
 
     suppress_event = "maximize",
 })
--- suppressMaximizeRule:set_enabled(false)
 
 -- Apps tile so two windows sit side by side. Super+F is real
 -- fullscreen (no gaps). Empty-class XWayland helpers stay unmatched.
@@ -633,6 +558,16 @@ hl.window_rule({
     float = true,
     center = true,
     size  = { "(monitor_w*0.52)", "(monitor_h*0.58)" },
+})
+
+-- The specs list is taller than a normal new window, and the long GPU
+-- line needs the extra width so it does not wrap.
+hl.window_rule({
+    name  = "fastfetch-specs",
+    match = { class = "^fastfetch-specs$" },
+    float = true,
+    center = true,
+    size  = { "(monitor_w*0.62)", "(monitor_h*0.86)" },
 })
 
 -- If another float is already sitting at the same spawn spot, nudge this
@@ -700,7 +635,6 @@ hl.on("window.open", function(w)
 end)
 
 hl.window_rule({
-    -- Fix some dragging issues with XWayland
     name  = "fix-xwayland-drags",
     match = {
         class      = "^$",
@@ -715,7 +649,6 @@ hl.window_rule({
 })
 
 
--- Hyprland-run windowrule
 hl.window_rule({
     name  = "move-hyprland-run",
     match = { class = "hyprland-run" },

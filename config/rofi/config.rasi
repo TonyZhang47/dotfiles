@@ -1,12 +1,5 @@
 @import "rofi-dark-colors.rasi"
 
-/**
- * Abuku Color Theme
- * User: Abuku
- * Copyright: Hayya U
- */
-
-
 configuration {
     modi:                       "drun,run";
     font:                       "Iosevka Nerd Font Mono 14";
