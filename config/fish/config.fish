@@ -2,7 +2,6 @@ if status is-interactive
     if not set -q FASTFETCH_RAN
         set -gx FASTFETCH_RAN 1
         fastfetch
-        echo
     end
 end
 

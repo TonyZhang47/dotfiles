@@ -3,7 +3,8 @@
 # setcursor on hyprland.start often races and leaves the Adwaita default
 # until some later input (volume/brightness) recreates the cursor.
 THEME="Bibata-Modern-Ice"
-SIZE=20
+SIZE=$(awk -F= '/^[[:space:]]*cursor_size[[:space:]]*=/ { gsub(/[^0-9]/, "", $2); print $2; exit }' "$HOME/.config/hypr/settings.lua")
+SIZE=${SIZE:-20}
 
 gsettings set org.gnome.desktop.interface cursor-theme "$THEME" >/dev/null 2>&1 || true
 gsettings set org.gnome.desktop.interface cursor-size "$SIZE" >/dev/null 2>&1 || true

@@ -2,14 +2,41 @@
 ---- MONITORS ----
 ------------------
 
+-- The settings window writes this file. A missing or broken file keeps
+-- the defaults below.
+local settings = {}
+do
+    local path = (os.getenv("HOME") or "") .. "/.config/hypr/settings.lua"
+    local file = io.open(path, "r")
+    if file then
+        local text = file:read("*a")
+        file:close()
+        local chunk = load(text, path, "t")
+        if chunk then
+            local ok, result = pcall(chunk)
+            if ok and type(result) == "table" then
+                settings = result
+            end
+        end
+    end
+end
+
+local function opt(key, default)
+    local value = settings[key]
+    if value == nil then
+        return default
+    end
+    return value
+end
+
 -- Startup mode. on-power-source.sh moves this panel to 60 Hz on battery
 -- and back to 120 Hz while charging. Named so it does not override
 -- DisplayLink and other external screens.
 hl.monitor({
     output   = "eDP-1",
-    mode     = "2880x1800",
+    mode     = opt("monitor_mode", "2880x1800"),
     position = "auto",
-    scale    = "1.5",
+    scale    = tostring(opt("monitor_scale", 1.5)),
 })
 
 -- USB DisplayLink screens and any other external output.
@@ -38,7 +65,7 @@ local fileManager = "nemo"
 local browser = "firefox-developer-edition"
 local music = "spotify"
 local notion = "firefox-developer-edition https://calendar.notion.so/"
-local launcher = "rofi -show drun -show-icons"
+local launcher = "/home/ping/.config/ags/scripts/toggle.sh launcher"
 local runner = "rofi -show run"
 
 
@@ -75,9 +102,9 @@ end)
 -------------------------------
 
 hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")
-hl.env("XCURSOR_SIZE", "20")
+hl.env("XCURSOR_SIZE", tostring(opt("cursor_size", 20)))
 hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Ice")
-hl.env("HYPRCURSOR_SIZE", "20")
+hl.env("HYPRCURSOR_SIZE", tostring(opt("cursor_size", 20)))
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("PATH", "/home/ping/.local/bin:" .. (os.getenv("PATH") or "/usr/bin"))
 
@@ -88,13 +115,13 @@ hl.env("PATH", "/home/ping/.local/bin:" .. (os.getenv("PATH") or "/usr/bin"))
 hl.config({
     general = {
         -- Hyprland adds gaps_in on both sides of a split, so the visible
-        -- gutter is twice this value (18px).
-        gaps_in  = 9,
-        gaps_out = 18,
+        -- gutter is twice this value.
+        gaps_in  = opt("gaps_in", 9),
+        gaps_out = opt("gaps_out", 18),
         -- Floating windows use the same outer gap. Real fullscreen ignores it.
-        float_gaps = 18,
+        float_gaps = opt("gaps_out", 18),
 
-        border_size = 0,
+        border_size = opt("border_size", 0),
 
         resize_on_border = false,
         extend_border_grab_area = 0,
@@ -105,7 +132,7 @@ hl.config({
     },
 
     decoration = {
-        rounding = 14,
+        rounding = opt("rounding", 14),
 
         active_opacity   = 1.0,
         -- Stay fully opaque. A fade to 0.9 shows the desktop overlay
@@ -113,11 +140,11 @@ hl.config({
         inactive_opacity = 1.0,
 
         blur = {
-            enabled         = true,
+            enabled         = opt("blur", true),
             vibrancy        = 0.8,
             contrast        = 0.6,
-            size            = 5,
-            passes          = 2,
+            size            = opt("blur_size", 5),
+            passes          = opt("blur_passes", 2),
             ignore_opacity  = true,
             -- The cached blur buffer is cleared for a frame when a
             -- window moves, which blinks the overlay underneath.
@@ -125,7 +152,7 @@ hl.config({
         },
 
         shadow = {
-            enabled = true,
+            enabled = opt("shadow", true),
             range = 4,
             render_power = 3,
         },
@@ -139,7 +166,7 @@ hl.config({
     },
 
     animations = {
-        enabled = true,
+        enabled = opt("animations", true),
     },
 })
 
@@ -191,7 +218,7 @@ hl.config({
         -- Fullscreen only. Always-on VRR lets the desktop drop its
         -- refresh for a few seconds after a mode change, which makes
         -- the pointer and scrolling feel slow.
-        vrr = 2,
+        vrr = opt("vrr", 2),
     },
 })
 
@@ -211,22 +238,23 @@ hl.config({
 hl.config({
     input = {
         kb_layout  = "us",
-        kb_variant = "dvorak",
+        kb_variant = opt("kb_variant", "dvorak"),
         kb_model   = "",
         kb_options = "",
         kb_rules   = "",
-repeat_rate = 25,
-repeat_delay = 300,
+        repeat_rate = opt("repeat_rate", 25),
+        repeat_delay = opt("repeat_delay", 300),
         -- 2 keeps hover and click apart. The window under the cursor gets
         -- pointer focus, and a click is what gives it keyboard focus.
         follow_mouse = 2,
 
-        sensitivity = 1.0, -- -1.0 to 1.0. 0 leaves the speed alone.
-        accel_profile = "flat",
+        sensitivity = opt("sensitivity", 1.0), -- -1.0 to 1.0. 0 leaves the speed alone.
+        accel_profile = opt("accel_profile", "flat"),
         force_no_accel = false,
         touchpad = {
-            natural_scroll = false,
-            scroll_factor = 0.2,
+            natural_scroll = opt("natural_scroll", false),
+            scroll_factor = opt("scroll_factor", 0.2),
+            tap_to_click = opt("tap_to_click", true),
         },
     },
 })
@@ -247,9 +275,6 @@ local secondMod = "SUPER + SHIFT"
 
 hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + apostrophe", hl.dsp.window.close())
--- Close apps, leave Hyprland, then power off through systemd so
--- services stop and disks sync before the machine goes down.
-hl.bind(secondMod .. " + apostrophe", hl.dsp.exec_cmd("/usr/bin/hyprshutdown --post-cmd 'systemctl poweroff'"))
 
 --Screenshot. Alt+S copies text from a region.
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/screenshot-bind.sh clip"))
@@ -282,6 +307,12 @@ hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 -- Wallpaper picker: live GIFs plus static stills.
 hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle.sh wallpaper"))
 
+-- Look settings (gaps, blur, wallpaper transition, warm-light warmth).
+hl.bind("SUPER + SHIFT + comma", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle.sh settings"))
+
+-- Notification history. Super+N stays the scratchpad workspace.
+hl.bind("SUPER + SHIFT + N", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle.sh notifications"))
+
 -- Full machine specs, fetched once when the window opens. Press again to close.
 hl.bind(secondMod .. " + A", hl.dsp.exec_cmd("/home/ping/.config/hypr/scripts/specs.sh"))
 
@@ -290,6 +321,9 @@ hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggl
 
 -- Warm light (hyprsunset).
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle-warm-light.sh"))
+
+-- Light or dark. Rebuilds the wallpaper palette in the other mode.
+hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle-color-scheme.sh"))
 
 -- Clipboard history. Super+V is still focus-down.
 hl.bind("SUPER + ALT + V", hl.dsp.exec_cmd("/home/ping/.config/hypr/scripts/clip-history.py pick"))
@@ -341,13 +375,15 @@ for i = 1, 10 do
     hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
 end
 
--- Scratchpad (special workspace "magic")
-hl.bind(mainMod .. " + N",         hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + N", hl.dsp.window.move({ workspace = "special:magic" }))
+-- Power screen: shutdown, reboot, lock, sleep.
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle.sh power"))
 
--- Lock the session. Shift+Super+L suspends.
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/lock.sh"))
-hl.bind(secondMod .. " + L", hl.dsp.exec_cmd("systemctl suspend"))
+-- WireGuard connections stored in NetworkManager.
+hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/vpn-menu.sh"))
+
+-- Same Wi-Fi and Bluetooth pickers as the control center tiles.
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/wifi-menu.sh"))
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/bluetooth-menu.sh"))
 
 -- Home widgets stay on the bottom layer, always mapped, never faded.
 -- The F4 copy is a separate set on the overlay layer, above windows
@@ -365,6 +401,13 @@ hl.layer_rule({
     no_anim = true,
     animation = "fade",
     order = 100,
+})
+
+hl.layer_rule({
+    name = "power-menu",
+    match = { namespace = "^ags-power$" },
+    blur = true,
+    order = 200,
 })
 
 -- F4 toggles the overlay copy. Login starts with it off.

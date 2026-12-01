@@ -30,6 +30,34 @@ link_firefox() {
     cp -f "$theme/user.js" "$profile/user.js"
 }
 
+# Wallpaper updates used to force dark. The saved mode decides light or dark.
+COLOR_MODE=$(tr -d '[:space:]' <"$HOME/.config/rice/color-mode" 2>/dev/null || true)
+if [ "$COLOR_MODE" = light ]; then
+    COLOR_SCHEME=prefer-light
+    GTK_THEME=adw-gtk3
+    GTK_THEME_ALT=Adwaita
+    TOOLBAR_THEME=1
+    SYSTEM_DARK=0
+    CONTENT_SCHEME=1
+else
+    COLOR_MODE=dark
+    COLOR_SCHEME=prefer-dark
+    GTK_THEME=adw-gtk3-dark
+    GTK_THEME_ALT=Adwaita-dark
+    TOOLBAR_THEME=0
+    SYSTEM_DARK=1
+    CONTENT_SCHEME=0
+fi
+
+userjs="$HOME/.config/firefox-theme/user.js"
+if [ -f "$userjs" ]; then
+    sed -i \
+        -e "s/\(browser.theme.toolbar-theme\", \)[0-9]/\1${TOOLBAR_THEME}/" \
+        -e "s/\(ui.systemUsesDarkTheme\", \)[0-9]/\1${SYSTEM_DARK}/" \
+        -e "s/\(layout.css.prefers-color-scheme.content-override\", \)[0-9]/\1${CONTENT_SCHEME}/" \
+        "$userjs"
+fi
+
 link_firefox "$HOME/.config/mozilla/firefox/wh2fn9ni.dev-edition-default"
 link_firefox "$HOME/.config/mozilla/firefox/j1fhq2y8.default-release"
 link_firefox "$HOME/.config/mozilla/firefox/044cb1z1.default"
@@ -54,14 +82,14 @@ if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface font-name 'Iosevka Nerd Font Mono 11' >/dev/null 2>&1 || true
     gsettings set org.gnome.desktop.interface document-font-name 'Iosevka Nerd Font Mono 11' >/dev/null 2>&1 || true
     gsettings set org.gnome.desktop.interface monospace-font-name 'Iosevka Nerd Font Mono 11' >/dev/null 2>&1 || true
-    gsettings set org.gnome.desktop.interface color-scheme prefer-dark >/dev/null 2>&1 || true
-    gsettings set org.gnome.desktop.interface gtk-application-prefer-dark-theme true >/dev/null 2>&1 || true
+    gsettings set org.gnome.desktop.interface color-scheme "$COLOR_SCHEME" >/dev/null 2>&1 || true
+    gsettings set org.gnome.desktop.interface gtk-application-prefer-dark-theme "$([ "$COLOR_MODE" = dark ] && echo true || echo false)" >/dev/null 2>&1 || true
     # Nemo reads the Cinnamon theme name and would stay on stock Adwaita.
-    gsettings set org.cinnamon.desktop.interface gtk-theme adw-gtk3-dark >/dev/null 2>&1 || true
+    gsettings set org.cinnamon.desktop.interface gtk-theme "$GTK_THEME" >/dev/null 2>&1 || true
     gsettings set org.cinnamon.desktop.interface icon-theme Adwaita >/dev/null 2>&1 || true
     # Programs that watch the theme name reload their CSS when it changes.
-    gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark >/dev/null 2>&1 || true
-    gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-dark >/dev/null 2>&1 || true
+    gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME_ALT" >/dev/null 2>&1 || true
+    gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME" >/dev/null 2>&1 || true
 fi
 
 # The folder dialog is a separate process. It keeps the palette from when

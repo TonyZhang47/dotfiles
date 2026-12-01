@@ -217,7 +217,7 @@ def patch_hyprlock() -> None:
     if not all((fg, bg, accent, err)):
         return
     text = dest.read_text(encoding="utf-8")
-    label_alphas = [0.94, 0.72, 0.82]
+    label_alphas = [0.94, 0.72, 0.82, 0.72]
     idx = 0
 
     def next_label(match: re.Match[str]) -> str:
@@ -367,7 +367,7 @@ def install_firefox_host() -> None:
 
 
 def install_firefox_theme() -> None:
-    """Build a native Firefox color theme and point the Dev Edition profile at it."""
+    """Build a native Firefox color theme and point every Firefox profile at it."""
     c = colors()
     bg, bg2, bg3 = c.get("RICE_BG"), c.get("RICE_BG2"), c.get("RICE_BG3")
     muted, accent, fg, border = (
@@ -432,10 +432,20 @@ def install_firefox_theme() -> None:
         addons = data.get("addons")
         if not isinstance(addons, list):
             continue
+        mode_file = HOME / ".config/rice/color-mode"
+        try:
+            color_mode = mode_file.read_text(encoding="utf-8").strip().lower()
+        except OSError:
+            color_mode = "dark"
+        fallback = (
+            "firefox-compact-light@mozilla.org"
+            if color_mode == "light"
+            else "firefox-compact-dark@mozilla.org"
+        )
         for addon in addons:
-            # Keep the built-in dark theme as a fallback. The Rice extension
+            # Keep a built-in theme as a fallback. The Rice extension
             # paints over it as soon as its background script connects.
-            if addon.get("id") == "firefox-compact-dark@mozilla.org":
+            if addon.get("id") == fallback:
                 addon["active"] = True
                 addon["userDisabled"] = False
             elif addon.get("type") == "theme":

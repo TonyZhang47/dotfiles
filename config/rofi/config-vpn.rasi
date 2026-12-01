@@ -1,0 +1,59 @@
+@import "rofi-dark-colors.rasi"
+
+configuration {
+    font:                 "Iosevka Nerd Font Mono 14";
+    show-icons:           false;
+    hover-select:         false;
+    me-select-entry:      "";
+    me-accept-entry:      "MousePrimary";
+    scroll-method:        1;
+}
+
+window {
+    width:                440px;
+    padding:              18px;
+    border:               0px;
+    border-radius:        16px;
+    location:             center;
+    anchor:               center;
+    transparency:         "real";
+    background-color:     @background;
+    cursor:               "default";
+}
+
+mainbox {
+    spacing:              12px;
+    padding:              0;
+    children:             [ "message", "listview" ];
+    background-color:     transparent;
+}
+
+message {
+    padding:              0px 6px 2px;
+    text-color:           #ba9a83;
+    background-color:     transparent;
+}
+
+listview {
+    lines:                6;
+    columns:              1;
+    fixed-height:         false;
+    cycle:                true;
+    scrollbar:            false;
+    spacing:              4px;
+    border:               0px;
+    background-color:     transparent;
+}
+
+element {
+    padding:              11px 14px;
+    border-radius:        12px;
+    background-color:     transparent;
+    text-color:           @foreground;
+}
+
+element selected.normal,
+element selected.active {
+    background-color:     #3f3c28;
+    text-color:           @foreground;
+}

@@ -22,9 +22,23 @@ plugged_in() {
     return 2
 }
 
+read_setting() {
+    awk -v key="$1" '
+        $1 == key {
+            gsub(/[",]/, "", $3)
+            print $3
+            exit
+        }
+    ' "$HOME/.config/hypr/settings.lua" 2>/dev/null || true
+}
+
 set_panel_hz() {
     local want="$1"
-    local cur=""
+    local cur="" mode scale
+    mode=$(read_setting monitor_mode)
+    scale=$(read_setting monitor_scale)
+    mode=${mode:-2880x1800}
+    scale=${scale:-1.5}
     cur=$(hyprctl monitors -j 2>/dev/null | python3 -c '
 import json, sys
 try:
@@ -37,7 +51,7 @@ for monitor in monitors:
         break
 ' 2>/dev/null || true)
     [ "$cur" = "$want" ] && return 0
-    hyprctl eval "hl.monitor({ output = \"eDP-1\", mode = \"2880x1800@${want}\", position = \"0x0\", scale = 1.5 })" >/dev/null 2>&1 || true
+    hyprctl eval "hl.monitor({ output = \"eDP-1\", mode = \"${mode}@${want}\", position = \"0x0\", scale = ${scale} })" >/dev/null 2>&1 || true
 }
 
 start_idle() {
@@ -53,8 +67,11 @@ case $? in
     *) exit 0 ;;
 esac
 
+SAVED_RATE=$(read_setting monitor_rate)
+SAVED_RATE=${SAVED_RATE:-120}
+
 if [ "$on_ac" = 1 ]; then
-    set_panel_hz 120
+    set_panel_hz "$SAVED_RATE"
     [ "${POWER_HZ_ONLY:-0}" = 1 ] && exit 0
     asusctl profile set -a Balanced >/dev/null 2>&1 || true
     asusctl profile set Balanced >/dev/null 2>&1 || true

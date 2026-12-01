@@ -51,7 +51,7 @@ Spotify's login and editor, browser, and git profiles are not in this repo. Log 
 | Window manager | Hyprland, configured in Lua. Dwindle layout, blur, gaps, rounded corners |
 | Desktop | AGS clock, calendar, and stats. `F4` shows or hides the overlay, which starts hidden |
 | Terminal | Kitty, Iosevka Nerd Font Mono |
-| Launcher | Rofi |
+| Launcher | AGS app launcher. Rofi still runs commands and the VPN list |
 | Files | Nemo (`Super+E`) |
 | Notifications | Mako |
 | Lock screen | hyprlock, Comfortaa, cava bars |
@@ -104,7 +104,7 @@ git pull
 
 The monitor line in `~/.config/hypr/hyprland.lua` may not match the panel. Switch to a TTY with `Ctrl+Alt+F3`, then either edit `mode` and `scale` in that file or run `./install.sh --configs` and accept the preferred mode.
 
-`Super+Shift+apostrophe` powers off. `Super+Shift+L` suspends.
+`Super+L` opens shutdown, reboot, lock, and sleep.
 
 ## Keybinds
 
@@ -117,21 +117,25 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | `Super+T` | Firefox Developer Edition |
 | `Super+J` | Spotify |
 | `Super+semicolon` | Notion calendar in Firefox |
-| `Super+Space` | Rofi app launcher |
+| `Super+Space` | App launcher |
 | `Super+Shift+Space` | Rofi run |
 | `Super+C` | Toggle idle lock |
 | `Super+R` | Toggle warm light |
+| `Super+G` | Switch light and dark |
 | `Super+Shift+T` | Wallpaper picker |
+| `Super+Shift+comma` | Look settings |
+| `Super+Shift+N` | Notification history |
 | `Super+Shift+A` | Machine specs |
-| `Super+L` | Lock |
+| `Super+L` | Shutdown, reboot, lock, and sleep |
+| `Super+F` | VPN connections |
+| `Super+D` | Wi-Fi |
+| `Super+I` | Bluetooth |
 | `Super+S` | Screenshot region to the clipboard |
 | `Super+Shift+S` | Screenshot region saved to `~/Pictures/Screenshots` |
 | `Super+Alt+V` | Clipboard history |
 | `F4` | Show or hide the desktop overlay |
 | `Alt+S` | Copy text from a screen region |
-| `Super+Shift+L` | Suspend |
 | `Super+apostrophe` | Close window |
-| `Super+Shift+apostrophe` | Power off |
 | `Super+H` | Float |
 | `Super+B` | Fullscreen |
 | `Super+M` `Z` | Focus left, right and raise the window |
@@ -140,7 +144,6 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | `Super+Shift+V` `W` | Move the window up, down |
 | `Super+1` … `0` | Workspaces 1–10 |
 | `Super+Shift+1` … `0` | Move the window to that workspace |
-| `Super+N` | Scratchpad |
 | `Alt+Tab` | Last two windows on this workspace |
 | `Super+Tab` | Every window |
 | `Super+scroll` | Next / previous workspace |

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Super+L. Start the lock-screen visualizer, then hyprlock.
+# Lock from the power screen. Start the lock-screen visualizer, then hyprlock.
 export PATH="$HOME/.local/bin:$PATH"
 pidof hyprlock >/dev/null && exit 0
 

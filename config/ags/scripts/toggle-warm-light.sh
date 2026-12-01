@@ -3,7 +3,10 @@
 STATE="$HOME/.config/hypr/warm-light"
 LOCK="${XDG_RUNTIME_DIR:-/tmp}/warm-light.lock"
 export PATH="$HOME/.local/bin:$PATH"
-TEMP=3500
+TEMP=$(awk '
+    $1 == "night_temp" { gsub(/[^0-9]/, "", $3); if ($3 != "") print $3 }
+' "$HOME/.config/hypr/settings.lua" 2>/dev/null || true)
+TEMP=${TEMP:-3500}
 
 exec 9>"$LOCK"
 flock 9

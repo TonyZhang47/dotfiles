@@ -3,8 +3,9 @@
 
 Matugen's base16 ramp from a muted image collapses: accent slots land on the
 background, and the terminal's bright yellow (fish quotes, commit messages)
-disappears. This keeps each wallpaper hue, then raises lightness until the
-pairs below pass. Dark surfaces stay dark so light text on buttons still works.
+disappears. This keeps each wallpaper hue, then moves lightness until the
+pairs below pass. Dark mode keeps surfaces dark so light text on buttons
+still works. Light mode keeps surfaces light so dark text still works.
 """
 from __future__ import annotations
 
@@ -131,8 +132,66 @@ def slot(data: dict, name: str) -> str:
 
 
 def put(data: dict, name: str, value: str) -> None:
-    for mode in ("default", "dark"):
-        data["base16"][name][mode]["color"] = value
+    for entry in data["base16"][name].values():
+        if isinstance(entry, dict) and "color" in entry:
+            entry["color"] = value
+
+
+def darkest(h: float, s: float, against: str, ratio: float, start: float = 0.45) -> str:
+    """Highest lightness at or below start that clears ratio against a lighter color."""
+    chosen = hsl_to_hex(h, s, 0.08)
+    lo, hi = 0.06, start
+    for _ in range(24):
+        mid = (lo + hi) / 2
+        trial = hsl_to_hex(h, s, mid)
+        if contrast(trial, against) >= ratio:
+            chosen = trial
+            lo = mid
+        else:
+            hi = mid
+    return chosen
+
+
+def darker_surface(h: float, s: float, bg: str, ratio: float) -> str:
+    """Darken a surface just enough to separate it from a light background."""
+    bg_l = hsl_of(bg)[2]
+    hi = max(0.14, bg_l - 0.01)
+    lo = max(0.08, bg_l - 0.45)
+    if lo >= hi:
+        lo = max(0.06, hi - 0.2)
+    chosen = hsl_to_hex(h, s, hi)
+    for _ in range(24):
+        mid = (lo + hi) / 2
+        trial = hsl_to_hex(h, s, mid)
+        if contrast(trial, bg) >= ratio:
+            chosen = trial
+            lo = mid
+        else:
+            hi = mid
+    return chosen
+
+
+def accent_on_light(original: str, hue: float, bg: str, ink: str) -> str:
+    h, s, _l = hsl_of(original)
+    if s < 0.18:
+        h, s = hue, 0.48
+    else:
+        s = min(0.72, max(s, 0.34))
+    # Dark enough to read on the light background, and light enough that the
+    # light button label still reads on top of it.
+    color = darkest(h, s, bg, 7.0, start=0.42)
+    guard = 0
+    while contrast(ink, color) < 4.8 and guard < 16:
+        h, s, l = hsl_of(color)
+        color = hsl_to_hex(h, s, max(0.08, l - 0.025))
+        guard += 1
+    return color
+
+
+def light_scheme(data: dict) -> bool:
+    if "is_dark_mode" in data:
+        return not bool(data["is_dark_mode"])
+    return rel_lum(slot(data, "base00")) > rel_lum(slot(data, "base07"))
 
 
 def accent(original: str, hue: float, bg: str, ink: str) -> str:
@@ -154,7 +213,81 @@ def accent(original: str, hue: float, bg: str, ink: str) -> str:
     return color
 
 
+def lift_light(data: dict) -> None:
+    bg = slot(data, "base00")
+    bh, bs, _bl = hsl_of(bg)
+    ramp_s = min(bs if bs > 0.04 else 0.06, 0.22)
+    text_h, text_s, _ = hsl_of(slot(data, "base07"))
+    if text_s < 0.06:
+        text_h, text_s = bh, ramp_s
+    text_s = min(text_s, 0.28)
+
+    put(data, "base00", bg)
+    put(data, "base01", darker_surface(bh, ramp_s, bg, 1.28))
+    put(data, "base02", darker_surface(bh, ramp_s, bg, 1.55))
+    put(data, "base03", darker_surface(bh, ramp_s, bg, 1.9))
+
+    bg_l = hsl_of(bg)[2]
+    start = max(0.16, bg_l - 0.08)
+    put(data, "base04", darkest(text_h, text_s, bg, 5.2, start))
+    put(data, "base05", darkest(text_h, text_s, bg, 6.6, start))
+    put(data, "base06", darkest(text_h, text_s, bg, 7.2, start))
+    put(data, "base07", darkest(text_h, max(0.04, text_s * 0.7), bg, 8.0, start))
+
+    color = slot(data, "base04")
+    h, s, l = hsl_of(color)
+    guard = 0
+    while contrast(color, slot(data, "base01")) < 4.6 and guard < 16:
+        l = max(0.08, l - 0.015)
+        color = hsl_to_hex(h, s, l)
+        guard += 1
+    put(data, "base04", color)
+    for prev, nxt in (("base04", "base05"), ("base05", "base06"), ("base06", "base07")):
+        if rel_lum(slot(data, nxt)) <= rel_lum(slot(data, prev)) - 0.03:
+            continue
+        h, s, l = hsl_of(slot(data, nxt))
+        put(data, nxt, hsl_to_hex(h, s, max(0.06, hsl_of(slot(data, prev))[2] - 0.045)))
+
+    fg = slot(data, "base07")
+    surface = slot(data, "base03")
+    h, s, l = hsl_of(surface)
+    guard = 0
+    while contrast(fg, surface) < 4.5 and guard < 20:
+        l = min(hsl_of(bg)[2], l + 0.02)
+        surface = hsl_to_hex(h, s, l)
+        guard += 1
+    put(data, "base03", surface)
+
+    ink = slot(data, "base00")
+    for name, hue in ROLE_HUE.items():
+        put(data, name, accent_on_light(slot(data, name), hue, bg, ink))
+
+    spreads = {"base0a": 0.0, "base0d": 0.06, "base0e": 0.11, "base0b": 0.03}
+    for name, extra in spreads.items():
+        h, s, l = hsl_of(slot(data, name))
+        nudged = hsl_to_hex(h, s, max(0.08, l - extra))
+        if contrast(ink, nudged) >= 4.8 and contrast(nudged, bg) >= 7.0:
+            put(data, name, nudged)
+
+    used = {bg}
+    for name in [
+        "base01", "base02", "base03", "base04", "base05", "base06", "base07",
+        "base08", "base09", "base0a", "base0b", "base0c", "base0d", "base0e", "base0f",
+    ]:
+        color = slot(data, name)
+        guard = 0
+        while color in used and guard < 12:
+            h, s, l = hsl_of(color)
+            color = hsl_to_hex(h, s, max(0.05, l - 0.015))
+            guard += 1
+        put(data, name, color)
+        used.add(color)
+
+
 def lift(data: dict) -> None:
+    if light_scheme(data):
+        lift_light(data)
+        return
     bg = slot(data, "base00")
     bh, bs, _bl = hsl_of(bg)
     # Keep the wallpaper tint on the gray ramp, but don't let it go neon.
@@ -260,7 +393,7 @@ def check(data: dict) -> list[str]:
         if on_bg < 6.5:
             problems.append(f"{name} on background is {on_bg:.2f}:1, need 6.5")
         if ink_on < 4.5:
-            problems.append(f"dark text on {name} is {ink_on:.2f}:1, need 4.5")
+            problems.append(f"text on {name} is {ink_on:.2f}:1, need 4.5")
     if contrast(slot(data, "base04"), slot(data, "base01")) < 4.5:
         problems.append("muted text on base01 is below 4.5:1")
     return problems
