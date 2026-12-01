@@ -6,9 +6,13 @@ import { monitorFile, readFile, writeFile } from "ags/file"
 import { CONFIG } from "./lib"
 import { ControlCenter } from "./widget/control-center"
 import { Desktop, setDeskHold, setDeskShow, setHomeShow, setOverlay } from "./widget/desktop"
+import { Launcher } from "./widget/launcher"
+import { Power, powerOpen, setPower } from "./widget/power"
+import { Notifications } from "./widget/notifications"
+import { Settings } from "./widget/settings"
 import { Wallpaper, restoreWallpaperScroll, wallpaperScrollY } from "./widget/wallpaper"
 
-const WINDOWS = ["control-center", "wallpaper"] as const
+const WINDOWS = ["control-center", "wallpaper", "settings", "notifications", "launcher"] as const
 const RUN = GLib.get_user_runtime_dir()
 const TOGGLE = `${RUN}/ags-toggle`
 const READY = `${RUN}/ags-ready`
@@ -35,12 +39,24 @@ function compileCss() {
 }
 
 function toggleNamed(name: string) {
+    if (name === "power") {
+        const next = !powerOpen()
+        setPower(next)
+        if (next) {
+            for (const other of WINDOWS) {
+                const w = app.get_window(other)
+                if (w) w.visible = false
+            }
+        }
+        return
+    }
     if (!WINDOWS.includes(name as (typeof WINDOWS)[number])) return
     const win = app.get_window(name)
     if (!win) return
     const next = !win.visible
     win.visible = next
     if (next) {
+        setPower(false)
         for (const other of WINDOWS) {
             if (other === name) continue
             const w = app.get_window(other)
@@ -96,7 +112,7 @@ app.start({
         else if (argv.includes("desk-hold")) setDeskHold()
         else if (argv.includes("desk-show")) setDeskShow()
         else {
-            const name = argv.find((a) => WINDOWS.includes(a as (typeof WINDOWS)[number]))
+            const name = argv.find((a) => a === "power" || WINDOWS.includes(a as (typeof WINDOWS)[number]))
             if (name) toggleNamed(name)
         }
         res("ok")
@@ -106,6 +122,10 @@ app.start({
         monitorFile(`${CONFIG}/colors.scss`, () => compileCss())
         ControlCenter()
         Wallpaper()
+        Settings()
+        Notifications()
+        Launcher()
+        Power()
         Desktop()
         try {
             writeFile(TOGGLE, ".\n")

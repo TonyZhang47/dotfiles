@@ -19,7 +19,7 @@ PACMAN_PKGS=(
   ttf-iosevka-nerd ttf-jetbrains-mono-nerd
   noto-fonts noto-fonts-cjk noto-fonts-emoji adwaita-fonts
   adw-gtk-theme
-  networkmanager bluez bluez-utils
+  networkmanager bluez bluez-utils wireguard-tools
   starship fastfetch neovim fish
   qt6ct qt5ct nwg-look nwg-displays
   power-profiles-daemon
@@ -307,7 +307,8 @@ tune_hyprland() {
   if confirm "Keep Dvorak?" y; then
     :
   else
-    sed -i 's/kb_variant = "dvorak"/kb_variant = ""/' "$file"
+    sed -i 's/opt("kb_variant", "dvorak")/opt("kb_variant", "")/' "$file"
+    sed -i 's/kb_variant = "dvorak"/kb_variant = ""/' "$HOME/.config/hypr/settings.lua"
     echo "Hyprland keyboard variant set to US QWERTY."
   fi
   echo
@@ -316,10 +317,14 @@ tune_hyprland() {
   if confirm "Use this display's preferred mode and scale 1 instead?" y; then
     sed -i \
       -e 's/output   = "eDP-1"/output   = ""/' \
-      -e 's/mode     = "2880x1800"/mode     = "preferred"/' \
-      -e 's/scale    = "1.5"/scale    = "1"/' \
+      -e 's/opt("monitor_mode", "2880x1800")/opt("monitor_mode", "preferred")/' \
+      -e 's/opt("monitor_scale", 1.5)/opt("monitor_scale", 1)/' \
       "$file"
-    echo "Monitor set to preferred mode, scale 1. Edit ~/.config/hypr/hyprland.lua if the picture is the wrong size."
+    sed -i \
+      -e 's/monitor_mode = "2880x1800"/monitor_mode = "preferred"/' \
+      -e 's/monitor_scale = 1.50/monitor_scale = 1/' \
+      "$HOME/.config/hypr/settings.lua"
+    echo "Monitor set to preferred mode, scale 1. Edit ~/.config/hypr/settings.lua if the picture is the wrong size."
   fi
 }
 
@@ -354,11 +359,12 @@ Or pick the Hyprland session in your display manager.
 The shell prompt lives in fish. Your login shell was left as it is.
 Run fish, or change it with:  chsh -s /usr/bin/fish
 
-Super+comma opens Kitty. Super+E opens Nemo. Super+Space opens Rofi.
+Super+comma opens Kitty. Super+E opens Nemo. Super+Space opens the app launcher.
 Super+Shift+T picks a wallpaper. Wallpapers live in ~/.config/wallpapers.
-Super+C toggles the idle lock. Super+R toggles warm light. Super+L locks.
+Super+C toggles the idle lock. Super+R toggles warm light. Super+G switches light and dark.
+Super+L opens power, reboot, lock, and sleep. Super+Shift+comma opens look settings.
 F4 shows or hides the desktop overlay. Super+Alt+V opens clipboard history.
-Super+Shift+L suspends. Super+Shift+apostrophe powers off.
+Super+F opens VPN connections. Super+D opens Wi-Fi. Super+I opens Bluetooth.
 
 The binds are written for Dvorak unless you switched the layout during install.
 EOF

@@ -9,7 +9,7 @@ mkdir -p "$STATIC" "$LIVE"
 
 command -v inotifywait >/dev/null 2>&1 || exit 0
 
-inotifywait -m -q \
+inotifywait -m -q -r \
     -e close_write,moved_to,delete,moved_from,create \
     --format '%w %e %f' \
     "$STATIC" "$LIVE" |

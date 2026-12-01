@@ -510,3 +510,369 @@ box.window {
 .image-container:hover {
   background-color: mix($background, $color1, 70%);
 }
+
+.wp-dismiss {
+  background-color: transparent;
+  min-height: 40px;
+}
+
+.wp-panel {
+  background-color: transparent;
+  min-height: 236px;
+}
+
+.wp-tag {
+  min-height: 36px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background-color: transparent;
+}
+
+.wp-tag-bar {
+  min-width: 3px;
+  min-height: 16px;
+  border-radius: 2px;
+  background-color: transparent;
+}
+
+.wp-tag-bar-on {
+  background-color: $color6;
+}
+
+.wp-tag-name,
+.wp-name {
+  color: $color7;
+  font-size: 14px;
+}
+
+.wp-tag-name {
+  color: $color5;
+}
+
+.wp-tag-name-on {
+  color: $color7;
+}
+
+.wp-tag-count,
+.wp-count {
+  color: $color5;
+  font-size: 13px;
+}
+
+.wp-tag-count-on {
+  color: $color6;
+}
+
+.wp-tile {
+  padding: 0;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  background-color: transparent;
+  overflow: hidden;
+}
+
+.wp-tile-on {
+  border-color: $color6;
+}
+
+.wp-tile-near {
+  opacity: 0.82;
+}
+
+.wp-tile-far {
+  opacity: 0.5;
+}
+
+.wp-pic {
+  border-radius: 12px;
+}
+
+.wp-check {
+  margin-top: 8px;
+  margin-right: 8px;
+  min-width: 22px;
+  min-height: 22px;
+  padding: 1px 4px;
+  border-radius: 11px;
+  background-color: $color6;
+  color: $color0;
+  font-size: 13px;
+}
+
+.notes {
+  padding: 14px;
+}
+
+.settings-card {
+  background-color: $background;
+  border-radius: 18px;
+}
+
+.settings-rail {
+  min-width: 196px;
+  padding: 16px 12px;
+  background-color: mix($background, $color1, 40%);
+  border-radius: 18px 0 0 18px;
+}
+
+.settings-brand {
+  padding: 4px 8px 12px 8px;
+}
+
+.settings-brand-icon {
+  font-size: 18px;
+  color: $color6;
+}
+
+.settings-nav {
+  min-height: 38px;
+  border-radius: 19px;
+  padding: 6px 12px;
+  background-color: transparent;
+}
+
+.settings-nav-on {
+  background-color: mix($background, $color2, 30%);
+}
+
+.settings-nav-icon,
+.settings-nav-label {
+  color: $color5;
+  font-size: 14px;
+}
+
+.settings-nav-label-on,
+.settings-nav-on .settings-nav-icon {
+  color: $color7;
+}
+
+.settings-page {
+  padding: 18px 20px;
+}
+
+.settings-key {
+  min-width: 180px;
+  color: $color7;
+  font-size: 13px;
+}
+
+.set-item {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background-color: mix($background, $color1, 90%);
+}
+
+.set-item:hover {
+  background-color: mix($background, $color1, 74%);
+}
+
+.set-title {
+  font-size: 16px;
+  color: $color7;
+}
+
+.set-head {
+  font-size: 12px;
+  color: $color6;
+  margin-top: 6px;
+}
+
+.set-note,
+.note-body,
+.note-kind {
+  font-size: 12px;
+  color: $color5;
+}
+
+.set-row {
+  min-height: 28px;
+}
+
+.set-name {
+  min-width: 72px;
+  font-size: 13px;
+  color: $color6;
+}
+
+.set-val {
+  min-width: 52px;
+  font-size: 13px;
+  color: $color7;
+}
+
+.set-chip {
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  color: $color6;
+  background-color: mix($background, $color1, 88%);
+}
+
+.set-chip-on {
+  background-color: $color7;
+  color: $color0;
+}
+
+.set-chip:hover {
+  background-color: mix($background, $color1, 70%);
+}
+
+.set-chip-on:hover {
+  background-color: $color7;
+  color: $color0;
+}
+
+.note-row {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: mix($background, $color1, 90%);
+}
+
+.note-row:hover {
+  background-color: mix($background, $color1, 74%);
+}
+
+.note-app {
+  font-size: 12px;
+  color: $color6;
+}
+
+.note-summary {
+  font-size: 14px;
+  color: $color7;
+}
+
+.launch {
+  background-color: $background;
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.launch-search {
+  background-color: mix($background, $color1, 55%);
+  border-radius: 12px;
+  padding: 8px 12px;
+  min-height: 42px;
+}
+
+.launch-glyph,
+.launch-caret,
+.launch-modes {
+  color: $color5;
+  font-size: 14px;
+}
+
+.launch-query {
+  font-size: 16px;
+  color: $color7;
+}
+
+.launch-placeholder {
+  color: $color4;
+}
+
+.launch-modes {
+  font-size: 13px;
+}
+
+.launch-empty {
+  color: $color5;
+  padding: 12px 8px;
+}
+
+.launch-row {
+  border-radius: 12px;
+  padding: 8px 10px;
+  background-color: transparent;
+}
+
+.launch-row-on {
+  background-color: mix($background, $color2, 35%);
+}
+
+.launch-icon,
+.launch-row-glyph {
+  min-width: 28px;
+  font-size: 18px;
+  color: $color6;
+}
+
+.launch-title {
+  font-size: 14px;
+  color: $color7;
+}
+
+.launch-sub {
+  font-size: 12px;
+  color: $color5;
+}
+
+.power-photo {
+  background-color: $background;
+}
+
+.power-dim {
+  background-color: rgba($background, 0.34);
+}
+
+.power-center {
+  padding: 24px;
+}
+
+.power-time {
+  font-size: 84px;
+  font-weight: 300;
+  color: $foreground;
+}
+
+.power-date {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  color: $color5;
+  margin-top: -8px;
+}
+
+.power-greet {
+  font-size: 12px;
+  font-weight: 400;
+  color: $color4;
+  margin-top: -10px;
+  margin-bottom: 18px;
+}
+
+.power-btn {
+  padding: 0;
+  border-radius: 22px;
+  background-color: rgba($background, 0.72);
+}
+
+.power-btn-on {
+  background-color: rgba($background, 0.72);
+}
+
+.power-btn:hover {
+  background-color: rgba($color1, 0.88);
+}
+
+.power-icon {
+  color: $foreground;
+}
+
+.power-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: $foreground;
+}
+
+.power-mark {
+  color: $foreground;
+  background: none;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: -0.5px;
+  padding: 0;
+  margin: 0;
+  margin-top: -6px;
+}

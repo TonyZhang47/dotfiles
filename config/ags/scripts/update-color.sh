@@ -50,19 +50,9 @@ still_for() {
 STILL=$(still_for "$WP_PATH")
 
 if [ "$QUIET" -eq 0 ]; then
-    if ! pgrep -x awww-daemon >/dev/null && ! pgrep -x awww >/dev/null; then
-        awww-daemon >/dev/null 2>&1 &
-        sleep 0.3
-    fi
-    # Fade at the panel refresh rate, and wait until it finishes.
-    # Generating colors during the fade drops frames.
-    awww img "$WP_PATH" \
-        --resize crop \
-        --filter Lanczos3 \
-        --transition-type fade \
-        --transition-duration 1.8 \
-        --transition-fps 120 \
-        --transition-bezier 0.42,0,0.58,1
+    # The saved transition (circle, wipe, wave, random, ...) plays here.
+    # Colors are generated after it so the fade does not drop frames.
+    "$HOME/.config/hypr/scripts/wallpaper-transition.sh" "$WP_PATH" || true
 fi
 printf '%s\n' "$WP_PATH" > "$HOME/.config/wallpapers/.current"
 
@@ -89,13 +79,18 @@ mkdir -p \
     "$HOME/.config/heroic/themes" \
     "$HOME/.config/mpv"
 SCHEME="$HOME/.config/rice/scheme.json"
+MODE_FILE="$HOME/.config/rice/color-mode"
+MODE=$(tr -d '[:space:]' <"$MODE_FILE" 2>/dev/null || true)
+if [ "$MODE" != light ]; then
+    MODE=dark
+fi
 if ! command -v matugen >/dev/null 2>&1; then
     echo "Skip: Command matugen not found."
 else
     # Dry-run so the contrast pass can lift text before any theme file is written.
-    matugen image --dry-run -q -j hex -m dark --source-color-index 0 "$STILL" > "$SCHEME"
+    matugen image --dry-run -q -j hex -m "$MODE" --source-color-index 0 "$STILL" > "$SCHEME"
     python3 "$HOME/.config/ags/scripts/ensure-contrast.py" "$SCHEME" || exit 1
-    matugen json -q -m dark "$SCHEME"
+    matugen json -q -m "$MODE" "$SCHEME"
 fi
 
 # File rewrites (lock screen, shell, editor, Firefox, GTK) always run.

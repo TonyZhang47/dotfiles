@@ -19,13 +19,24 @@ fi
 find_in() {
     local dir="$1" stem="$2"
     shift 2
-    local ext candidate
+    local ext candidate sub
     for ext in "$@"; do
         candidate="$dir/$stem.$ext"
         if [ -f "$candidate" ]; then
             printf '%s\n' "$candidate"
             return 0
         fi
+    done
+    # One folder down. Those folders are the sections in the wallpaper picker.
+    for sub in "$dir"/*/; do
+        [ -d "$sub" ] || continue
+        for ext in "$@"; do
+            candidate="${sub}${stem}.$ext"
+            if [ -f "$candidate" ]; then
+                printf '%s\n' "$candidate"
+                return 0
+            fi
+        done
     done
     return 1
 }

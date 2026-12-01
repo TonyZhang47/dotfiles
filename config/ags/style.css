@@ -520,4 +520,370 @@ box.window {
   background-color: rgb(13.4509803922%, 12.9411764706%, 8.3137254902%);
 }
 
+.wp-dismiss {
+  background-color: transparent;
+  min-height: 40px;
+}
+
+.wp-panel {
+  background-color: transparent;
+  min-height: 236px;
+}
+
+.wp-tag {
+  min-height: 36px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background-color: transparent;
+}
+
+.wp-tag-bar {
+  min-width: 3px;
+  min-height: 16px;
+  border-radius: 2px;
+  background-color: transparent;
+}
+
+.wp-tag-bar-on {
+  background-color: #bfa28d;
+}
+
+.wp-tag-name,
+.wp-name {
+  color: #c0ada1;
+  font-size: 14px;
+}
+
+.wp-tag-name {
+  color: #ba9a83;
+}
+
+.wp-tag-name-on {
+  color: #c0ada1;
+}
+
+.wp-tag-count,
+.wp-count {
+  color: #ba9a83;
+  font-size: 13px;
+}
+
+.wp-tag-count-on {
+  color: #bfa28d;
+}
+
+.wp-tile {
+  padding: 0;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  background-color: transparent;
+  overflow: hidden;
+}
+
+.wp-tile-on {
+  border-color: #bfa28d;
+}
+
+.wp-tile-near {
+  opacity: 0.82;
+}
+
+.wp-tile-far {
+  opacity: 0.5;
+}
+
+.wp-pic {
+  border-radius: 12px;
+}
+
+.wp-check {
+  margin-top: 8px;
+  margin-right: 8px;
+  min-width: 22px;
+  min-height: 22px;
+  padding: 1px 4px;
+  border-radius: 11px;
+  background-color: #bfa28d;
+  color: #1c1b11;
+  font-size: 13px;
+}
+
+.notes {
+  padding: 14px;
+}
+
+.settings-card {
+  background-color: #1c1b11;
+  border-radius: 18px;
+}
+
+.settings-rail {
+  min-width: 196px;
+  padding: 16px 12px;
+  background-color: rgb(15.9215686275%, 15.2941176471%, 9.9607843137%);
+  border-radius: 18px 0 0 18px;
+}
+
+.settings-brand {
+  padding: 4px 8px 12px 8px;
+}
+
+.settings-brand-icon {
+  font-size: 18px;
+  color: #bfa28d;
+}
+
+.settings-nav {
+  min-height: 38px;
+  border-radius: 19px;
+  padding: 6px 12px;
+  background-color: transparent;
+}
+
+.settings-nav-on {
+  background-color: rgb(20.5882352941%, 19.6470588235%, 12.9803921569%);
+}
+
+.settings-nav-icon,
+.settings-nav-label {
+  color: #ba9a83;
+  font-size: 14px;
+}
+
+.settings-nav-label-on,
+.settings-nav-on .settings-nav-icon {
+  color: #c0ada1;
+}
+
+.settings-page {
+  padding: 18px 20px;
+}
+
+.settings-key {
+  min-width: 180px;
+  color: #c0ada1;
+  font-size: 13px;
+}
+
+.set-item {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background-color: rgb(11.8039215686%, 11.3725490196%, 7.2156862745%);
+}
+
+.set-item:hover {
+  background-color: rgb(13.1215686275%, 12.6274509804%, 8.0941176471%);
+}
+
+.set-title {
+  font-size: 16px;
+  color: #c0ada1;
+}
+
+.set-head {
+  font-size: 12px;
+  color: #bfa28d;
+  margin-top: 6px;
+}
+
+.set-note,
+.note-body,
+.note-kind {
+  font-size: 12px;
+  color: #ba9a83;
+}
+
+.set-row {
+  min-height: 28px;
+}
+
+.set-name {
+  min-width: 72px;
+  font-size: 13px;
+  color: #bfa28d;
+}
+
+.set-val {
+  min-width: 52px;
+  font-size: 13px;
+  color: #c0ada1;
+}
+
+.set-chip {
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  color: #bfa28d;
+  background-color: rgb(11.968627451%, 11.5294117647%, 7.3254901961%);
+}
+
+.set-chip-on {
+  background-color: #c0ada1;
+  color: #1c1b11;
+}
+
+.set-chip:hover {
+  background-color: rgb(13.4509803922%, 12.9411764706%, 8.3137254902%);
+}
+
+.set-chip-on:hover {
+  background-color: #c0ada1;
+  color: #1c1b11;
+}
+
+.note-row {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: rgb(11.8039215686%, 11.3725490196%, 7.2156862745%);
+}
+
+.note-row:hover {
+  background-color: rgb(13.1215686275%, 12.6274509804%, 8.0941176471%);
+}
+
+.note-app {
+  font-size: 12px;
+  color: #bfa28d;
+}
+
+.note-summary {
+  font-size: 14px;
+  color: #c0ada1;
+}
+
+.launch {
+  background-color: #1c1b11;
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.launch-search {
+  background-color: rgb(14.6862745098%, 14.1176470588%, 9.137254902%);
+  border-radius: 12px;
+  padding: 8px 12px;
+  min-height: 42px;
+}
+
+.launch-glyph,
+.launch-caret,
+.launch-modes {
+  color: #ba9a83;
+  font-size: 14px;
+}
+
+.launch-query {
+  font-size: 16px;
+  color: #c0ada1;
+}
+
+.launch-placeholder {
+  color: #b39279;
+}
+
+.launch-modes {
+  font-size: 13px;
+}
+
+.launch-empty {
+  color: #ba9a83;
+  padding: 12px 8px;
+}
+
+.launch-row {
+  border-radius: 12px;
+  padding: 8px 10px;
+  background-color: transparent;
+}
+
+.launch-row-on {
+  background-color: rgb(19.9019607843%, 19%, 12.5294117647%);
+}
+
+.launch-icon,
+.launch-row-glyph {
+  min-width: 28px;
+  font-size: 18px;
+  color: #bfa28d;
+}
+
+.launch-title {
+  font-size: 14px;
+  color: #c0ada1;
+}
+
+.launch-sub {
+  font-size: 12px;
+  color: #ba9a83;
+}
+
+.power-photo {
+  background-color: #1c1b11;
+}
+
+.power-dim {
+  background-color: rgba(28, 27, 17, 0.34);
+}
+
+.power-center {
+  padding: 24px;
+}
+
+.power-time {
+  font-size: 84px;
+  font-weight: 300;
+  color: #c0ada1;
+}
+
+.power-date {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  color: #ba9a83;
+  margin-top: -8px;
+}
+
+.power-greet {
+  font-size: 12px;
+  font-weight: 400;
+  color: #b39279;
+  margin-top: -10px;
+  margin-bottom: 18px;
+}
+
+.power-btn {
+  padding: 0;
+  border-radius: 22px;
+  background-color: rgba(28, 27, 17, 0.72);
+}
+
+.power-btn-on {
+  background-color: rgba(28, 27, 17, 0.72);
+}
+
+.power-btn:hover {
+  background-color: rgba(49, 47, 31, 0.88);
+}
+
+.power-icon {
+  color: #c0ada1;
+}
+
+.power-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #c0ada1;
+}
+
+.power-mark {
+  color: #c0ada1;
+  background: none;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: -0.5px;
+  padding: 0;
+  margin: 0;
+  margin-top: -6px;
+}
+
 /*# sourceMappingURL=style.css.map */

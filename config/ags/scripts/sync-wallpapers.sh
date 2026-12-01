@@ -65,25 +65,11 @@ is_live() {
 }
 
 source_static() {
-    local stem="$1" ext
-    for ext in jpg jpeg png webp JPG JPEG PNG WEBP; do
-        if [ -f "$STATIC_DIR/$stem.$ext" ]; then
-            printf '%s\n' "$STATIC_DIR/$stem.$ext"
-            return 0
-        fi
-    done
-    return 1
+    "$HOME/.config/ags/scripts/resolve-wallpaper.sh" "$1"
 }
 
 source_live() {
-    local stem="$1" ext
-    for ext in gif GIF webp WEBP; do
-        if [ -f "$LIVE_DIR/$stem.$ext" ]; then
-            printf '%s\n' "$LIVE_DIR/$stem.$ext"
-            return 0
-        fi
-    done
-    return 1
+    "$HOME/.config/ags/scripts/resolve-wallpaper.sh" "live:$1"
 }
 
 theme_source() {
@@ -128,14 +114,38 @@ make_theme() {
     fi
 }
 
-list_static_stems() {
+each_image() {
+    local dir="$1" kind="$2" f sub
     shopt -s nullglob
-    local f
-    for f in "$STATIC_DIR"/*; do
+    for f in "$dir"/*; do
         [ -f "$f" ] || continue
-        is_static "$f" || continue
+        if [ "$kind" = live ]; then
+            is_live "$f" || continue
+        else
+            is_static "$f" || continue
+        fi
+        printf '%s\n' "$f"
+    done
+    for sub in "$dir"/*/; do
+        [ -d "$sub" ] || continue
+        for f in "$sub"*; do
+            [ -f "$f" ] || continue
+            if [ "$kind" = live ]; then
+                is_live "$f" || continue
+            else
+                is_static "$f" || continue
+            fi
+            printf '%s\n' "$f"
+        done
+    done
+}
+
+list_static_stems() {
+    local f
+    while IFS= read -r f; do
+        [ -n "$f" ] || continue
         stem_of "$f"
-    done | sort -Vu
+    done < <(each_image "$STATIC_DIR" static) | sort -Vu
 }
 
 refresh_picker() {
@@ -161,7 +171,7 @@ sync_static_one() {
     is_static "$src" || return 0
     [ -f "$src" ] || return 0
     stem=$(stem_of "$src")
-    make_preview "$src" "$STATIC_DIR/preview-${stem}.jpg"
+    make_preview "$src" "$(dirname "$src")/preview-${stem}.jpg"
     make_theme "$src" "$STATIC_CACHE/${stem}.json"
 }
 
@@ -170,20 +180,39 @@ sync_live_one() {
     is_live "$src" || return 0
     [ -f "$src" ] || return 0
     stem=$(stem_of "$src")
-    make_preview "$src" "$LIVE_DIR/preview-${stem}.jpg"
+    make_preview "$src" "$(dirname "$src")/preview-${stem}.jpg"
     make_theme "$src" "$LIVE_CACHE/${stem}.json"
+}
+
+# A preview is kept only beside its picture. The same file name in another folder does not count.
+image_beside() {
+    local dir="$1" stem="$2" kind="$3" ext
+    dir=${dir%/}
+    if [ "$kind" = live ]; then
+        for ext in gif GIF webp WEBP; do
+            [ -f "$dir/$stem.$ext" ] && return 0
+        done
+    else
+        for ext in jpg jpeg png webp JPG JPEG PNG WEBP; do
+            [ -f "$dir/$stem.$ext" ] && return 0
+        done
+    fi
+    return 1
 }
 
 cleanup_static() {
     shopt -s nullglob
-    local f stem
-    for f in "$STATIC_DIR"/preview-*.jpg; do
-        stem=$(basename "$f")
-        stem=${stem#preview-}
-        stem=${stem%.jpg}
-        if ! source_static "$stem" >/dev/null; then
-            rm -f "$f"
-        fi
+    local f stem dir
+    for dir in "$STATIC_DIR" "$STATIC_DIR"/*/; do
+        [ -d "$dir" ] || continue
+        for f in "$dir"/preview-*.jpg; do
+            stem=$(basename "$f")
+            stem=${stem#preview-}
+            stem=${stem%.jpg}
+            if ! image_beside "$dir" "$stem" static; then
+                rm -f "$f"
+            fi
+        done
     done
     for f in "$STATIC_CACHE"/*.json; do
         [ -e "$f" ] || continue
@@ -196,14 +225,17 @@ cleanup_static() {
 
 cleanup_live() {
     shopt -s nullglob
-    local f stem
-    for f in "$LIVE_DIR"/preview-*.jpg; do
-        stem=$(basename "$f")
-        stem=${stem#preview-}
-        stem=${stem%.jpg}
-        if ! source_live "$stem" >/dev/null; then
-            rm -f "$f"
-        fi
+    local f stem dir
+    for dir in "$LIVE_DIR" "$LIVE_DIR"/*/; do
+        [ -d "$dir" ] || continue
+        for f in "$dir"/preview-*.jpg; do
+            stem=$(basename "$f")
+            stem=${stem#preview-}
+            stem=${stem%.jpg}
+            if ! image_beside "$dir" "$stem" live; then
+                rm -f "$f"
+            fi
+        done
     done
     for f in "$LIVE_CACHE"/*.json; do
         [ -e "$f" ] || continue
@@ -215,22 +247,20 @@ cleanup_live() {
 }
 
 sync_static_all() {
-    shopt -s nullglob
     local f
-    for f in "$STATIC_DIR"/*; do
-        [ -f "$f" ] || continue
+    while IFS= read -r f; do
+        [ -n "$f" ] || continue
         sync_static_one "$f"
-    done
+    done < <(each_image "$STATIC_DIR" static)
     cleanup_static
 }
 
 sync_live_all() {
-    shopt -s nullglob
     local f
-    for f in "$LIVE_DIR"/*; do
-        [ -f "$f" ] || continue
+    while IFS= read -r f; do
+        [ -n "$f" ] || continue
         sync_live_one "$f"
-    done
+    done < <(each_image "$LIVE_DIR" live)
     cleanup_live
 }
 
