@@ -15,7 +15,9 @@ if [ ${#missing[@]} -gt 0 ]; then
     exit 1
 fi
 
-region=$(slurp -b "#00000040" -c "#888888ff" -w 1) || exit 0
+accent=$(sed -n 's/^RICE_ACCENT=//p' "$HOME/.config/rice/colors.env" 2>/dev/null | head -n 1)
+[ -n "$accent" ] || accent="#cbb1a2"
+region=$(slurp -b "#00000040" -c "${accent}ff" -w 1) || exit 0
 [ -n "$region" ] || exit 0
 
 text=$(grim -g "$region" - | magick - -colorspace Gray -normalize -contrast-stretch 2% -sharpen 0x1.0 -resize 200% png:- | tesseract - stdout -l eng --psm 6 2>/dev/null) || {

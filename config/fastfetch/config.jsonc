@@ -10,17 +10,17 @@
       "spaceBeforeUnit": "never"
     },
     "color": {
-      "keys": "#bfa28d",
-      "title": "#e6b7d8",
-      "output": "#c0ada1",
-      "separator": "#b39279"
+      "keys": "#cbb1a2",
+      "title": "#cdbce2",
+      "output": "#ccbdb4",
+      "separator": "#bf9f8e"
     }
   },
   "logo": {
     "type": "file",
     "source": "~/.config/fastfetch/logos/cat.txt",
     "color": {
-      "1": "#c0ada1"
+      "1": "#ccbdb4"
     },
     "padding": {
       "top": 0,

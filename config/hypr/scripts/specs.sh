@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Toggle the specs window. Super+Shift+A runs this.
-# Each open fetches the numbers once. Pressing the shortcut while it is open closes it.
+# super+shift+a. open fetches once, press again to close.
 class=fastfetch-specs
 addr=$(hyprctl clients -j | python3 -c '
 import json, sys

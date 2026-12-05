@@ -2,8 +2,7 @@
 ---- MONITORS ----
 ------------------
 
--- The settings window writes this file. A missing or broken file keeps
--- the defaults below.
+-- settings window writes this. broken file falls back to the defaults.
 local settings = {}
 do
     local path = (os.getenv("HOME") or "") .. "/.config/hypr/settings.lua"
@@ -29,9 +28,7 @@ local function opt(key, default)
     return value
 end
 
--- Startup mode. on-power-source.sh moves this panel to 60 Hz on battery
--- and back to 120 Hz while charging. Named so it does not override
--- DisplayLink and other external screens.
+-- eDP-1 only. on-power-source.sh flips 120/60.
 hl.monitor({
     output   = "eDP-1",
     mode     = opt("monitor_mode", "2880x1800"),
@@ -39,7 +36,7 @@ hl.monitor({
     scale    = tostring(opt("monitor_scale", 1.5)),
 })
 
--- USB DisplayLink screens and any other external output.
+-- external outputs, unused
 -- hl.monitor({
 --     output   = "",
 --     mode     = "preferred",
@@ -47,8 +44,7 @@ hl.monitor({
 --     scale    = "1.5",
 -- })
 
--- XWayland apps (Spotify, Discord) ignore the monitor scale and come up
--- the wrong size. Render them at 1x and let Hyprland scale the window.
+-- spotify/discord ignore the scale otherwise
 hl.config({
     xwayland = {
         force_zero_scaling = true,
@@ -81,13 +77,14 @@ hl.on("hyprland.start", function ()
 --wallpaper
 hl.exec_cmd("awww-daemon > /dev/null 2>&1 &")
 hl.exec_cmd("/home/ping/.config/ags/scripts/restore-wallpaper.sh")
--- AGS draws the control-center and wallpaper picker overlays.
+-- ags
 hl.exec_cmd("setsid -f /home/ping/.config/ags/scripts/ensure-ags.sh >/dev/null 2>&1")
 
 hl.exec_cmd("playerctld daemon")
 hl.exec_cmd("setsid -f /home/ping/.config/hypr/scripts/set-cursor.sh >/dev/null 2>&1")
 hl.exec_cmd("systemctl --user start hyprpolkitagent")
-hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE DISPLAY XDG_RUNTIME_DIR")
+-- only while this VT is the one on screen
+hl.exec_cmd("/home/ping/.config/hypr/scripts/import-session-env.sh")
 hl.exec_cmd("systemctl --user start hyprsunset.service")
 hl.exec_cmd("setsid -f /home/ping/.config/ags/scripts/restore-warm-light.sh >/dev/null 2>&1")
 
@@ -114,11 +111,8 @@ hl.env("PATH", "/home/ping/.local/bin:" .. (os.getenv("PATH") or "/usr/bin"))
 
 hl.config({
     general = {
-        -- Hyprland adds gaps_in on both sides of a split, so the visible
-        -- gutter is twice this value.
-        gaps_in  = opt("gaps_in", 9),
+        gaps_in  = opt("gaps_in", 9), -- visible gap is twice this
         gaps_out = opt("gaps_out", 18),
-        -- Floating windows use the same outer gap. Real fullscreen ignores it.
         float_gaps = opt("gaps_out", 18),
 
         border_size = opt("border_size", 0),
@@ -135,9 +129,7 @@ hl.config({
         rounding = opt("rounding", 14),
 
         active_opacity   = 1.0,
-        -- Stay fully opaque. A fade to 0.9 shows the desktop overlay
-        -- through the window and blinks it when a drag starts.
-        inactive_opacity = 1.0,
+        inactive_opacity = 1.0, -- a fade shows the desk through the window
 
         blur = {
             enabled         = opt("blur", true),
@@ -146,9 +138,7 @@ hl.config({
             size            = opt("blur_size", 5),
             passes          = opt("blur_passes", 2),
             ignore_opacity  = true,
-            -- The cached blur buffer is cleared for a frame when a
-            -- window moves, which blinks the overlay underneath.
-            new_optimizations = false,
+            new_optimizations = false, -- blinks the desk when a window moves
         },
 
         shadow = {
@@ -160,9 +150,7 @@ hl.config({
 
     cursor = {
         no_hardware_cursors = true,
-        -- Software cursor otherwise updates at 24 Hz while the panel
-        -- settles after boot or a refresh-rate change.
-        min_refresh_rate = 120,
+        min_refresh_rate = 120, -- software cursor crawls after a mode change
     },
 
     animations = {
@@ -215,15 +203,11 @@ hl.config({
         disable_hyprland_logo   = true,
         disable_splash_rendering = true,
         key_press_enables_dpms = true,
-        -- Fullscreen only. Always-on VRR lets the desktop drop its
-        -- refresh for a few seconds after a mode change, which makes
-        -- the pointer and scrolling feel slow.
-        vrr = opt("vrr", 2),
+        vrr = opt("vrr", 2), -- fullscreen only, always-on feels slow after a mode change
     },
 })
 
--- Keep the point under the cursor when a tiled window is picked up.
--- Centering it on the cursor makes the corner clock look like it jumps.
+-- centering on drag makes the corner clock jump
 hl.config({
     binds = {
         drag_center_window = false,
@@ -244,9 +228,7 @@ hl.config({
         kb_rules   = "",
         repeat_rate = opt("repeat_rate", 25),
         repeat_delay = opt("repeat_delay", 300),
-        -- 2 keeps hover and click apart. The window under the cursor gets
-        -- pointer focus, and a click is what gives it keyboard focus.
-        follow_mouse = 2,
+        follow_mouse = 2, -- hover focuses, click raises
 
         sensitivity = opt("sensitivity", 1.0), -- -1.0 to 1.0. 0 leaves the speed alone.
         accel_profile = opt("accel_profile", "flat"),
@@ -276,7 +258,7 @@ local secondMod = "SUPER + SHIFT"
 hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + apostrophe", hl.dsp.window.close())
 
---Screenshot. Alt+S copies text from a region.
+-- alt+s copies text
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/screenshot-bind.sh clip"))
 hl.bind(secondMod .. " + S", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/screenshot-bind.sh save"))
 hl.bind("ALT + S", hl.dsp.exec_cmd("/home/ping/.config/hypr/scripts/text-extractor.sh"))
@@ -290,9 +272,32 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + J", hl.dsp.exec_cmd(music))
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(launcher))
 hl.bind(secondMod .. " + SPACE", hl.dsp.exec_cmd(runner))
-hl.bind(mainMod .. " + H", hl.dsp.window.float({ action = "toggle" }))
--- Snap fullscreen. An animated shrink keeps the window over the
--- corner widgets for a moment after you leave.
+-- leave fullscreen first or the float toggle keeps it fullscreen
+hl.bind(mainMod .. " + H", function()
+    local w = nil
+    if hl.get_active_window ~= nil then
+        local ok, win = pcall(hl.get_active_window)
+        if ok then w = win end
+    end
+    local fs = w and w.fullscreen
+    if type(fs) == "number" and fs ~= 0 then
+        hl.config({ animations = { enabled = false } })
+        pcall(function()
+            hl.dispatch(hl.dsp.window.fullscreen_state({
+                internal = 0,
+                client = 0,
+                action = "set",
+            }))
+        end)
+        pcall(function()
+            hl.dispatch(hl.dsp.window.float({ action = "unset" }))
+        end)
+        hl.config({ animations = { enabled = true } })
+        return
+    end
+    hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+end)
+-- no anim, the shrink sits on the corner widgets
 hl.bind(mainMod .. " + B", function()
     hl.config({ animations = { enabled = false } })
     pcall(function()
@@ -304,32 +309,91 @@ end)
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 --hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
--- Wallpaper picker: live GIFs plus static stills.
 hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle.sh wallpaper"))
-
--- Look settings (gaps, blur, wallpaper transition, warm-light warmth).
 hl.bind("SUPER + SHIFT + comma", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle.sh settings"))
-
--- Notification history. Super+N stays the scratchpad workspace.
 hl.bind("SUPER + SHIFT + N", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle.sh notifications"))
 
--- Full machine specs, fetched once when the window opens. Press again to close.
+-- close whatever is in front, otherwise pass the key
+local function makoShowing()
+    local pipe = io.popen("makoctl list -j 2>/dev/null")
+    if not pipe then return false end
+    local raw = pipe:read("*a") or ""
+    pipe:close()
+    return raw:find("{", 1, true) ~= nil
+end
+
+local function agsPanelOpen()
+    local layers = hl.get_layers() or {}
+    for _, layer in ipairs(layers) do
+        local ns = layer.namespace
+        if (ns == "ags" or ns == "ags-power") and layer.mapped ~= false then
+            return true
+        end
+    end
+    return false
+end
+
+local function rofiOpen()
+    for _, layer in ipairs(hl.get_layers() or {}) do
+        if layer.namespace == "rofi" and layer.mapped ~= false then
+            return true
+        end
+    end
+    return false
+end
+
+-- slurp's layer is "selection"
+local function regionSelectOpen()
+    for _, layer in ipairs(hl.get_layers() or {}) do
+        if layer.namespace == "selection" and layer.mapped ~= false then
+            return true
+        end
+    end
+    return false
+end
+
+hl.bind("Escape", function()
+    if regionSelectOpen() then
+        -- slurp never sees the key, kill it so it doesn't save a blank shot
+        os.execute("pkill -f '[h]yprshot' >/dev/null 2>&1; pkill -x slurp >/dev/null 2>&1")
+        return
+    end
+    if rofiOpen() then
+        os.execute("pkill -x rofi >/dev/null 2>&1")
+        return
+    end
+    if agsPanelOpen() then
+        os.execute("timeout 0.4 /home/ping/.local/bin/ags request hide-panels >/dev/null 2>&1")
+        return
+    end
+    local notes = hl.notification.get() or {}
+    for _, note in ipairs(notes) do
+        local ok, alive = pcall(function() return note:is_alive() end)
+        if ok and alive then
+            pcall(function() note:dismiss() end)
+            return
+        end
+    end
+    if makoShowing() then
+        os.execute("makoctl dismiss >/dev/null 2>&1")
+        return
+    end
+    local win = hl.get_active_window()
+    if not win then return end
+    pcall(function()
+        hl.dispatch(hl.dsp.pass({ window = win }))
+    end)
+end, { description = "Dismiss a notification or close a panel" })
+
 hl.bind(secondMod .. " + A", hl.dsp.exec_cmd("/home/ping/.config/hypr/scripts/specs.sh"))
-
--- Idle lock: dim, lock, and sleep after idle. The sleep-only helper stays either way.
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle-idle.sh"))
-
--- Warm light (hyprsunset).
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle-warm-light.sh"))
-
--- Light or dark. Rebuilds the wallpaper palette in the other mode.
 hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle-color-scheme.sh"))
 
--- Clipboard history. Super+V is still focus-down.
+-- super+v is still focus-down
 hl.bind("SUPER + ALT + V", hl.dsp.exec_cmd("/home/ping/.config/hypr/scripts/clip-history.py pick"))
 
--- Super + M/Z/W/V focuses that way and raises the window to the front.
--- Super+arrows stay for in-app history.
+-- focus and raise. arrows stay for the app.
 local function focusRaise(direction)
     return function()
         hl.dispatch(hl.dsp.focus({ direction = direction }))
@@ -346,19 +410,17 @@ hl.bind(secondMod .. " + Z", hl.dsp.window.move({direction = "right"}))
 hl.bind(secondMod .. " + W", hl.dsp.window.move({direction = "down"}))
 hl.bind(secondMod .. " + V", hl.dsp.window.move({direction = "up"}))
 
--- Super+arrows: same as Alt+arrows in the focused app
--- (browser/file-manager back, forward, up a folder, open).
+-- same as alt+arrows in the focused app
 hl.bind(mainMod .. " + left",  hl.dsp.send_shortcut({ mods = "ALT", key = "left" }))
 hl.bind(mainMod .. " + right", hl.dsp.send_shortcut({ mods = "ALT", key = "right" }))
 hl.bind(mainMod .. " + up",    hl.dsp.send_shortcut({ mods = "ALT", key = "up" }))
 hl.bind(mainMod .. " + down",  hl.dsp.send_shortcut({ mods = "ALT", key = "down" }))
 
--- GTK Inspector for AGS. Overlays do not take keys, so this opens it
--- through the AGS CLI instead of Ctrl+Shift+I.
+-- overlays don't take ctrl+shift+i
 hl.bind(secondMod .. " + I", hl.dsp.exec_cmd("/home/ping/.local/bin/ags inspect"))
 
 
--- Super+1..9 and Super+0 always exist, matching the dashboard pills.
+-- keep 1-10 around so the pills don't disappear
 for i = 1, 10 do
     hl.workspace_rule({
         workspace  = tostring(i),
@@ -366,28 +428,19 @@ for i = 1, 10 do
     })
 end
 
--- Switch workspaces with mainMod + [0-9]
--- Move active window to a workspace with mainMod + SHIFT + [0-9]
--- Super+0 is workspace 10, shown as "0" on the dashboard.
+-- 0 is workspace 10
 for i = 1, 10 do
     local key = i % 10 -- 10 maps to key 0
     hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = i}))
     hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
 end
 
--- Power screen: shutdown, reboot, lock, sleep.
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle.sh power"))
-
--- WireGuard connections stored in NetworkManager.
-hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/vpn-menu.sh"))
-
--- Same Wi-Fi and Bluetooth pickers as the control center tiles.
+hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle.sh vpn"))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/wifi-menu.sh"))
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/bluetooth-menu.sh"))
 
--- Home widgets stay on the bottom layer, always mapped, never faded.
--- The F4 copy is a separate set on the overlay layer, above windows
--- and above a fullscreen window.
+-- home set stays on the bottom. F4 is a second copy above windows.
 hl.layer_rule({
     name = "desk-still",
     match = { namespace = "^ags-desk$" },
@@ -410,9 +463,7 @@ hl.layer_rule({
     order = 200,
 })
 
--- F4 toggles the overlay copy. Login starts with it off.
--- The flag lives in the runtime dir so a Hyprland reload keeps the
--- choice, and a reboot starts over with the overlay off.
+-- off at login. the flag survives a reload, not a reboot.
 local deskStatePath = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/desk-overlay"
 
 local function deskRequest(arg)
@@ -434,8 +485,7 @@ local function writeDeskRaised(raised)
     f:close()
 end
 
--- A real fullscreen window (not maximized) makes Hyprland map a new
--- bottom-layer surface at alpha 0, and that alpha never comes back.
+-- mapping the desk under a real fullscreen sticks it at alpha 0
 local function anyFullscreen()
     local ok, wins = pcall(hl.get_windows)
     if not ok or type(wins) ~= "table" then return false end
@@ -446,10 +496,7 @@ local function anyFullscreen()
     return false
 end
 
--- follow_mouse stays at 2, so a click is what gives keyboard focus.
--- A window sitting on top of a fullscreen window is also floating, and
--- that pair does not count as a float/tile change, so hover never
--- focuses it. While any window is fullscreen, allow that hover.
+-- a float on top of fullscreen doesn't get hover focus otherwise
 local function syncOverlayFocus()
     hl.config({
         input = {
@@ -464,15 +511,11 @@ local function syncOverlayFocusSoon()
 end
 
 local function pushOverlay()
-    -- F4 owns this copy, including while a window is fullscreen.
-    -- The overlay layer is above that window. The home set is not touched.
     local arg = readDeskRaised() and "overlay-on" or "overlay-off"
     hl.dispatch(hl.dsp.exec_cmd(deskRequest(arg)))
 end
 
 local function showHome()
-    -- Map the home set once, and only while nothing is fullscreen.
-    -- Mapping it during fullscreen leaves the surface at alpha 0.
     if anyFullscreen() then return end
     hl.dispatch(hl.dsp.exec_cmd(deskRequest("home-show")))
 end
@@ -494,9 +537,7 @@ end)
 
 syncOverlayFocus()
 
--- AGS is still compiling when Hyprland's first timer used to fire, so the
--- permanent copy never got mapped. Wait until AGS says it is up and nothing
--- is fullscreen, then map the home set. The overlay copy stays off on boot.
+-- ags isn't ready on the first timer
 local agsReadyPath = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/ags-ready"
 local function bootDesk(left)
     return function()
@@ -519,18 +560,14 @@ local function activeWindow()
     return w
 end
 
--- Alt+Tab: Windows tap — last two windows on this desktop.
--- Super+Tab: Windows Task View — every window on every desktop.
+-- alt+tab is the last two, super+tab is everything
 hl.bind("ALT + TAB", hl.dsp.exec_cmd("/home/ping/.config/hypr/scripts/alt-tab.py"))
 hl.bind("SUPER + TAB", hl.dsp.exec_cmd("/home/ping/.config/hypr/scripts/window-switcher.py"))
 
--- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 
--- Super + click drag moves. Super + Shift + click drag resizes.
--- Floor the float size at the current window so the drag pickup cannot
--- scale a tiled window down and open a gap over the desk widgets.
+-- don't let the drag shrink a tiled window over the widgets
 local dragCover = hl.window_rule({
     name = "drag-keep-cover",
     match = { class = ".*", float = false },
@@ -575,18 +612,13 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/media-
 --------------------------------
 
 hl.window_rule({
-    -- Ignore maximize requests from all apps.
     name  = "suppress-maximize-events",
     match = { class = ".*" },
 
     suppress_event = "maximize",
 })
 
--- Apps tile so two windows sit side by side. Super+F is real
--- fullscreen (no gaps). Empty-class XWayland helpers stay unmatched.
-
--- New GUI windows open floating and centered, about half the screen.
--- Super+H tiles them side by side.
+-- new windows float. empty xwayland classes stay unmatched.
 hl.window_rule({
     name  = "spawn-float",
     match = { class = ".+" },
@@ -603,8 +635,7 @@ hl.window_rule({
     size  = { "(monitor_w*0.52)", "(monitor_h*0.58)" },
 })
 
--- The specs list is taller than a normal new window, and the long GPU
--- line needs the extra width so it does not wrap.
+-- specs window is taller, the gpu line wraps otherwise
 hl.window_rule({
     name  = "fastfetch-specs",
     match = { class = "^fastfetch-specs$" },
@@ -613,9 +644,7 @@ hl.window_rule({
     size  = { "(monitor_w*0.62)", "(monitor_h*0.86)" },
 })
 
--- If another float is already sitting at the same spawn spot, nudge this
--- one so the stack isn't a perfect overlay. If a window is already offset,
--- leave the new one centered.
+-- nudge if something is already on the spawn spot
 local spawnCascadeOffset = 42
 local spawnCascadeSlop = 24
 

@@ -3,8 +3,7 @@
 set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 
-# GTK4 user CSS must be a real file. nwg-look left a symlink into the system theme;
-# writing through that would overwrite adw-gtk3-dark itself.
+# nwg-look left these as symlinks into the system theme
 for css in "$HOME/.config/gtk-3.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css"; do
     if [ -L "$css" ]; then
         rm -f "$css"
@@ -16,8 +15,7 @@ link_firefox() {
     local chrome="$profile/chrome"
     local theme="$HOME/.config/firefox-theme"
     [ -d "$profile" ] || return 0
-    # Firefox often skips a chrome/ directory that is a symlink, and can
-    # ignore userChrome.css that is itself a symlink. Copy real files.
+    # firefox skips a symlinked chrome dir
     if [ -L "$chrome" ]; then
         rm -f "$chrome"
     fi
@@ -30,7 +28,7 @@ link_firefox() {
     cp -f "$theme/user.js" "$profile/user.js"
 }
 
-# Wallpaper updates used to force dark. The saved mode decides light or dark.
+# color-mode, not whatever the last wallpaper happened to be
 COLOR_MODE=$(tr -d '[:space:]' <"$HOME/.config/rice/color-mode" 2>/dev/null || true)
 if [ "$COLOR_MODE" = light ]; then
     COLOR_SCHEME=prefer-light
@@ -64,8 +62,7 @@ link_firefox "$HOME/.config/mozilla/firefox/044cb1z1.default"
 
 python3 "$HOME/.config/ags/scripts/apply-app-theme.py" || true
 
-# Dark GTK loads gtk-dark.css as well as gtk.css. A symlink to the stock
-# theme puts the old colors back on top of the wallpaper palette.
+# gtk-dark.css wins over gtk.css if it's still the stock symlink
 sync_gtk_dark() {
     local css="$1/gtk.css"
     local dark="$1/gtk-dark.css"
@@ -84,21 +81,44 @@ if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface monospace-font-name 'Iosevka Nerd Font Mono 11' >/dev/null 2>&1 || true
     gsettings set org.gnome.desktop.interface color-scheme "$COLOR_SCHEME" >/dev/null 2>&1 || true
     gsettings set org.gnome.desktop.interface gtk-application-prefer-dark-theme "$([ "$COLOR_MODE" = dark ] && echo true || echo false)" >/dev/null 2>&1 || true
-    # Nemo reads the Cinnamon theme name and would stay on stock Adwaita.
+    # nemo reads the cinnamon theme name
     gsettings set org.cinnamon.desktop.interface gtk-theme "$GTK_THEME" >/dev/null 2>&1 || true
     gsettings set org.cinnamon.desktop.interface icon-theme Adwaita >/dev/null 2>&1 || true
-    # Programs that watch the theme name reload their CSS when it changes.
+    # flip the name so apps actually reload the css
     gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME_ALT" >/dev/null 2>&1 || true
     gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME" >/dev/null 2>&1 || true
 fi
 
-# The folder dialog is a separate process. It keeps the palette from when
-# it started, so restart it after the CSS is in place.
+# gsettings doesn't touch these
+set_kv() {
+    local file="$1" key="$2" value="$3"
+    [ -f "$file" ] || return 0
+    if grep -q "^${key}=" "$file"; then
+        sed -i "s|^${key}=.*|${key}=${value}|" "$file"
+    else
+        printf '%s=%s\n' "$key" "$value" >> "$file"
+    fi
+}
+prefer=0
+[ "$COLOR_MODE" = dark ] && prefer=1
+for ini in "$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"; do
+    set_kv "$ini" gtk-theme-name "$GTK_THEME"
+    set_kv "$ini" gtk-application-prefer-dark-theme "$prefer"
+done
+xs="$HOME/.config/xsettingsd/xsettingsd.conf"
+if [ -f "$xs" ]; then
+    sed -i "s|^Net/ThemeName .*|Net/ThemeName \"$GTK_THEME\"|" "$xs" || true
+    if pid=$(pgrep -nx xsettingsd 2>/dev/null); then
+        kill -HUP "$pid" >/dev/null 2>&1 || true
+    fi
+fi
+
+# the file dialog keeps the palette it started with
 if command -v systemctl >/dev/null 2>&1; then
     systemctl --user restart xdg-desktop-portal-gtk.service >/dev/null 2>&1 || true
 fi
 
-# Nemo does not reread gtk.css on its own.
+# nemo doesn't reread gtk.css
 if pgrep -x nemo >/dev/null 2>&1; then
     nemo_args=$(ps -o args= -C nemo | head -n 1)
     pkill -x nemo >/dev/null 2>&1 || true

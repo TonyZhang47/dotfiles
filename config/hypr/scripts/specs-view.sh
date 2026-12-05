@@ -1,7 +1,5 @@
 #!/bin/sh
-# Specs only. This is the window's program, so fish never starts and the
-# shell banner stays out. The cursor is hidden, keystrokes are discarded,
-# and the view is moved to the first line once the window has its size.
+# no fish, so the banner stays out. hide the cursor and eat keys.
 fastfetch --config "$HOME/.config/fastfetch/specs.jsonc"
 printf '\033[?25l'
 sleep 0.2

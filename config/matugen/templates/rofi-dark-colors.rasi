@@ -23,6 +23,9 @@
     background-color: @background;
     background: {{base16.base00.default.hex}};
     foreground: {{base16.base07.default.hex}};
+    muted: {{base16.base05.default.hex}};
+    accent: {{base16.base0c.default.hex}};
+    surface: {{base16.base02.default.hex}};
     error: {{base16.base08.default.hex}};
     border-color: @background;
     spacing: 2;

@@ -63,8 +63,14 @@ def merge_vscode() -> None:
             continue
         data["workbench.colorCustomizations"] = overlay
         data["window.autoDetectColorScheme"] = False
+        try:
+            light = (RICE / "color-mode").read_text(encoding="utf-8").strip() == "light"
+        except OSError:
+            light = False
+        data["workbench.colorTheme"] = "Default Light Modern" if light else "Default Dark Modern"
+        data["workbench.preferredLightColorTheme"] = "Default Light Modern"
         data["workbench.preferredDarkColorTheme"] = "Default Dark Modern"
-        # The integrated terminal otherwise remaps dim ANSI colors on its own.
+        # otherwise the terminal remaps dim colors itself
         data["terminal.integrated.minimumContrastRatio"] = 4.5
         dump_json(path, data)
 
@@ -73,7 +79,7 @@ def merge_fastfetch() -> None:
     color = load_json(RICE / "fastfetch-color.json", {})
     if not color:
         return
-    # The shell banner's name stays on the wallpaper mauve, like the screenshot.
+    # banner name stays on the mauve
     banner = dict(color)
     magenta = colors().get("RICE_MAGENTA")
     if magenta:
@@ -86,7 +92,7 @@ def merge_fastfetch() -> None:
         if not path.is_file():
             continue
         raw = path.read_text(encoding="utf-8")
-        # Strip // comments so json.loads can read the jsonc we own.
+        # jsonc
         stripped = re.sub(r"^\s*//.*$", "", raw, flags=re.M)
         data = json.loads(stripped)
         display = data.setdefault("display", {})
@@ -96,7 +102,7 @@ def merge_fastfetch() -> None:
             logo_color = logo.get("color")
             if not isinstance(logo_color, dict):
                 logo_color = {}
-            # The cat uses the wallpaper foreground, same ink as the banner text.
+            # cat ink matches the banner
             ink = colors().get("RICE_FG") or peach
             if ink:
                 logo_color["1"] = ink
@@ -116,6 +122,125 @@ def merge_heroic() -> None:
         settings["theme"] = "rice"
         settings["defaultCustomTheme"] = "rice"
     dump_json(path, data)
+
+
+def merge_kde() -> None:
+    """KDE apps read kdeglobals, which used to stay on an older palette."""
+    c = colors()
+    needed = (
+        "RICE_BG",
+        "RICE_BG2",
+        "RICE_BG3",
+        "RICE_BORDER",
+        "RICE_MUTED",
+        "RICE_ACCENT",
+        "RICE_FG",
+        "RICE_ERR",
+        "RICE_YELLOW",
+        "RICE_GREEN",
+        "RICE_BLUE",
+        "RICE_MAGENTA",
+    )
+    if not all(c.get(key) for key in needed):
+        return
+
+    def rgb(key: str) -> str:
+        r, g, b = hex_to_rgb(c[key])
+        return f"{r},{g},{b}"
+
+    bg, bg2, bg3 = rgb("RICE_BG"), rgb("RICE_BG2"), rgb("RICE_BG3")
+    border, muted, accent = rgb("RICE_BORDER"), rgb("RICE_MUTED"), rgb("RICE_ACCENT")
+    fg, err, yellow = rgb("RICE_FG"), rgb("RICE_ERR"), rgb("RICE_YELLOW")
+    green, blue, magenta = rgb("RICE_GREEN"), rgb("RICE_BLUE"), rgb("RICE_MAGENTA")
+
+    def group(title: str, normal: str, alternate: str, ink: str, inactive: str, deco: str, active: str) -> str:
+        return "\n".join(
+            (
+                f"[{title}]",
+                f"BackgroundAlternate={alternate}",
+                f"BackgroundNormal={normal}",
+                f"DecorationFocus={deco}",
+                f"DecorationHover={deco}",
+                f"ForegroundActive={active}",
+                f"ForegroundInactive={inactive}",
+                f"ForegroundLink={blue}",
+                f"ForegroundNegative={err}",
+                f"ForegroundNeutral={yellow}",
+                f"ForegroundNormal={ink}",
+                f"ForegroundPositive={green}",
+                f"ForegroundVisited={magenta}",
+            )
+        )
+
+    body = "\n\n".join(
+        (
+            "[KDE]\ncontrast=4",
+            "[General]\nColorScheme=rice\nName=rice",
+            "\n".join(
+                (
+                    "[ColorEffects:Disabled]",
+                    f"Color={bg3}",
+                    "ColorAmount=0",
+                    "ColorEffect=0",
+                    "ContrastAmount=0.65",
+                    "ContrastEffect=1",
+                    "IntensityAmount=0.1",
+                    "IntensityEffect=2",
+                )
+            ),
+            "\n".join(
+                (
+                    "[ColorEffects:Inactive]",
+                    "ChangeSelectionColor=true",
+                    f"Color={bg3}",
+                    "ColorAmount=0",
+                    "ColorEffect=2",
+                    "ContrastAmount=0.1",
+                    "ContrastEffect=2",
+                    "Enable=false",
+                    "IntensityAmount=0",
+                    "IntensityEffect=0",
+                )
+            ),
+            group("Colors:Button", bg2, bg3, fg, muted, accent, accent),
+            group("Colors:Complementary", bg, bg2, fg, muted, accent, accent),
+            group("Colors:Header", bg, bg2, fg, muted, accent, accent),
+            group("Colors:Header][Inactive", bg, bg2, muted, muted, accent, accent),
+            group("Colors:Selection", border, bg3, fg, fg, accent, fg),
+            group("Colors:Tooltip", bg2, bg3, fg, muted, accent, accent),
+            group("Colors:View", bg2, bg3, fg, muted, border, accent),
+            group("Colors:Window", bg, bg2, fg, muted, accent, accent),
+            "\n".join(
+                (
+                    "[WM]",
+                    f"activeBackground={border}",
+                    f"activeBlend={bg}",
+                    f"activeForeground={fg}",
+                    f"inactiveBackground={bg}",
+                    f"inactiveBlend={muted}",
+                    f"inactiveForeground={muted}",
+                )
+            ),
+        )
+    )
+    (HOME / ".config/kdeglobals").write_text(body + "\n", encoding="utf-8")
+
+
+def merge_discord() -> None:
+    """The Discord splash is a separate color from the wallpaper palette."""
+    bg = colors().get("RICE_BG")
+    path = HOME / ".config/discord/settings.json"
+    if not bg or not path.is_file():
+        return
+    text = path.read_text(encoding="utf-8")
+    updated = re.sub(
+        r'("BACKGROUND_COLOR"\s*:\s*")#[0-9A-Fa-f]+(")',
+        rf"\1{bg}\2",
+        text,
+        count=1,
+    )
+    if updated != text:
+        path.write_text(updated, encoding="utf-8")
 
 
 def merge_bottom() -> None:
@@ -224,8 +349,7 @@ def patch_hyprlock() -> None:
         nonlocal idx
         alpha = label_alphas[min(idx, len(label_alphas) - 1)]
         idx += 1
-        # Keep the indent. A replacement that dropped it stopped matching
-        # on the next wallpaper, so the clock stayed on the old color.
+        # keep the indent or the next replace misses and the clock stays old
         indent = match.group(1) or "    "
         return f"{indent}color = {rgba(fg, alpha)}"
 
@@ -384,8 +508,7 @@ def install_firefox_theme() -> None:
     addon_id = "rice-theme@local"
     version = "2.0.0"
     theme_colors = firefox_theme_colors(bg, bg2, bg3, muted, accent, fg, border)
-    # An extension, not a static theme: Firefox only runs the background script
-    # for extensions, and that script is what restyles an already-open window.
+    # static themes don't restyle a window that's already open
     manifest = {
         "manifest_version": 3,
         "name": "Rice",
@@ -443,8 +566,7 @@ def install_firefox_theme() -> None:
             else "firefox-compact-dark@mozilla.org"
         )
         for addon in addons:
-            # Keep a built-in theme as a fallback. The Rice extension
-            # paints over it as soon as its background script connects.
+            # leave a built-in theme on underneath
             if addon.get("id") == fallback:
                 addon["active"] = True
                 addon["userDisabled"] = False
@@ -507,11 +629,13 @@ def install_firefox_theme() -> None:
 
 
 def main() -> None:
-    # One app failing to take the palette must not leave the others behind.
+    # one app failing shouldn't stop the rest
     for step in (
         merge_vscode,
         merge_fastfetch,
         merge_heroic,
+        merge_kde,
+        merge_discord,
         merge_bottom,
         patch_hyprlock,
         patch_fish,

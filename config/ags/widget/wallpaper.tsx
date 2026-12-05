@@ -5,7 +5,7 @@ import { With, createState } from "ags"
 import app from "ags/gtk4/app"
 import { HOME, script } from "../lib"
 
-// The picker is a bottom filmstrip, so a style reload no longer moves a list.
+// bottom filmstrip, a style reload used to jump the list
 export function wallpaperScrollY() {
     return 0
 }

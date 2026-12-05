@@ -1,9 +1,10 @@
 import { Astal, Gdk, Gtk } from "ags/gtk4"
 import { createPoll } from "ags/time"
 import { createState } from "ags"
+import { monitorFile } from "ags/file"
 import { execAsync } from "ags/process"
 import app from "ags/gtk4/app"
-import { SCRIPTS, run, script } from "../lib"
+import { CONFIG, HOME, SCRIPTS, run, script } from "../lib"
 
 type Face = { time: string; date: string; greet: string }
 
@@ -44,6 +45,15 @@ export function powerOpen() {
     return Boolean(win?.visible)
 }
 
+function loadBg() {
+    execAsync(["bash", `${SCRIPTS}/power-bg.sh`])
+        .then((out) => {
+            const path = out.trim()
+            if (path) setBg(path)
+        })
+        .catch((err) => printerr(`power background: ${err}`))
+}
+
 export function setPower(shown: boolean) {
     open = shown
     if (shown) setSel(2)
@@ -51,13 +61,7 @@ export function setPower(shown: boolean) {
         const win = app.get_window(name)
         if (win && win.visible !== shown) win.visible = shown
     }
-    if (!shown) return
-    execAsync(["bash", `${SCRIPTS}/power-bg.sh`])
-        .then((out) => {
-            const path = out.trim()
-            if (path) setBg(path)
-        })
-        .catch((err) => printerr(`power background: ${err}`))
+    if (shown) loadBg()
 }
 
 function hide() {
@@ -224,5 +228,10 @@ function Screen({ index, monitor }: { index: number; monitor: Gdk.Monitor }) {
 }
 
 export function Power() {
+    const refresh = () => {
+        if (open) loadBg()
+    }
+    monitorFile(`${HOME}/.config/wallpapers/.current`, refresh)
+    monitorFile(`${CONFIG}/colors.scss`, refresh)
     return app.get_monitors().map((monitor, index) => <Screen index={index} monitor={monitor} />)
 }

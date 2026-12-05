@@ -1,5 +1,5 @@
 /* Wallpaper palette — loaded on top of adw-gtk3-dark. */
-@define-color accent_color {{base16.base06.default.hex}};
+@define-color accent_color {{base16.base0c.default.hex}};
 @define-color accent_bg_color {{base16.base03.default.hex}};
 @define-color accent_fg_color {{base16.base07.default.hex}};
 @define-color destructive_color {{base16.base08.default.hex}};
@@ -57,7 +57,7 @@
 @define-color unfocused_borders {{base16.base02.default.hex}};
 
 :root {
-  --accent-color: {{base16.base06.default.hex}};
+  --accent-color: {{base16.base0c.default.hex}};
   --accent-bg-color: {{base16.base03.default.hex}};
   --accent-fg-color: {{base16.base07.default.hex}};
   --window-bg-color: {{base16.base00.default.hex}};

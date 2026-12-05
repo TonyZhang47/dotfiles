@@ -13,7 +13,7 @@ import json
 import sys
 from pathlib import Path
 
-# Hue used when an accent is too gray to tell red from yellow.
+# Fallback hues when an accent is too gray and the picture has no color to copy.
 ROLE_HUE = {
     "base08": 6,
     "base09": 28,
@@ -171,15 +171,85 @@ def darker_surface(h: float, s: float, bg: str, ratio: float) -> str:
     return chosen
 
 
+def _median(values: list[float]) -> float | None:
+    if len(values) < 8:
+        return None
+    values = sorted(values)
+    return values[len(values) // 2]
+
+
+def sample_hues(path: Path) -> tuple[float | None, float | None]:
+    """Cool and warm hues that actually show up in the wallpaper."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return None, None
+    if not path.is_file():
+        return None, None
+    image = Image.open(path).convert("RGB")
+    image.thumbnail((120, 80))
+    cool: list[float] = []
+    warm: list[float] = []
+    pixels = image.get_flattened_data() if hasattr(image, "get_flattened_data") else image.getdata()
+    for r, g, b in pixels:
+        hue, sat, light = rgb_to_hsl(r, g, b)
+        if sat < 0.22 or light < 0.22 or light > 0.9:
+            continue
+        if 150 <= hue <= 255:
+            cool.append(hue)
+        elif hue <= 55:
+            warm.append(hue)
+        elif hue >= 345:
+            warm.append(hue - 360)
+    warm_hue = _median(warm)
+    if warm_hue is not None and warm_hue < 0:
+        warm_hue += 360
+    return _median(cool), warm_hue
+
+
+def wallpaper_hues(data: dict) -> dict[str, float]:
+    """Collapsed accents take their hue from the picture, not a stock rainbow."""
+    cool, warm = None, None
+    image = data.get("image")
+    if isinstance(image, str):
+        cool, warm = sample_hues(Path(image))
+    if cool is None:
+        source = (
+            data.get("colors", {})
+            .get("source_color", {})
+            .get("default", {})
+            .get("color")
+        )
+        if isinstance(source, str):
+            hue, sat, _light = hsl_of(source)
+            if sat >= 0.12:
+                cool = hue
+    if cool is None and warm is None:
+        return dict(ROLE_HUE)
+    if cool is None:
+        cool = (warm + 170) % 360
+    if warm is None:
+        warm = (cool - 170) % 360
+    return {
+        "base08": (warm - 10) % 360,
+        "base09": warm % 360,
+        "base0a": (warm + 16) % 360,
+        "base0f": (warm - 4) % 360,
+        "base0b": (cool - 16) % 360,
+        "base0c": cool % 360,
+        "base0d": (cool + 14) % 360,
+        "base0e": (cool + 26) % 360,
+    }
+
+
 def accent_on_light(original: str, hue: float, bg: str, ink: str) -> str:
     h, s, _l = hsl_of(original)
     if s < 0.18:
-        h, s = hue, 0.48
+        h, s = hue, 0.40
     else:
-        s = min(0.72, max(s, 0.34))
-    # Dark enough to read on the light background, and light enough that the
-    # light button label still reads on top of it.
-    color = darkest(h, s, bg, 7.0, start=0.42)
+        s = min(0.62, max(s, 0.32))
+    # readable on the light bg, and the light label still reads on the accent
+    color = darkest(h, s, bg, 5.6, start=0.42)
     guard = 0
     while contrast(ink, color) < 4.8 and guard < 16:
         h, s, l = hsl_of(color)
@@ -197,14 +267,11 @@ def light_scheme(data: dict) -> bool:
 def accent(original: str, hue: float, bg: str, ink: str) -> str:
     h, s, _l = hsl_of(original)
     if s < 0.18:
-        h, s = hue, 0.48
+        h, s = hue, 0.40
     else:
-        s = min(0.72, max(s, 0.34))
-    # Light enough to read on the dark background, and dark enough that the
-    # background color (prompt text, GTK button labels) reads on top of it.
-    # 7:1 against the flat background leaves the quote readable through kitty's
-    # translucent window, where the wallpaper lightens the real background.
-    color = lightest(h, s, bg, 7.0, start=0.55)
+        s = min(0.62, max(s, 0.32))
+    # 7:1 washed the flower colors out. 5.6 keeps them.
+    color = lightest(h, s, bg, 5.6, start=0.42)
     guard = 0
     while contrast(ink, color) < 4.8 and guard < 16:
         h, s, l = hsl_of(color)
@@ -259,14 +326,14 @@ def lift_light(data: dict) -> None:
     put(data, "base03", surface)
 
     ink = slot(data, "base00")
-    for name, hue in ROLE_HUE.items():
+    for name, hue in wallpaper_hues(data).items():
         put(data, name, accent_on_light(slot(data, name), hue, bg, ink))
 
     spreads = {"base0a": 0.0, "base0d": 0.06, "base0e": 0.11, "base0b": 0.03}
     for name, extra in spreads.items():
         h, s, l = hsl_of(slot(data, name))
         nudged = hsl_to_hex(h, s, max(0.08, l - extra))
-        if contrast(ink, nudged) >= 4.8 and contrast(nudged, bg) >= 7.0:
+        if contrast(ink, nudged) >= 4.8 and contrast(nudged, bg) >= 5.6:
             put(data, name, nudged)
 
     used = {bg}
@@ -290,7 +357,7 @@ def lift(data: dict) -> None:
         return
     bg = slot(data, "base00")
     bh, bs, _bl = hsl_of(bg)
-    # Keep the wallpaper tint on the gray ramp, but don't let it go neon.
+    # tint the grays, don't let them go neon
     ramp_s = min(bs if bs > 0.04 else 0.06, 0.22)
     text_h, text_s, _ = hsl_of(slot(data, "base07"))
     if text_s < 0.06:
@@ -311,7 +378,7 @@ def lift(data: dict) -> None:
     put(data, "base06", base06)
     put(data, "base07", base07)
 
-    # Muted text also sits on the raised surface, not only on the background.
+    # muted text sits on the raised surface too
     color = slot(data, "base04")
     h, s, l = hsl_of(color)
     guard = 0
@@ -326,7 +393,7 @@ def lift(data: dict) -> None:
         h, s, l = hsl_of(slot(data, nxt))
         put(data, nxt, hsl_to_hex(h, s, min(0.92, hsl_of(slot(data, prev))[2] + 0.045)))
 
-    # Selection, badges, and GTK selected rows use base03 under base07 text.
+    # selected rows are base07 on base03
     fg = slot(data, "base07")
     surface = slot(data, "base03")
     h, s, l = hsl_of(surface)
@@ -338,20 +405,18 @@ def lift(data: dict) -> None:
     put(data, "base03", surface)
 
     ink = slot(data, "base00")
-    for name, hue in ROLE_HUE.items():
+    for name, hue in wallpaper_hues(data).items():
         put(data, name, accent(slot(data, name), hue, bg, ink))
 
-    # Spread the prompt pill colors (yellow, blue, magenta) so the chevrons
-    # between them stay visible, without dropping black text below 4.8:1.
+    # spread the prompt pills so the chevrons between them show
     spreads = {"base0a": 0.0, "base0d": 0.06, "base0e": 0.11, "base0b": 0.03}
     for name, extra in spreads.items():
         h, s, l = hsl_of(slot(data, name))
         nudged = hsl_to_hex(h, s, min(0.9, l + extra))
-        if contrast(ink, nudged) >= 4.8 and contrast(nudged, bg) >= 7.0:
+        if contrast(ink, nudged) >= 4.8 and contrast(nudged, bg) >= 5.6:
             put(data, name, nudged)
 
-    # Don't let two roles collapse to one hex (a global replace can't tell
-    # them apart, and a quote color equal to the background is how this broke).
+    # two roles on the same hex break the global replace
     used = {bg}
     for name in [
         "base01", "base02", "base03", "base04", "base05", "base06", "base07",
@@ -390,8 +455,8 @@ def check(data: dict) -> list[str]:
         color = slot(data, name)
         on_bg = contrast(color, bg)
         ink_on = contrast(ink, color)
-        if on_bg < 6.5:
-            problems.append(f"{name} on background is {on_bg:.2f}:1, need 6.5")
+        if on_bg < 5.3:
+            problems.append(f"{name} on background is {on_bg:.2f}:1, need 5.3")
         if ink_on < 4.5:
             problems.append(f"text on {name} is {ink_on:.2f}:1, need 4.5")
     if contrast(slot(data, "base04"), slot(data, "base01")) < 4.5:
