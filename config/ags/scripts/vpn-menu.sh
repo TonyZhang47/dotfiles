@@ -4,6 +4,8 @@ set -u
 export PATH="$HOME/.local/bin:$PATH"
 
 THEME="$HOME/.config/rofi/config-vpn.rasi"
+MUTED=$(sed -n 's/^RICE_MUTED=//p' "$HOME/.config/rice/colors.env" 2>/dev/null | head -n 1)
+[ -n "$MUTED" ] || MUTED="#c5a999"
 
 notify() {
     "$HOME/.config/ags/scripts/notify.sh" VPN "$1" "${2:-}"
@@ -60,8 +62,8 @@ choose_file() {
         for file in "${files[@]}"; do
             label=$(basename "$file" .conf)
             folder=$(basename "$(dirname "$file")")
-            printf '%s\0display\x1f%s  <span foreground="#ba9a83" size="small">%s</span>\n' \
-                "$file" "$label" "$folder"
+            printf '%s\0display\x1f%s  <span foreground="%s" size="small">%s</span>\n' \
+                "$file" "$label" "$MUTED" "$folder"
         done
     } | pick "Choose a config"
 }
@@ -76,6 +78,7 @@ import_config() {
         notify "VPN" "Could not import ${name}." "${err%%$'\n'*}"
         return 0
     }
+    nmcli connection modify "$name" connection.autoconnect no >/dev/null 2>&1 || true
     others_down "$name"
     if err=$(nmcli -w 25 connection up "$name" 2>&1); then
         notify "VPN" "Connected" "$name"
@@ -104,8 +107,8 @@ chosen=$(
         printf 'import\0display\x1fImport a config\n'
         for i in "${!names[@]}"; do
             if [ "${states[$i]}" = "yes" ]; then
-                printf 'down\x1f%s\0display\x1f%s  <span foreground="#ba9a83" size="small">connected</span>\n' \
-                    "${names[$i]}" "${names[$i]}"
+                printf 'down\x1f%s\0display\x1f%s  <span foreground="%s" size="small">connected</span>\n' \
+                    "${names[$i]}" "${names[$i]}" "$MUTED"
             else
                 printf 'up\x1f%s\0display\x1f%s\n' "${names[$i]}" "${names[$i]}"
             fi

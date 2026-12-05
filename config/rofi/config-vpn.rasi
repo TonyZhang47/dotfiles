@@ -30,7 +30,7 @@ mainbox {
 
 message {
     padding:              0px 6px 2px;
-    text-color:           #ba9a83;
+    text-color:           @muted;
     background-color:     transparent;
 }
 
@@ -54,6 +54,6 @@ element {
 
 element selected.normal,
 element selected.active {
-    background-color:     #3f3c28;
+    background-color:     @surface;
     text-color:           @foreground;
 }

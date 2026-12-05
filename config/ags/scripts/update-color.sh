@@ -61,8 +61,7 @@ if [ -f "$LOCK_CONFIG" ]; then
     sed -i "s|^    path = .*|    path = $STILL|" "$LOCK_CONFIG"
 fi
 
-# GTK4 gtk.css must not be a symlink into /usr/share/themes — matugen would
-# overwrite the system theme.
+# a symlink here would let matugen overwrite the system theme
 for css in "$HOME/.config/gtk-3.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css"; do
     if [ -L "$css" ]; then
         rm -f "$css"

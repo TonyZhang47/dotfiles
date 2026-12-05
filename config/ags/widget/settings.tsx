@@ -212,7 +212,7 @@ const BIND_GROUPS: Array<[string, Array<[string, string]>]> = [
         "System",
         [
             ["Super + L", "Power screen"],
-            ["Super + F", "WireGuard"],
+            ["Super + F", "VPN"],
             ["Super + D", "Wi-Fi"],
             ["Super + I", "Bluetooth"],
             ["Super + C", "Idle lock"],
@@ -220,6 +220,7 @@ const BIND_GROUPS: Array<[string, Array<[string, string]>]> = [
             ["Super + G", "Light or dark"],
             ["Super + Shift + ,", "Settings"],
             ["Super + Shift + N", "Notifications"],
+            ["Escape", "Dismiss a notification, or close this window"],
             ["Super + Shift + T", "Wallpapers"],
             ["Super + Alt + V", "Clipboard"],
             ["Super + S", "Screenshot to clipboard"],

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Alt+Tab: Windows-style tap — swap the last two windows on this desktop."""
+"""Alt+Tab: last two windows on this desktop."""
 import json
 import subprocess
 

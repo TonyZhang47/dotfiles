@@ -9,20 +9,17 @@ end
 set -g fish_greeting ""
 
 # --- Syntax Highlighting ---
-# Named colors follow kitty's wallpaper slots. Paths stay on the wallpaper's
-# peach, redirects on its mauve, and statement ends on its yellow. Quotes stay
-# the named yellow so a commit message cannot blend into the background.
-# apply-app-theme.py rewrites the hex values when the wallpaper changes.
+# hex values get rewritten when the wallpaper changes
 set -g fish_color_normal normal
 set -g fish_color_command white --bold
-set -g fish_color_param cd9b6f
-set -g fish_color_valid_path --underline cd9b6f
+set -g fish_color_param c7957c
+set -g fish_color_valid_path --underline c7957c
 set -g fish_color_keyword magenta
 set -g fish_color_quote yellow
-set -g fish_color_redirection e6b7d8
-set -g fish_color_end c3aa55
+set -g fish_color_redirection cdbce2
+set -g fish_color_end be9a67
 set -g fish_color_operator brmagenta
-set -g fish_color_escape e6b7d8
+set -g fish_color_escape cdbce2
 set -g fish_color_comment brblack
 set -g fish_color_autosuggestion brblack
 set -g fish_color_selection white --background=brblack

@@ -136,7 +136,8 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | `F4` | Show or hide the desktop overlay |
 | `Alt+S` | Copy text from a screen region |
 | `Super+apostrophe` | Close window |
-| `Super+H` | Float |
+| `Escape` | Close a panel, picker, or notification |
+| `Super+H` | Float, or tile a fullscreen window |
 | `Super+B` | Fullscreen |
 | `Super+M` `Z` | Focus left, right and raise the window |
 | `Super+V` `W` | Focus up, down and raise the window |

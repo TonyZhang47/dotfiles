@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Apply Bibata as soon as Hyprland's socket is up. A single hyprctl
-# setcursor on hyprland.start often races and leaves the Adwaita default
-# until some later input (volume/brightness) recreates the cursor.
+# one setcursor on startup races and leaves adwaita until something else recreates it
 THEME="Bibata-Modern-Ice"
 SIZE=$(awk -F= '/^[[:space:]]*cursor_size[[:space:]]*=/ { gsub(/[^0-9]/, "", $2); print $2; exit }' "$HOME/.config/hypr/settings.lua")
 SIZE=${SIZE:-20}

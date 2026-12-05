@@ -600,23 +600,63 @@ box.window {
 }
 
 .notes {
-  padding: 14px;
+  padding: 16px;
+  border-radius: 18px;
+}
+
+.note-empty {
+  padding: 22px 8px 16px 8px;
+}
+
+.note-glyph {
+  min-width: 28px;
+  font-size: 20px;
+  color: $color6;
+}
+
+.note-icon {
+  margin-top: 2px;
+}
+
+.note-row-high {
+  box-shadow: inset 3px 0 0 0 $color6;
+}
+
+.note-chip {
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: $color6;
+  background-color: mix($background, $color1, 70%);
+}
+
+.note-chip:hover {
+  background-color: $color7;
+  color: $color0;
+}
+
+.note-row-low {
+  opacity: 0.72;
 }
 
 .settings-card {
   background-color: $background;
-  border-radius: 18px;
+  border-radius: 22px;
+  border: 1px solid $color2;
 }
 
 .settings-rail {
-  min-width: 196px;
-  padding: 16px 12px;
-  background-color: mix($background, $color1, 40%);
-  border-radius: 18px 0 0 18px;
+  min-width: 208px;
+  padding: 18px 12px 14px 12px;
+  background-color: mix($background, $color1, 62%);
+  border-radius: 22px 0 0 22px;
 }
 
 .settings-brand {
-  padding: 4px 8px 12px 8px;
+  padding: 2px 10px 14px 10px;
+  margin-bottom: 8px;
+  box-shadow: inset 0 -1px 0 0 $color2;
 }
 
 .settings-brand-icon {
@@ -625,17 +665,28 @@ box.window {
 }
 
 .settings-nav {
-  min-height: 38px;
-  border-radius: 19px;
-  padding: 6px 12px;
+  min-height: 36px;
+  border-radius: 12px;
+  padding: 6px 10px;
   background-color: transparent;
 }
 
-.settings-nav-on {
-  background-color: mix($background, $color2, 30%);
+.settings-nav:hover {
+  background-color: mix($background, $color2, 45%);
 }
 
-.settings-nav-icon,
+.settings-nav-on,
+.settings-nav-on:hover {
+  background-color: $color2;
+  box-shadow: inset 3px 0 0 0 $color6;
+}
+
+.settings-nav-icon {
+  min-width: 22px;
+  font-size: 15px;
+  color: $color5;
+}
+
 .settings-nav-label {
   color: $color5;
   font-size: 14px;
@@ -647,35 +698,37 @@ box.window {
 }
 
 .settings-page {
-  padding: 18px 20px;
+  padding: 22px 22px 28px 22px;
 }
 
 .settings-key {
-  min-width: 180px;
-  color: $color7;
+  min-width: 156px;
+  color: $color6;
   font-size: 13px;
 }
 
 .set-item {
-  min-height: 36px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background-color: mix($background, $color1, 90%);
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background-color: mix($background, $color1, 78%);
 }
 
 .set-item:hover {
-  background-color: mix($background, $color1, 74%);
+  background-color: mix($background, $color1, 58%);
 }
 
 .set-title {
-  font-size: 16px;
+  font-size: 22px;
   color: $color7;
+  margin-bottom: 2px;
 }
 
 .set-head {
-  font-size: 12px;
+  font-size: 11px;
   color: $color6;
-  margin-top: 6px;
+  margin-top: 8px;
+  letter-spacing: 0.4px;
 }
 
 .set-note,
@@ -686,27 +739,30 @@ box.window {
 }
 
 .set-row {
-  min-height: 28px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background-color: mix($background, $color1, 78%);
 }
 
 .set-name {
-  min-width: 72px;
-  font-size: 13px;
-  color: $color6;
-}
-
-.set-val {
-  min-width: 52px;
+  min-width: 96px;
   font-size: 13px;
   color: $color7;
 }
 
-.set-chip {
-  min-height: 32px;
-  padding: 4px 8px;
-  border-radius: 10px;
+.set-val {
+  min-width: 64px;
+  font-size: 13px;
   color: $color6;
-  background-color: mix($background, $color1, 88%);
+}
+
+.set-chip {
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: 15px;
+  color: $color6;
+  background-color: mix($background, $color1, 70%);
 }
 
 .set-chip-on {
@@ -721,6 +777,68 @@ box.window {
 .set-chip-on:hover {
   background-color: $color7;
   color: $color0;
+}
+
+.vpn-card {
+  background-color: $background;
+  border-radius: 22px;
+  border: 1px solid $color2;
+  padding: 14px;
+}
+
+.vpn-globe {
+  background-color: transparent;
+  border-radius: 18px;
+}
+
+.vpn-side {
+  padding: 6px 8px 6px 4px;
+}
+
+.vpn-title {
+  font-size: 22px;
+  color: $color7;
+}
+
+.vpn-sub,
+.vpn-meta {
+  font-size: 12px;
+  color: $color5;
+}
+
+.vpn-search {
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  color: $color7;
+  background-color: mix($background, $color1, 70%);
+}
+
+.vpn-row {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background-color: transparent;
+}
+
+.vpn-row-on,
+.vpn-row:hover {
+  background-color: $color2;
+}
+
+.vpn-code {
+  min-width: 28px;
+  font-size: 13px;
+  color: $color6;
+}
+
+.vpn-name {
+  font-size: 14px;
+  color: $color7;
+}
+
+.vpn-live {
+  font-size: 12px;
+  color: $color6;
 }
 
 .note-row {

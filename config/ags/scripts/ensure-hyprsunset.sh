@@ -16,9 +16,17 @@ sunset_up() {
 }
 
 if ! sunset_up; then
-    systemctl --user import-environment WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE DISPLAY XDG_RUNTIME_DIR >/dev/null 2>&1 || true
-    if ! systemctl --user start hyprsunset.service >/dev/null 2>&1; then
-        pgrep -x hyprsunset >/dev/null || setsid -f "$BIN" >/dev/null 2>&1
+    # A background tty must not publish its display over the session on screen.
+    # import-session-env.sh does that only for the foreground VT.
+    fg=$(cat /sys/class/tty/tty0/active 2>/dev/null || true)
+    mine="tty${XDG_VTNR:-}"
+    if [ -n "$XDG_VTNR" ] && [ "$fg" = "$mine" ]; then
+        "$HOME/.config/hypr/scripts/import-session-env.sh" || true
+        if ! systemctl --user start hyprsunset.service >/dev/null 2>&1; then
+            pgrep -x hyprsunset >/dev/null || setsid -f "$BIN" >/dev/null 2>&1
+        fi
+    else
+        setsid -f "$BIN" >/dev/null 2>&1 || true
     fi
     for _ in $(seq 1 20); do
         sunset_up && break

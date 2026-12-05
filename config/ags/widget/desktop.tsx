@@ -42,9 +42,7 @@ function buildCalendar(): DeskCal {
     }
 }
 
-// Two copies. The home set stays mapped on the bottom layer at full
-// opacity. Nothing here hides it or fades it. F4 only shows and hides
-// the second copy, which is on the overlay layer, above fullscreen.
+// home set stays mapped. F4 only toggles the overlay copy.
 const HOME_NAMES = ["home-cal", "home-clock", "home-info"]
 const OVER_NAMES = ["over-cal", "over-clock", "over-info"]
 let homeShown = false
@@ -68,7 +66,7 @@ function paint(names: string[], shown: boolean) {
     }
 }
 
-// The home set is never taken down. These stay so an old request cannot hide it.
+// old requests used to hide the home set. leave these as no-ops.
 export function setDeskHold() {}
 
 export function setDeskShow() {
@@ -76,7 +74,7 @@ export function setDeskShow() {
     paint(HOME_NAMES, true)
 }
 
-// First map of the home set. Hyprland calls this only when nothing is fullscreen.
+// first map. hyprland only calls this when nothing is fullscreen.
 export function setHomeShow() {
     if (homeShown) return
     if (HOME_NAMES.some((name) => !app.get_window(name))) return

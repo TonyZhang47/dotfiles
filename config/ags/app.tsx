@@ -11,8 +11,9 @@ import { Power, powerOpen, setPower } from "./widget/power"
 import { Notifications } from "./widget/notifications"
 import { Settings } from "./widget/settings"
 import { Wallpaper, restoreWallpaperScroll, wallpaperScrollY } from "./widget/wallpaper"
+import { Vpn } from "./widget/vpn"
 
-const WINDOWS = ["control-center", "wallpaper", "settings", "notifications", "launcher"] as const
+const WINDOWS = ["control-center", "wallpaper", "settings", "notifications", "launcher", "vpn"] as const
 const RUN = GLib.get_user_runtime_dir()
 const TOGGLE = `${RUN}/ags-toggle`
 const READY = `${RUN}/ags-ready`
@@ -36,6 +37,14 @@ function compileCss() {
         }
         return GLib.SOURCE_REMOVE
     })
+}
+
+function hidePanels() {
+    setPower(false)
+    for (const name of WINDOWS) {
+        const win = app.get_window(name)
+        if (win) win.visible = false
+    }
 }
 
 function toggleNamed(name: string) {
@@ -74,8 +83,7 @@ function anyFullscreen() {
     }
 }
 
-// The bottom layer sticks at alpha 0 if it is mapped under a real fullscreen
-// window, so never map while one exists. Leaving fullscreen maps it from Hyprland.
+// mapping under a real fullscreen sticks the layer at alpha 0
 function revealHome(left: number) {
     if (anyFullscreen()) {
         if (left <= 0) return
@@ -111,6 +119,7 @@ app.start({
         else if (argv.includes("home-show")) setHomeShow()
         else if (argv.includes("desk-hold")) setDeskHold()
         else if (argv.includes("desk-show")) setDeskShow()
+        else if (argv.includes("hide-panels")) hidePanels()
         else {
             const name = argv.find((a) => a === "power" || WINDOWS.includes(a as (typeof WINDOWS)[number]))
             if (name) toggleNamed(name)
@@ -125,6 +134,7 @@ app.start({
         Settings()
         Notifications()
         Launcher()
+        Vpn()
         Power()
         Desktop()
         try {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Super+Tab: Windows Task View — pick any window on any desktop."""
+"""Super+Tab: every window."""
 import json
 import subprocess
 import sys

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Super+Shift+T wallpaper picker.
-# Tell AGS via a runtime file. Never call `ags list` / `ags toggle` — those hang.
+# runtime file. ags list / ags toggle hang.
 set -u
 WIN="${1:?window name}"
 AGS="$HOME/.local/bin/ags"
@@ -64,8 +64,7 @@ while [ "$i" -lt 80 ]; do
     i=$((i + 1))
 done
 
-# Prefer AGS request (works once requestHandler is up). File is the fallback
-# if that IPC ever stalls again.
+# request once the handler is up, file if that stalls
 if ping_ags; then
     exit 0
 fi

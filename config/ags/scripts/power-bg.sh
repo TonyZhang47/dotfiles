@@ -4,7 +4,6 @@ set -u
 STATE="$HOME/.config/wallpapers/.current"
 COLORS="$HOME/.config/ags/colors.scss"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/rice"
-OUT="$CACHE/power-bg.png"
 STAMP="$CACHE/power-bg.stamp"
 mkdir -p "$CACHE"
 
@@ -18,8 +17,13 @@ fi
 [ -f "$src" ] || exit 1
 
 bg=$(sed -n 's/^\$background: *\(#[0-9A-Fa-f][0-9A-Fa-f]*\).*/\1/p' "$COLORS" | head -n 1)
-[ -n "$bg" ] || bg="#1c1b11"
+if [ -z "$bg" ]; then
+    bg=$(sed -n 's/^RICE_BG=//p' "$HOME/.config/rice/colors.env" 2>/dev/null | head -n 1)
+fi
+[ -n "$bg" ] || bg="#272736"
 key="$(stat -c '%Y-%s' "$src") $bg"
+id=$(printf '%s' "$key" | cksum | awk '{print $1}')
+OUT="$CACHE/power-bg-${id}.png"
 if [ -f "$OUT" ] && [ "$(cat "$STAMP" 2>/dev/null || true)" = "$key" ]; then
     printf '%s\n' "$OUT"
     exit 0
@@ -40,5 +44,6 @@ magick "$frame[0]" \
     -fill "$bg" -colorize 34% \
     -depth 8 "$tmp" || exit 1
 mv -f "$tmp" "$OUT"
+find "$CACHE" -maxdepth 1 -name 'power-bg-*.png' ! -name "$(basename "$OUT")" -delete
 printf '%s\n' "$key" >"$STAMP"
 printf '%s\n' "$OUT"
