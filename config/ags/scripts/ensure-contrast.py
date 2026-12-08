@@ -178,21 +178,31 @@ def _median(values: list[float]) -> float | None:
     return values[len(values) // 2]
 
 
-def sample_hues(path: Path) -> tuple[float | None, float | None]:
-    """Cool and warm hues that actually show up in the wallpaper."""
+def sample_hues(path: Path) -> tuple[float | None, float | None, bool]:
+    """Cool and warm hues that actually show up in the wallpaper.
+
+    The third value is false when the picture is grayscale. Matugen still
+    invents a saturated seed for those files, and that seed is not a color
+    in the picture.
+    """
     try:
         from PIL import Image
     except ImportError:
-        return None, None
+        return None, None, True
     if not path.is_file():
-        return None, None
+        return None, None, True
     image = Image.open(path).convert("RGB")
     image.thumbnail((120, 80))
     cool: list[float] = []
     warm: list[float] = []
+    chromatic = 0
+    total = 0
     pixels = image.get_flattened_data() if hasattr(image, "get_flattened_data") else image.getdata()
     for r, g, b in pixels:
+        total += 1
         hue, sat, light = rgb_to_hsl(r, g, b)
+        if sat >= 0.08 and 0.08 < light < 0.92:
+            chromatic += 1
         if sat < 0.22 or light < 0.22 or light > 0.9:
             continue
         if 150 <= hue <= 255:
@@ -204,7 +214,8 @@ def sample_hues(path: Path) -> tuple[float | None, float | None]:
     warm_hue = _median(warm)
     if warm_hue is not None and warm_hue < 0:
         warm_hue += 360
-    return _median(cool), warm_hue
+    has_color = total > 0 and chromatic / total >= 0.01
+    return _median(cool), warm_hue, has_color
 
 
 def wallpaper_hues(data: dict) -> dict[str, float]:
@@ -212,7 +223,9 @@ def wallpaper_hues(data: dict) -> dict[str, float]:
     cool, warm = None, None
     image = data.get("image")
     if isinstance(image, str):
-        cool, warm = sample_hues(Path(image))
+        cool, warm, has_color = sample_hues(Path(image))
+        if not has_color:
+            return dict(ROLE_HUE)
     if cool is None:
         source = (
             data.get("colors", {})
@@ -240,6 +253,56 @@ def wallpaper_hues(data: dict) -> dict[str, float]:
         "base0d": (cool + 14) % 360,
         "base0e": (cool + 26) % 360,
     }
+
+
+def _search_lightness(color: str, lo: float, hi: float, ok, keep_high: bool) -> str:
+    h, s, _l = hsl_of(color)
+    chosen = hsl_to_hex(h, s, hi if keep_high else lo)
+    for _ in range(24):
+        mid = (lo + hi) / 2
+        trial = hsl_to_hex(h, s, mid)
+        if ok(trial):
+            chosen = trial
+            if keep_high:
+                lo = mid
+            else:
+                hi = mid
+        elif keep_high:
+            hi = mid
+        else:
+            lo = mid
+    return chosen
+
+
+def _text_sample(color: str, lightness: float) -> str:
+    """A text color at the edge of what the lift search will actually try."""
+    hue, sat, _light = hsl_of(color)
+    sat = min(sat if sat > 0.04 else 0.06, 0.2)
+    return hsl_to_hex(hue, max(0.04, sat * 0.7), lightness)
+
+
+def darken_for_light_text(color: str, ratio: float) -> str:
+    """Drop a background until the lightest text the lift can emit clears ratio."""
+    hue, _sat, light = hsl_of(color)
+    if contrast(_text_sample(color, 0.93), color) >= ratio:
+        return color
+
+    def ok(trial: str) -> bool:
+        return contrast(hsl_to_hex(hue, hsl_of(_text_sample(color, 0.93))[1], 0.93), trial) >= ratio
+
+    return _search_lightness(color, 0.02, light, ok, True)
+
+
+def lighten_for_dark_text(color: str, ratio: float) -> str:
+    """Raise a background until the darkest text the lift can emit clears ratio."""
+    hue, _sat, light = hsl_of(color)
+    if contrast(_text_sample(color, 0.08), color) >= ratio:
+        return color
+
+    def ok(trial: str) -> bool:
+        return contrast(hsl_to_hex(hue, hsl_of(_text_sample(color, 0.08))[1], 0.08), trial) >= ratio
+
+    return _search_lightness(color, light, 0.97, ok, False)
 
 
 def accent_on_light(original: str, hue: float, bg: str, ink: str) -> str:
@@ -281,7 +344,7 @@ def accent(original: str, hue: float, bg: str, ink: str) -> str:
 
 
 def lift_light(data: dict) -> None:
-    bg = slot(data, "base00")
+    bg = lighten_for_dark_text(slot(data, "base00"), 8.15)
     bh, bs, _bl = hsl_of(bg)
     ramp_s = min(bs if bs > 0.04 else 0.06, 0.22)
     text_h, text_s, _ = hsl_of(slot(data, "base07"))
@@ -355,7 +418,9 @@ def lift(data: dict) -> None:
     if light_scheme(data):
         lift_light(data)
         return
-    bg = slot(data, "base00")
+    # A gray or 1-bit picture comes back with a mid-gray background. White
+    # text cannot reach the ratios below until that background is darkened.
+    bg = darken_for_light_text(slot(data, "base00"), 8.15)
     bh, bs, _bl = hsl_of(bg)
     # tint the grays, don't let them go neon
     ramp_s = min(bs if bs > 0.04 else 0.06, 0.22)

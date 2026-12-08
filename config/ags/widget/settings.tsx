@@ -217,7 +217,6 @@ const BIND_GROUPS: Array<[string, Array<[string, string]>]> = [
             ["Super + I", "Bluetooth"],
             ["Super + C", "Idle lock"],
             ["Super + R", "Warm light"],
-            ["Super + G", "Light or dark"],
             ["Super + Shift + ,", "Settings"],
             ["Super + Shift + N", "Notifications"],
             ["Escape", "Dismiss a notification, or close this window"],

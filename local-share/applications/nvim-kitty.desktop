@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Neovim
+Comment=Edit text files
+Exec=/usr/sbin/kitty /usr/sbin/nvim %F
+Icon=nvim
+Terminal=false
+Type=Application
+Categories=Utility;TextEditor;
+MimeType=text/markdown;text/x-markdown;
+StartupNotify=false

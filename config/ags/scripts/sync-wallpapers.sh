@@ -100,14 +100,30 @@ make_preview() {
     fi
 }
 
+theme_ready() {
+    python3 - "$1" "$HOME/.config/ags/scripts/ensure-contrast.py" <<'PY'
+import importlib.util
+import json
+import sys
+
+spec = importlib.util.spec_from_file_location("ensure_contrast", sys.argv[2])
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+data = json.load(open(sys.argv[1], encoding="utf-8"))
+sys.exit(0 if not module.check(data) else 1)
+PY
+}
+
 make_theme() {
     local src="$1" dest="$2" tmp theme_src
-    [ -s "$dest" ] && return 0
+    if [ -s "$dest" ] && [ "$dest" -nt "$src" ] && theme_ready "$dest"; then
+        return 0
+    fi
     command -v matugen >/dev/null || return 0
     theme_src=$(theme_source "$src")
     tmp=$(mktemp)
     if matugen image -m dark --source-color-index 0 --dry-run -q -j hex "$theme_src" >"$tmp" 2>/dev/null \
-        && python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"; then
+        && python3 "$HOME/.config/ags/scripts/ensure-contrast.py" "$tmp" >/dev/null; then
         mv "$tmp" "$dest"
     else
         rm -f "$tmp"

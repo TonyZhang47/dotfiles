@@ -12,14 +12,14 @@ set -g fish_greeting ""
 # hex values get rewritten when the wallpaper changes
 set -g fish_color_normal normal
 set -g fish_color_command white --bold
-set -g fish_color_param c7957c
-set -g fish_color_valid_path --underline c7957c
+set -g fish_color_param b3934f
+set -g fish_color_valid_path --underline b3934f
 set -g fish_color_keyword magenta
 set -g fish_color_quote yellow
-set -g fish_color_redirection cdbce2
-set -g fish_color_end be9a67
+set -g fish_color_redirection b9ba5d
+set -g fish_color_end 9f9a44
 set -g fish_color_operator brmagenta
-set -g fish_color_escape cdbce2
+set -g fish_color_escape b9ba5d
 set -g fish_color_comment brblack
 set -g fish_color_autosuggestion brblack
 set -g fish_color_selection white --background=brblack
@@ -96,7 +96,7 @@ function update-all
     if not sudo pacman -Syu
         echo "pacman stopped. The package cache was not cleaned."
         echo "Package list: $manifest"
-        echo "If this kernel will not boot, pick the previous entry in Limine."
+        echo "If this kernel will not boot, pick Arch Linux (linux, previous) in Limine."
         return 1
     end
 
@@ -147,7 +147,7 @@ function update-all
 
     echo "==> System update complete."
     echo "If a package misbehaves, run rollback-packages."
-    echo "If the new kernel will not boot, pick the previous entry in Limine."
+    echo "If the new kernel will not boot, pick Arch Linux (linux, previous) in Limine."
 end
 
 function _update_all_save_kernels

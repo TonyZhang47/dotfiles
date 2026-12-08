@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Open a file or link in Firefox Developer Edition on this workspace.
+# Reuse the most recently focused window already here. If Firefox is only
+# open on another workspace, start a new window here instead of following it.
+set -u
+
+firefox=/usr/lib/firefox-developer-edition/firefox
+class=firefox-developer-edition
+
+if [[ ! -x "$firefox" ]]; then
+    echo "firefox-here: $firefox not found" >&2
+    exit 1
+fi
+
+pass_through() {
+    exec "$firefox" "$@"
+}
+
+for arg in "$@"; do
+    case "$arg" in
+        --new-window|--private-window|--ProfileManager|--new-instance|-P|--profile|--headless|--marionette)
+            pass_through "$@"
+            ;;
+    esac
+done
+
+has_target=0
+for arg in "$@"; do
+    case "$arg" in
+        ""|-*) ;;
+        *) has_target=1 ;;
+    esac
+done
+
+# A bare launch (Super+T, the menu) keeps Firefox's own behavior.
+if [[ "$has_target" -eq 0 ]]; then
+    pass_through "$@"
+fi
+
+if ! command -v hyprctl >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
+    pass_through "$@"
+fi
+
+if [[ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+    pass_through "$@"
+fi
+
+# One lookup. "now" means the Firefox window Firefox would already use is on
+# this workspace, so the file can go straight there. "focus" means another
+# Firefox window was used more recently, so this workspace's window has to be
+# raised first. "new" means Firefox is not open here.
+decision=$(hyprctl clients -j 2>/dev/null | jq -r --arg class "$class" '
+    (map(select(.focusHistoryID == 0)) | .[0].workspace.id | tostring) as $ws
+    | [ .[]
+        | select(((.class // "") | ascii_downcase) == $class
+              or ((.initialClass // "") | ascii_downcase) == $class)
+        | select(.mapped != false)
+      ] as $ff
+    | ($ff | map(select((.workspace.id | tostring) == $ws))
+        | sort_by(.focusHistoryID // 999999) | .[0]) as $here
+    | ($ff | sort_by(.focusHistoryID // 999999) | .[0]) as $latest
+    | if ($ws == "null" or $ws == "") then "unknown"
+      elif $here == null then "new"
+      elif $latest.address == $here.address then "now"
+      else "focus \($here.address)"
+      end
+') || pass_through "$@"
+
+case "$decision" in
+    now)
+        exec "$firefox" "$@"
+        ;;
+    focus\ *)
+        addr="${decision#focus }"
+        # Stop as soon as Hyprland reports that window focused, instead of
+        # waiting a fixed time that can run out before the focus lands.
+        focused=0
+        for _ in 1 2 3 4 5 6 7 8; do
+            hyprctl dispatch focuswindow "address:$addr" >/dev/null 2>&1 || true
+            cur=$(hyprctl activewindow -j 2>/dev/null | jq -r '.address // empty')
+            if [[ "$cur" == "$addr" ]]; then
+                focused=1
+                break
+            fi
+            sleep 0.01
+        done
+        # Firefox notices the focus a moment after Hyprland does.
+        if [[ "$focused" -eq 1 ]]; then
+            sleep 0.05
+        fi
+        exec "$firefox" "$@"
+        ;;
+    new)
+        exec "$firefox" --new-window "$@"
+        ;;
+    *)
+        pass_through "$@"
+        ;;
+esac
