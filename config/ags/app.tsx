@@ -77,7 +77,15 @@ function toggleNamed(name: string) {
 function anyFullscreen() {
     try {
         const clients = JSON.parse(exec(["hyprctl", "clients", "-j"]))
-        return Array.isArray(clients) && clients.some((c: { fullscreen?: number }) => c?.fullscreen === 2)
+        const active = JSON.parse(exec(["hyprctl", "activeworkspace", "-j"]))
+        const activeId = active?.id
+        return (
+            Array.isArray(clients) &&
+            clients.some(
+                (c: { fullscreen?: number; workspace?: { id?: number } }) =>
+                    c?.fullscreen === 2 && (activeId == null || c?.workspace?.id === activeId),
+            )
+        )
     } catch {
         return false
     }

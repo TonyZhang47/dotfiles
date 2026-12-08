@@ -1,0 +1,28 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Firefox Developer Edition
+GenericName=Web Browser
+Comment=Fast and private browser
+Exec=/home/ping/.config/hypr/scripts/firefox-here %u
+Icon=firefox-developer-edition
+Terminal=false
+StartupNotify=true
+StartupWMClass=firefox-developer-edition
+DBusActivatable=false
+Categories=GNOME;GTK;Network;WebBrowser;
+MimeType=application/json;application/pdf;application/rdf+xml;application/rss+xml;application/x-xpinstall;application/xhtml+xml;application/xml;audio/flac;audio/ogg;audio/webm;image/avif;image/gif;image/jpeg;image/png;image/svg+xml;image/webp;text/html;text/xml;video/ogg;video/webm;x-scheme-handler/chrome;x-scheme-handler/http;x-scheme-handler/https;x-scheme-handler/mailto;
+Actions=new-window;new-private-window;open-profile-manager;
+X-MultipleArgs=false
+
+[Desktop Action new-window]
+Name=New Window
+Exec=/usr/lib/firefox-developer-edition/firefox --new-window %u
+
+[Desktop Action new-private-window]
+Name=New Private Window
+Exec=/usr/lib/firefox-developer-edition/firefox --private-window %u
+
+[Desktop Action open-profile-manager]
+Name=Open Profile Manager
+Exec=/usr/lib/firefox-developer-edition/firefox --ProfileManager

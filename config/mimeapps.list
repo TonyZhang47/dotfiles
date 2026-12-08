@@ -1,4 +1,3 @@
-
 [Default Applications]
 inode/directory=nemo.desktop
 application/x-gnome-saved-search=nemo.desktop
@@ -59,3 +58,8 @@ image/x-tga=org.gnome.Loupe.desktop
 image/x-win-bitmap=org.gnome.Loupe.desktop
 image/x-xbitmap=org.gnome.Loupe.desktop
 image/x-xpixmap=org.gnome.Loupe.desktop
+text/markdown=nvim-kitty.desktop
+text/x-markdown=nvim-kitty.desktop
+
+[Added Associations]
+text/markdown=nvim.desktop;

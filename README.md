@@ -61,7 +61,7 @@ Spotify's login and editor, browser, and git profiles are not in this repo. Log 
 | Cursor | Bibata Modern Ice |
 | Shell prompt | fish, with fastfetch on startup. The login shell is left unchanged |
 | Editor | Neovim. Movement is remapped for Dvorak (`n` down, `e` up, `i` right, `u` insert) |
-| Browser | Firefox Developer Edition |
+| Browser | Firefox Developer Edition. A link opens in the window already on this workspace |
 | Music | Spotify |
 
 Ghostty config is included. The terminal bind opens Kitty.
@@ -121,7 +121,6 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | `Super+Shift+Space` | Rofi run |
 | `Super+C` | Toggle idle lock |
 | `Super+R` | Toggle warm light |
-| `Super+G` | Switch light and dark |
 | `Super+Shift+T` | Wallpaper picker |
 | `Super+Shift+comma` | Look settings |
 | `Super+Shift+N` | Notification history |
@@ -174,7 +173,7 @@ Hyprland/
 
 Official repositories:
 
-`hyprland` `hypridle` `hyprlock` `hyprsunset` `hyprshutdown` `hyprpolkitagent` `hyprpaper` `hyprshot` `xdg-desktop-portal-hyprland` `xdg-desktop-portal-gtk` `kitty` `rofi` `nemo` `mako` `awww` `matugen` `firefox-developer-edition` `pipewire` `wireplumber` `cava` `grim` `slurp` `wl-clipboard` `tesseract` `playerctl` `brightnessctl` `adw-gtk-theme` `qt6ct` `nwg-look` `fish` `starship` `fastfetch` `neovim` `ttf-jetbrains-mono-nerd` `ttf-iosevka-nerd` `noto-fonts` `adwaita-fonts`
+`hyprland` `hypridle` `hyprlock` `hyprsunset` `hyprshutdown` `hyprpolkitagent` `hyprpaper` `hyprshot` `xdg-desktop-portal-hyprland` `xdg-desktop-portal-gtk` `kitty` `rofi` `nemo` `mako` `awww` `matugen` `firefox-developer-edition` `pipewire` `wireplumber` `cava` `grim` `slurp` `wl-clipboard` `tesseract` `jq` `playerctl` `brightnessctl` `adw-gtk-theme` `qt6ct` `nwg-look` `fish` `starship` `fastfetch` `neovim` `ttf-jetbrains-mono-nerd` `ttf-iosevka-nerd` `noto-fonts` `adwaita-fonts`
 
 Chaotic-AUR, or the AUR through yay:
 

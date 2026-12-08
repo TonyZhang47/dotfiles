@@ -15,7 +15,7 @@ PACMAN_PKGS=(
   playerctl brightnessctl grim slurp wl-clipboard tesseract tesseract-data-eng
   pipewire pipewire-alsa pipewire-pulse wireplumber pavucontrol
   cava gtk4 gtk4-layer-shell gjs dart-sass
-  gobject-introspection imagemagick inotify-tools curl
+  gobject-introspection imagemagick inotify-tools curl jq
   ttf-iosevka-nerd ttf-jetbrains-mono-nerd
   noto-fonts noto-fonts-cjk noto-fonts-emoji adwaita-fonts
   adw-gtk-theme
@@ -260,10 +260,11 @@ copy_configs() {
     backup_path "$HOME/.gtkrc-2.0"
   fi
   cp -a "$ROOT/home/.gtkrc-2.0" "$HOME/.gtkrc-2.0"
-  mkdir -p "$HOME/.local/bin" "$HOME/.local/share/fonts"
+  mkdir -p "$HOME/.local/bin" "$HOME/.local/share/fonts" "$HOME/.local/share/applications"
   cp -a "$ROOT/local-bin/ags" "$HOME/.local/bin/ags"
   cp -a "$ROOT/local-bin/hyprsunset" "$HOME/.local/bin/hyprsunset"
   cp -a "$ROOT/local-share/fonts/." "$HOME/.local/share/fonts/"
+  cp -a "$ROOT/local-share/applications/." "$HOME/.local/share/applications/"
   rewrite_home
   tune_hyprland
   chmod +x "$HOME/.local/bin/ags" "$HOME/.local/bin/hyprsunset"
@@ -286,6 +287,7 @@ rewrite_home() {
   done
   paths+=(
     "$HOME/.gtkrc-2.0"
+    "$HOME/.local/share/applications"
     "$HOME/.local/bin/ags"
     "$HOME/.config/systemd/user/hyprsunset.service"
     "$HOME/.config/systemd/user/wallpaper-watch.service"
@@ -361,7 +363,7 @@ Run fish, or change it with:  chsh -s /usr/bin/fish
 
 Super+comma opens Kitty. Super+E opens Nemo. Super+Space opens the app launcher.
 Super+Shift+T picks a wallpaper. Wallpapers live in ~/.config/wallpapers.
-Super+C toggles the idle lock. Super+R toggles warm light. Super+G switches light and dark.
+Super+C toggles the idle lock. Super+R toggles warm light.
 Super+L opens power, reboot, lock, and sleep. Super+Shift+comma opens look settings.
 F4 shows or hides the desktop overlay. Super+Alt+V opens clipboard history.
 Super+F opens VPN connections. Super+D opens Wi-Fi. Super+I opens Bluetooth.

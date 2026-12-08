@@ -388,7 +388,6 @@ end, { description = "Dismiss a notification or close a panel" })
 hl.bind(secondMod .. " + A", hl.dsp.exec_cmd("/home/ping/.config/hypr/scripts/specs.sh"))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle-idle.sh"))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle-warm-light.sh"))
-hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("/home/ping/.config/ags/scripts/toggle-color-scheme.sh"))
 
 -- super+v is still focus-down
 hl.bind("SUPER + ALT + V", hl.dsp.exec_cmd("/home/ping/.config/hypr/scripts/clip-history.py pick"))
@@ -485,17 +484,35 @@ local function writeDeskRaised(raised)
     f:close()
 end
 
--- mapping the desk under a real fullscreen sticks it at alpha 0
+local function workspaceId(ws)
+    if type(ws) == "number" then return ws end
+    if ws == nil then return nil end
+    local ok, id = pcall(function() return ws.id end)
+    if ok and type(id) == "number" then return id end
+    return nil
+end
+
+-- mapping the desk under a real fullscreen sticks the layer at alpha 0.
+-- a fullscreen window on another workspace does not.
 local function anyFullscreen()
+    local active = nil
+    if hl.get_active_workspace ~= nil then
+        local ok, ws = pcall(hl.get_active_workspace)
+        if ok then active = workspaceId(ws) end
+    end
     local ok, wins = pcall(hl.get_windows)
     if not ok or type(wins) ~= "table" then return false end
     for _, w in pairs(wins) do
         local readOk, fs = pcall(function() return w.fullscreen end)
-        if readOk and fs == 2 then return true end
+        if readOk and fs == 2 then
+            if active == nil then return true end
+            local wsOk, ws = pcall(function() return w.workspace end)
+            local id = wsOk and workspaceId(ws) or nil
+            if id == nil or id == active then return true end
+        end
     end
     return false
 end
-
 -- a float on top of fullscreen doesn't get hover focus otherwise
 local function syncOverlayFocus()
     hl.config({
