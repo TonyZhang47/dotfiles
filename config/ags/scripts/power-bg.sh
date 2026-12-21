@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Blurred, dimmed copy of the current wallpaper for the power screen.
+# Soft, dimmed copy of the current wallpaper for the power screen.
 set -u
 STATE="$HOME/.config/wallpapers/.current"
 COLORS="$HOME/.config/ags/colors.scss"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/rice"
 STAMP="$CACHE/power-bg.stamp"
+BLUR=10
 mkdir -p "$CACHE"
 
 src=""
@@ -21,7 +22,7 @@ if [ -z "$bg" ]; then
     bg=$(sed -n 's/^RICE_BG=//p' "$HOME/.config/rice/colors.env" 2>/dev/null | head -n 1)
 fi
 [ -n "$bg" ] || bg="#272736"
-key="$(stat -c '%Y-%s' "$src") $bg"
+key="$(stat -c '%Y-%s' "$src") $bg blur-$BLUR"
 id=$(printf '%s' "$key" | cksum | awk '{print $1}')
 OUT="$CACHE/power-bg-${id}.png"
 if [ -f "$OUT" ] && [ "$(cat "$STAMP" 2>/dev/null || true)" = "$key" ]; then
@@ -40,7 +41,7 @@ esac
 tmp="$CACHE/power-bg.next.png"
 magick "$frame[0]" \
     -resize '1600x900^' -gravity center -extent 1600x900 \
-    -blur 0x26 \
+    -blur "0x${BLUR}" \
     -fill "$bg" -colorize 34% \
     -depth 8 "$tmp" || exit 1
 mv -f "$tmp" "$OUT"

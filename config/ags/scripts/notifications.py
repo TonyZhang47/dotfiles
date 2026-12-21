@@ -28,6 +28,7 @@ HINTS = (
     ("warm", "weather-clear-night-symbolic"),
     ("network", "network-wireless-symbolic"),
     ("bluetooth", "bluetooth-symbolic"),
+    ("hardware", "sensors-temperature-symbolic"),
 )
 
 

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+src="${1:-}"
+kitty=/usr/sbin/kitty
+csvlens=/usr/sbin/csvlens
+
+if [[ -z "$src" ]]; then
+  exec "$kitty" "$csvlens"
+fi
+
+if [[ "$src" == file://* ]]; then
+  src="$(python -c 'import sys, urllib.parse; print(urllib.parse.unquote(urllib.parse.urlparse(sys.argv[1]).path))' "$src")"
+fi
+
+if [[ -f "$src" ]]; then
+  exec "$kitty" "$csvlens" "$src"
+fi
+
+tmpdir="$(mktemp -d)"
+base="$(basename "${src%%\?*}")"
+dest="$tmpdir/${base:-file.csv}"
+gio copy "$src" "$dest"
+exec "$kitty" "$csvlens" "$dest"

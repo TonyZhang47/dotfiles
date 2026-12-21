@@ -91,6 +91,7 @@ hl.exec_cmd("setsid -f __HOME__/.config/ags/scripts/restore-warm-light.sh >/dev/
 hl.exec_cmd("__HOME__/.config/ags/scripts/on-power-source.sh")
 hl.exec_cmd("pgrep -f '/ags/scripts/watch-wallpapers.sh' >/dev/null || setsid -f __HOME__/.config/ags/scripts/watch-wallpapers.sh >/dev/null 2>&1")
 hl.exec_cmd("systemctl --user start clip-history.service")
+hl.exec_cmd("systemctl --user start hardware-watch.service")
 end)
 
 
@@ -267,12 +268,13 @@ hl.bind(mainMod .. " + semicolon", hl.dsp.exec_cmd(notion))
 --hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("supergfxctl -m Integrated"))
 --hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("supergfxctl -m Hybrid"))
 
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("rog-control-center"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + J", hl.dsp.exec_cmd(music))
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(launcher))
 hl.bind(secondMod .. " + SPACE", hl.dsp.exec_cmd(runner))
--- leave fullscreen first or the float toggle keeps it fullscreen
+-- from fullscreen, Super+H always exits fullscreen and unfloats
 hl.bind(mainMod .. " + H", function()
     local w = nil
     if hl.get_active_window ~= nil then
@@ -280,7 +282,9 @@ hl.bind(mainMod .. " + H", function()
         if ok then w = win end
     end
     local fs = w and w.fullscreen
-    if type(fs) == "number" and fs ~= 0 then
+    local fsc = w and w.fullscreen_client
+    local fullscreen = (type(fs) == "number" and fs ~= 0) or (type(fsc) == "number" and fsc ~= 0)
+    if fullscreen then
         hl.config({ animations = { enabled = false } })
         pcall(function()
             hl.dispatch(hl.dsp.window.fullscreen_state({
@@ -290,7 +294,7 @@ hl.bind(mainMod .. " + H", function()
             }))
         end)
         pcall(function()
-            hl.dispatch(hl.dsp.window.float({ action = "unset" }))
+            hl.dispatch(hl.dsp.window.float({ action = "off" }))
         end)
         hl.config({ animations = { enabled = true } })
         return
@@ -306,7 +310,6 @@ hl.bind(mainMod .. " + B", function()
     hl.config({ animations = { enabled = true } })
 end)
 
-hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 --hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
 hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/toggle.sh wallpaper"))
@@ -436,10 +439,10 @@ end
 
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/toggle.sh power"))
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/toggle.sh vpn"))
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/wifi-menu.sh"))
-hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/bluetooth-menu.sh"))
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("__HOME__/.config/hypr/scripts/firefox-detach-tab.sh"))
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("__HOME__/.config/hypr/scripts/tasks.sh"))
 
--- home set stays on the bottom. F4 is a second copy above windows.
+-- home set is saved but left unmapped. F4 toggles the centered overlay above windows.
 hl.layer_rule({
     name = "desk-still",
     match = { namespace = "^ags-desk$" },
@@ -661,6 +664,14 @@ hl.window_rule({
     size  = { "(monitor_w*0.62)", "(monitor_h*0.86)" },
 })
 
+hl.window_rule({
+    name  = "btop-tasks",
+    match = { class = "^btop-tasks$" },
+    float = true,
+    center = true,
+    size  = { "(monitor_w*0.72)", "(monitor_h*0.82)" },
+})
+
 -- nudge if something is already on the spawn spot
 local spawnCascadeOffset = 42
 local spawnCascadeSlop = 24
@@ -744,4 +755,13 @@ hl.window_rule({
 
     move  = "20 monitor_h-120",
     float = true,
+})
+
+-- Super+D arms this with the source window offset, then turns it back off.
+hl.window_rule({
+    name    = "firefox-detach-spawn",
+    enabled = false,
+    match   = { class = "^firefox-developer-edition$" },
+    float   = true,
+    move    = { 0, 0 },
 })

@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
-# Text for hyprlock labels. argv: day | time | cava | track
+# Text for hyprlock labels. argv: day | time | date | cava | track
 case "${1:-}" in
     day)
-        # Wide-tracked weekday in the same light face as the lock clock.
-        d=$(date +%A | tr '[:upper:]' '[:lower:]')
-        d="$(printf '%s' "${d:0:1}" | tr '[:lower:]' '[:upper:]')${d:1}"
-        printf '<span font_family="Iosevka Nerd Font Mono" font_weight="300" letter_spacing="11000">%s</span>\n' "$d"
+        # Small tracked caption above the military clock.
+        d=$(date +%A | tr '[:lower:]' '[:upper:]')
+        printf '<span font_family="Iosevka Nerd Font Mono" font_weight="300" letter_spacing="14000">%s</span>\n' "$d"
         ;;
     time)
-        date +"- %I:%M%p -"
+        # 24-hour clock. Dim the colon, and lift it so it sits on the digit center.
+        # rise is in 1024ths of a point, tuned for the 128pt lock clock.
+        h=$(date +%H)
+        m=$(date +%M)
+        printf '<span font_family="Iosevka Nerd Font Mono" font_weight="300" letter_spacing="4200">%s<span alpha="58%%" rise="18352">:</span>%s</span>\n' "$h" "$m"
+        ;;
+    date)
+        printf '<span font_family="Iosevka Nerd Font Mono" font_weight="300" letter_spacing="3600">%s</span>\n' "$(date +'%B %-d')"
         ;;
     cava)
         f="${XDG_RUNTIME_DIR:-/tmp}/hyprlock-cava"

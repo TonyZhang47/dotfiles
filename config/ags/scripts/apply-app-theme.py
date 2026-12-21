@@ -342,7 +342,8 @@ def patch_hyprlock() -> None:
     if not all((fg, bg, accent, err)):
         return
     text = dest.read_text(encoding="utf-8")
-    label_alphas = [0.94, 0.72, 0.82, 0.72]
+    # day caption, military clock, date, cava, track
+    label_alphas = [0.70, 0.96, 0.58, 0.82, 0.72]
     idx = 0
 
     def next_label(match: re.Match[str]) -> str:
@@ -628,6 +629,101 @@ def install_firefox_theme() -> None:
         store.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
 
 
+def install_firefox_detach_tab() -> None:
+    """Keep the Super+D tab-detach extension in Firefox Developer Edition."""
+    src = HOME / ".config/firefox-theme/detach-tab"
+    manifest_path = src / "manifest.json"
+    background = src / "background.js"
+    if not manifest_path.is_file() or not background.is_file():
+        return
+
+    addon_id = "detach-tab@local"
+    xpi_path = HOME / ".config/firefox-theme" / f"{addon_id}.xpi"
+    import zipfile
+
+    with zipfile.ZipFile(xpi_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("manifest.json", manifest_path.read_text(encoding="utf-8"))
+        zf.writestr("background.js", background.read_text(encoding="utf-8"))
+
+    profile = HOME / ".config/mozilla/firefox/PROFILE.dev-edition-default"
+    if not profile.is_dir():
+        return
+    ext_dir = profile / "extensions"
+    ext_dir.mkdir(parents=True, exist_ok=True)
+    dest = ext_dir / f"{addon_id}.xpi"
+    dest.write_bytes(xpi_path.read_bytes())
+
+    store = profile / "extensions.json"
+    if not store.is_file():
+        return
+    try:
+        data = json.loads(store.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return
+    addons = data.get("addons")
+    if not isinstance(addons, list):
+        return
+
+    import time
+    import uuid
+
+    now_ms = int(time.time() * 1000)
+    uri = f"jar:file://{dest}!/"
+    existing = next((a for a in addons if a.get("id") == addon_id), None)
+    if existing is None:
+        addons.append(
+            {
+                "id": addon_id,
+                "syncGUID": "{" + str(uuid.uuid4()) + "}",
+                "version": "1.0.0",
+                "type": "extension",
+                "loader": None,
+                "manifestVersion": 3,
+                "defaultLocale": {"name": "Detach tab"},
+                "visible": True,
+                "active": True,
+                "userDisabled": False,
+                "appDisabled": False,
+                "embedderDisabled": False,
+                "installDate": now_ms,
+                "updateDate": now_ms,
+                "applyBackgroundUpdates": 1,
+                "path": str(dest),
+                "skinnable": False,
+                "softDisabled": False,
+                "foreignInstall": True,
+                "strictCompatibility": False,
+                "locales": [],
+                "targetApplications": [
+                    {"id": "toolkit@mozilla.org", "minVersion": "128.0", "maxVersion": "*"}
+                ],
+                "targetPlatforms": [],
+                "seen": True,
+                "dependencies": [],
+                "icons": {},
+                "blocklistState": 0,
+                "hidden": False,
+                "rootURI": uri,
+                "location": "app-profile",
+                "userPermissions": {"permissions": ["tabs"], "origins": [], "data_collection": []},
+            }
+        )
+    else:
+        existing.update(
+            {
+                "active": True,
+                "userDisabled": False,
+                "appDisabled": False,
+                "updateDate": now_ms,
+                "path": str(dest),
+                "rootURI": uri,
+                "version": "1.0.0",
+                "type": "extension",
+            }
+        )
+    store.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+
+
 def main() -> None:
     # one app failing shouldn't stop the rest
     for step in (
@@ -643,6 +739,7 @@ def main() -> None:
         ensure_mpv_include,
         ensure_btop_theme,
         install_firefox_theme,
+        install_firefox_detach_tab,
     ):
         try:
             step()

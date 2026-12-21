@@ -478,6 +478,71 @@ box.window {
   font-weight: 600;
 }
 
+.over-face,
+.over-center {
+  background-color: transparent;
+}
+
+.over-day {
+  font-size: 22px;
+  font-weight: 300;
+  letter-spacing: 8px;
+  color: $foreground;
+  opacity: 0.82;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.85), 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.over-clock {
+  font-size: 108px;
+  font-weight: 300;
+  color: $foreground;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.8), 0 3px 14px rgba(0, 0, 0, 0.55);
+}
+
+.over-clock-fine {
+  font-size: 32px;
+  font-weight: 300;
+  color: $foreground;
+  margin-left: 4px;
+  margin-bottom: 18px;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.85), 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.over-date {
+  font-size: 16px;
+  font-weight: 300;
+  letter-spacing: 3px;
+  color: $foreground;
+  opacity: 0.78;
+  margin-top: 2px;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.85), 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.over-stats {
+  margin-top: 36px;
+}
+
+.over-temp {
+  font-size: 28px;
+  font-weight: 400;
+  color: $foreground;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.85), 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.over-muted {
+  font-size: 14px;
+  font-weight: 400;
+  color: $color7;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.85), 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.over-stat {
+  font-size: 16px;
+  font-weight: 400;
+  color: $foreground;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.85), 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
 .window {
   background-color: $background;
   padding: 8px;
@@ -512,31 +577,24 @@ box.window {
 }
 
 .wp-dismiss {
-  background-color: transparent;
+  background-color: rgba(8, 10, 12, 0.42);
   min-height: 40px;
 }
 
 .wp-panel {
   background-color: transparent;
-  min-height: 236px;
+  padding: 18px 36px 16px 36px;
 }
 
 .wp-tag {
-  min-height: 36px;
-  padding: 0 4px;
-  border-radius: 8px;
-  background-color: transparent;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background-color: rgba(29, 32, 33, 0.55);
 }
 
-.wp-tag-bar {
-  min-width: 3px;
-  min-height: 16px;
-  border-radius: 2px;
-  background-color: transparent;
-}
-
-.wp-tag-bar-on {
-  background-color: $color6;
+.wp-tag-on {
+  background-color: rgba(29, 32, 33, 0.82);
 }
 
 .wp-tag-name,
@@ -565,38 +623,15 @@ box.window {
 
 .wp-tile {
   padding: 0;
-  border-radius: 14px;
-  border: 2px solid transparent;
+  border-radius: 0;
+  border: 0;
   background-color: transparent;
-  overflow: hidden;
 }
 
-.wp-tile-on {
-  border-color: $color6;
-}
-
-.wp-tile-near {
-  opacity: 0.82;
-}
-
+.wp-tile-on,
+.wp-tile-near,
 .wp-tile-far {
-  opacity: 0.5;
-}
-
-.wp-pic {
-  border-radius: 12px;
-}
-
-.wp-check {
-  margin-top: 8px;
-  margin-right: 8px;
-  min-width: 22px;
-  min-height: 22px;
-  padding: 1px 4px;
-  border-radius: 11px;
-  background-color: $color6;
-  color: $color0;
-  font-size: 13px;
+  background-color: transparent;
 }
 
 .notes {

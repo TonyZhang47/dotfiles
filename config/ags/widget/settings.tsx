@@ -181,6 +181,8 @@ const BIND_GROUPS: Array<[string, Array<[string, string]>]> = [
             ["Super + T", "Browser"],
             ["Super + E", "Files"],
             ["Super + J", "Music"],
+            ["Super + A", "ROG Control Center"],
+            ["Super + D", "Detach Firefox tab"],
             ["Super + ;", "Notion"],
         ],
     ],
@@ -190,7 +192,6 @@ const BIND_GROUPS: Array<[string, Array<[string, string]>]> = [
             ["Super + '", "Close window"],
             ["Super + H", "Float"],
             ["Super + B", "Fullscreen"],
-            ["Super + P", "Pseudo tile"],
             ["Super + M / Z / V / W", "Focus left / right / up / down"],
             ["Super + Shift + M / Z / W / V", "Move left / right / down / up"],
             ["Super + drag", "Move window"],
@@ -213,8 +214,6 @@ const BIND_GROUPS: Array<[string, Array<[string, string]>]> = [
         [
             ["Super + L", "Power screen"],
             ["Super + F", "VPN"],
-            ["Super + D", "Wi-Fi"],
-            ["Super + I", "Bluetooth"],
             ["Super + C", "Idle lock"],
             ["Super + R", "Warm light"],
             ["Super + Shift + ,", "Settings"],
@@ -226,6 +225,7 @@ const BIND_GROUPS: Array<[string, Array<[string, string]>]> = [
             ["Super + Shift + S", "Save screenshot"],
             ["Alt + S", "Copy text from a region"],
             ["Super + Shift + A", "System specs"],
+            ["Super + I", "Task manager"],
         ],
     ],
 ]

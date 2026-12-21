@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=csvlens
+Comment=View CSV files
+Exec=__HOME__/.local/bin/csvlens-open %u
+Icon=text-csv
+Terminal=false
+Type=Application
+Categories=Utility;
+MimeType=text/csv;text/comma-separated-values;application/csv;
+StartupNotify=false

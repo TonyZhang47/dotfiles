@@ -51,7 +51,7 @@ input_path = '~/.config/matugen/templates/firefox-userContent.css'
 output_path = '~/.config/firefox-theme/userContent.css'
 
 [templates.gtk3]
-input_path = '~/.config/matugen/templates/gtk-colors.css'
+input_path = '~/.config/matugen/templates/gtk3-colors.css'
 output_path = '~/.config/gtk-3.0/gtk.css'
 
 [templates.gtk4]

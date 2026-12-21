@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Detach tab",
+  "version": "1.0.0",
+  "description": "Move the current tab into a new window.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "detach-tab@local",
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": ["tabs"],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "commands": {
+    "detach-tab": {
+      "suggested_key": {
+        "default": "Ctrl+Alt+D"
+      },
+      "description": "Move the current tab to a new window"
+    }
+  }
+}

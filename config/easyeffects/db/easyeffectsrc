@@ -3,3 +3,7 @@ inputDevice=alsa_input.pci-0000_65_00.6.analog-stereo
 
 [StreamOutputs]
 outputDevice=alsa_output.pci-0000_65_00.6.analog-stereo
+
+[Window]
+height=696
+width=998

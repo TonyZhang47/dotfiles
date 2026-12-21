@@ -163,8 +163,9 @@ app.start({
         } catch {
             // toggle.sh waits for this file
         }
-        // Map the permanent set from here. The Hyprland boot request is only
-        // a backup, and it used to miss a slow AGS start after reboot.
+        // The permanent set is saved and left off (SHOW_HOME in desktop.tsx).
+        // This still runs so a later flip of that flag maps it after boot.
+        // F4 owns the overlay copy and starts off.
         revealHome(150)
     },
 })

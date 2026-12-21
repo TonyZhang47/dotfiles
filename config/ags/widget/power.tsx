@@ -24,7 +24,8 @@ function faceNow(): Face {
     const weekday = d.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase()
     const month = d.toLocaleDateString("en-US", { month: "long" }).toUpperCase()
     return {
-        time: `${pad(hour)}:${pad(d.getMinutes())}`,
+        // Iosevka draws the colon low. rise is in 1024ths of a point, tuned for the 84px clock.
+        time: `${pad(hour)}<span rise="9247">:</span>${pad(d.getMinutes())}`,
         date: `${weekday}, ${month} ${pad(d.getDate())}`,
         greet,
     }
@@ -162,7 +163,7 @@ function Screen({ index, monitor }: { index: number; monitor: Gdk.Monitor }) {
                     valign={Gtk.Align.CENTER}
                     spacing={18}
                 >
-                    <label cssClasses={["power-time"]} label={face((f) => f.time)} />
+                    <label cssClasses={["power-time"]} useMarkup label={face((f) => f.time)} />
                     <label cssClasses={["power-date"]} label={face((f) => f.date)} />
                     <label cssClasses={["power-greet"]} label={face((f) => f.greet)} />
                     <box cssClasses={["power-row"]} spacing={18} halign={Gtk.Align.CENTER} hexpand={false}>

@@ -1,0 +1,45 @@
+#!/bin/bash
+# Start DisplayLink only while a DisplayLink USB device (vendor 17e9) is present.
+# evdi stays unloaded otherwise, so Hyprland does not see the virtual docks.
+set -euo pipefail
+
+have_dock() {
+    local vendor
+    for vendor in /sys/bus/usb/devices/*/idVendor; do
+        [ -r "$vendor" ] || continue
+        [ "$(cat "$vendor")" = "17e9" ] && return 0
+    done
+    return 1
+}
+
+unload_evdi() {
+    local i
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+        if ! lsmod | grep -q '^evdi '; then
+            return 0
+        fi
+        if modprobe -r evdi 2>/dev/null; then
+            return 0
+        fi
+        sleep 0.3
+    done
+    return 0
+}
+
+sync_state() {
+    if have_dock; then
+        systemctl start displaylink.service
+    else
+        systemctl stop displaylink.service || true
+        unload_evdi
+    fi
+}
+
+case "${1:-sync}" in
+    sync) sync_state ;;
+    stop-evdi) unload_evdi ;;
+    *)
+        echo "usage: displaylink-dock [sync|stop-evdi]" >&2
+        exit 2
+        ;;
+esac

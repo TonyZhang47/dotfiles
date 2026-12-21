@@ -23,7 +23,7 @@ PACMAN_PKGS=(
   starship fastfetch neovim fish
   qt6ct qt5ct nwg-look nwg-displays
   power-profiles-daemon
-  mpv btop bluetui
+  mpv btop bluetui csvlens rog-control-center
   awww matugen firefox-developer-edition polkit
 )
 
@@ -263,11 +263,14 @@ copy_configs() {
   mkdir -p "$HOME/.local/bin" "$HOME/.local/share/fonts" "$HOME/.local/share/applications"
   cp -a "$ROOT/local-bin/ags" "$HOME/.local/bin/ags"
   cp -a "$ROOT/local-bin/hyprsunset" "$HOME/.local/bin/hyprsunset"
-  cp -a "$ROOT/local-share/fonts/." "$HOME/.local/share/fonts/"
+  cp -a "$ROOT/local-bin/csvlens-open" "$HOME/.local/bin/csvlens-open"
+  if [[ -d "$ROOT/local-share/fonts" ]]; then
+    cp -a "$ROOT/local-share/fonts/." "$HOME/.local/share/fonts/"
+  fi
   cp -a "$ROOT/local-share/applications/." "$HOME/.local/share/applications/"
   rewrite_home
   tune_hyprland
-  chmod +x "$HOME/.local/bin/ags" "$HOME/.local/bin/hyprsunset"
+  chmod +x "$HOME/.local/bin/ags" "$HOME/.local/bin/hyprsunset" "$HOME/.local/bin/csvlens-open"
   find "$HOME/.config/ags/scripts" "$HOME/.config/hypr/scripts" "$HOME/.config/rice" \
     -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} +
   command -v fc-cache >/dev/null && fc-cache -f >/dev/null || true
@@ -292,6 +295,7 @@ rewrite_home() {
     "$HOME/.config/systemd/user/hyprsunset.service"
     "$HOME/.config/systemd/user/wallpaper-watch.service"
     "$HOME/.config/systemd/user/clip-history.service"
+    "$HOME/.config/systemd/user/hardware-watch.service"
     "$HOME/.config/mozilla/native-messaging-hosts/rice_theme.json"
     "$HOME/.mozilla/native-messaging-hosts/rice_theme.json"
   )
@@ -333,10 +337,10 @@ tune_hyprland() {
 enable_user_services() {
   log "User services"
   systemctl --user daemon-reload || true
-  systemctl --user enable wallpaper-watch.service hyprsunset.service clip-history.service || true
+  systemctl --user enable wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service || true
   systemctl --user enable pipewire.service pipewire-pulse.service wireplumber.service || true
   systemctl --user enable hyprpolkitagent.service || true
-  systemctl --user start wallpaper-watch.service hyprsunset.service clip-history.service \
+  systemctl --user start wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service \
     pipewire.service pipewire-pulse.service wireplumber.service \
     hyprpolkitagent.service || echo "User services are enabled. They start with the graphical session."
 }
@@ -366,7 +370,7 @@ Super+Shift+T picks a wallpaper. Wallpapers live in ~/.config/wallpapers.
 Super+C toggles the idle lock. Super+R toggles warm light.
 Super+L opens power, reboot, lock, and sleep. Super+Shift+comma opens look settings.
 F4 shows or hides the desktop overlay. Super+Alt+V opens clipboard history.
-Super+F opens VPN connections. Super+D opens Wi-Fi. Super+I opens Bluetooth.
+Super+F opens VPN connections. Super+D detaches the current Firefox tab. Super+I opens the task manager.
 
 The binds are written for Dvorak unless you switched the layout during install.
 EOF

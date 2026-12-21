@@ -55,20 +55,3 @@
 @define-color theme_unfocused_selected_fg_color #beb4a4;
 @define-color borders #41484a;
 @define-color unfocused_borders #3a4041;
-
-:root {
-  --accent-color: #b8905a;
-  --accent-bg-color: #41484a;
-  --accent-fg-color: #beb4a4;
-  --window-bg-color: #1d2021;
-  --window-fg-color: #beb4a4;
-  --headerbar-bg-color: #1d2021;
-  --headerbar-fg-color: #beb4a4;
-  --view-bg-color: #2e3335;
-  --view-fg-color: #beb4a4;
-  --sidebar-bg-color: #1d2021;
-  --sidebar-fg-color: #beb4a4;
-  --card-bg-color: #2e3335;
-  --popover-bg-color: #2e3335;
-  --dialog-bg-color: #2e3335;
-}
