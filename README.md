@@ -13,7 +13,7 @@ cd Hyprland
 ./install.sh
 ```
 
-[Highlights](#highlights) · [Install](#install) · [Update](#update) · [Reference](#reference) · [Credits](#credits)
+[Highlights](#highlights) · [Install](#install) · [Update](#update) · [Reference](#reference)
 
 ## Highlights
 
@@ -242,9 +242,3 @@ Chaotic-AUR, or the AUR through yay:
 `bibata-cursor-theme` is used from Chaotic-AUR here. If your pacman already sees that name, the script installs it with pacman.
 
 </details>
-
-## Credits
-
-- [Hyprland](https://hypr.land), [AGS](https://aylurs.github.io/ags/), [matugen](https://github.com/InioX/matugen), [awww](https://codeberg.org/LGFae/awww)
-- [Kitty](https://sw.kovidgoyal.net/kitty/), [Rofi](https://github.com/davatorium/rofi), [Mako](https://github.com/emersion/mako), [Neovim](https://neovim.io)
-- The README layout follows [lyne-dots](https://github.com/caioax/lyne-dots)
