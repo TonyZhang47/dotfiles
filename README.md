@@ -32,6 +32,9 @@ Images live in `~/.config/wallpapers`, grouped by folder. Live GIFs and videos l
 **Firefox on this workspace**
 A link opens in the Firefox window already here. If Firefox is only open on another workspace, a new window starts here. `Super+D` moves the current tab into its own floating window.
 
+**Wayland, and the GPU that drives the panel**
+Spotify, Discord, Slack, Obsidian, Code, Cursor, Heroic, and Orca start on native Wayland. On a laptop whose screen is wired to the AMD GPU, they also stay on that GPU.
+
 **Install once, then update**
 The installer asks its questions first, then copies the configs. Replaced files go to `~/.local/share/hyprland-rice-backup-<date>`. Later, `./install.sh --configs` copies the configs again.
 
@@ -70,6 +73,7 @@ The installer also:
 * Enables NetworkManager when no other network daemon is already running, and enables Bluetooth.
 * Copies `config/` to `~/.config/`, the GTK 2 theme file to `~/.gtkrc-2.0`, the local binaries, and the desktop files. Wallpapers already in `~/.config/wallpapers` and `~/.config/live-wallpapers` stay where they are.
 * Rewrites the author's home path (`__HOME__`) to your home directory.
+* Points Electron apps at this machine's AMD render node. If the machine has no AMD GPU, that override is removed.
 * Enables Quickshell, wallpaper previews, hyprsunset, clipboard history, hardware temperature notices, PipeWire, and the Hyprland polkit agent.
 
 Spotify's login and editor, browser, and git profiles are not in this repo. Log into Spotify yourself.
@@ -120,6 +124,7 @@ git pull
 | Files | Nemo |
 | Notifications | Mako, with history on `Super+Shift+N` |
 | Lock screen | hyprlock and cava bars |
+| Power screen | Current wallpaper, blurred, with shutdown, reboot, lock, and sleep |
 | Wallpaper | `awww` for stills and GIFs, `mpvpaper` for videos |
 | GTK | adw-gtk3-dark |
 | Cursor | Bibata Modern Ice |
@@ -223,8 +228,8 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | `config/rice/cssreload.c` | GTK module so Nemo can recolor without closing |
 | `config/systemd/user/` | Quickshell, wallpaper previews, hyprsunset, clipboard, hardware watch |
 | `home/.gtkrc-2.0` | GTK 2 theme |
-| `local-bin/` | qs wrapper, hyprsunset, CSV opener |
-| `local-share/applications/` | Firefox, Neovim, and CSV launchers |
+| `local-bin/` | qs wrapper, hyprsunset, CSV opener, and Wayland launchers for Discord, Slack, and Orca |
+| `local-share/applications/` | Firefox, Neovim, CSV, Spotify, and the Electron launchers |
 | `install.sh` | Installer |
 
 </details>

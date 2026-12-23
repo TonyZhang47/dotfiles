@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Keep Orca on native Wayland and the AMD GPU that drives the laptop panel.
+exec __HOME__/.local/bin/Orca.AppImage \
+  --ozone-platform=wayland \
+  --render-node-override=/dev/dri/by-path/pci-0000:65:00.0-render \
+  "$@"

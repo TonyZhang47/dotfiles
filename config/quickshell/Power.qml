@@ -5,7 +5,8 @@ import Quickshell.Wayland
 
 PanelWindow {
     id: root
-    visible: ShellState.open === "power"
+    readonly property bool open: ShellState.open === "power"
+    visible: open
     focusable: true
     exclusiveZone: 0
     color: "transparent"
@@ -16,7 +17,7 @@ PanelWindow {
 
     Item {
         id: keys
-        focus: true
+        focus: root.open
         Keys.onEscapePressed: ShellState.hidePanels()
         Keys.onLeftPressed: sel = (sel + actions.length - 1) % actions.length
         Keys.onRightPressed: sel = (sel + 1) % actions.length
@@ -30,6 +31,15 @@ PanelWindow {
 
     property int sel: 2
     property string bg: ""
+    property string wallpaper: ""
+
+    readonly property string photo: {
+        if (bg)
+            return "file://" + bg
+        if (wallpaper)
+            return "file://" + wallpaper
+        return ""
+    }
 
     readonly property var actions: [
         { label: "Shutdown", icon: "system-shutdown-symbolic", cmd: ["systemctl", "poweroff"] },
@@ -53,6 +63,21 @@ PanelWindow {
         bgProc.running = true
     }
 
+    function stillPath(raw) {
+        const path = String(raw || "").trim()
+        if (!path)
+            return ""
+        const lower = path.toLowerCase()
+        if (lower.endsWith(".mp4") || lower.endsWith(".webm") || lower.endsWith(".mkv") || lower.endsWith(".mov") || lower.endsWith(".gif")) {
+            const slash = path.lastIndexOf("/")
+            const dir = slash >= 0 ? path.slice(0, slash) : ""
+            const file = slash >= 0 ? path.slice(slash + 1) : path
+            const stem = file.replace(/\.[^.]+$/, "")
+            return dir + "/preview-" + stem + ".jpg"
+        }
+        return path
+    }
+
     onVisibleChanged: {
         if (!visible)
             return
@@ -61,6 +86,18 @@ PanelWindow {
         keys.forceActiveFocus()
     }
 
+    Component.onCompleted: loadBg()
+
+    FileView {
+        path: (Quickshell.env("HOME") || "") + "/.config/wallpapers/.current"
+        watchChanges: true
+        onLoadedChanged: if (loaded) root.wallpaper = root.stillPath(text())
+        onFileChanged: {
+            reload()
+            root.loadBg()
+        }
+        onAdapterUpdated: root.wallpaper = root.stillPath(text())
+    }
 
     Process {
         id: bgProc
@@ -74,10 +111,17 @@ PanelWindow {
         }
     }
 
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.background
+    }
+
     Image {
         anchors.fill: parent
-        source: root.bg ? ("file://" + root.bg) : ""
+        source: root.photo
         fillMode: Image.PreserveAspectCrop
+        asynchronous: false
+        cache: true
     }
 
     Rectangle {
@@ -139,11 +183,17 @@ PanelWindow {
                         Column {
                             anchors.centerIn: parent
                             spacing: 10
-                            Image {
+                            Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                width: 26
-                                height: 26
-                                source: Quickshell.iconPath(modelData.icon, true)
+                                text: {
+                                    if (modelData.label === "Shutdown") return "⏻"
+                                    if (modelData.label === "Reboot") return "↻"
+                                    if (modelData.label === "Lock") return ""
+                                    return ""
+                                }
+                                color: Theme.foreground
+                                font.family: Theme.font
+                                font.pixelSize: 26
                             }
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter

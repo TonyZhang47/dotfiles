@@ -25,7 +25,7 @@ if [ -z "$bg" ]; then
     bg=$(sed -n 's/^RICE_BG=//p' "$HOME/.config/rice/colors.env" 2>/dev/null | head -n 1)
 fi
 [ -n "$bg" ] || bg="#272736"
-key="$(stat -c '%Y-%s' "$src") $bg blur-$BLUR"
+key="$(stat -c '%Y-%s' "$src") $bg blur-$BLUR 1920x1200"
 id=$(printf '%s' "$key" | cksum | awk '{print $1}')
 OUT="$CACHE/power-bg-${id}.png"
 if [ -f "$OUT" ] && [ "$(cat "$STAMP" 2>/dev/null || true)" = "$key" ]; then
@@ -43,10 +43,13 @@ esac
 
 tmp="$CACHE/power-bg.next.png"
 magick "$frame[0]" \
-    -resize '1600x900^' -gravity center -extent 1600x900 \
+    -resize '1920x1200^' -gravity center -extent 1920x1200 \
     -blur "0x${BLUR}" \
     -fill "$bg" -colorize 34% \
-    -depth 8 "$tmp" || exit 1
+    -depth 8 "$tmp" || {
+    printf '%s\n' "$src"
+    exit 0
+}
 mv -f "$tmp" "$OUT"
 find "$CACHE" -maxdepth 1 -name 'power-bg-*.png' ! -name "$(basename "$OUT")" -delete
 printf '%s\n' "$key" >"$STAMP"

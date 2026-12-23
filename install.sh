@@ -43,6 +43,7 @@ CONFIG_DIRS=(
 )
 
 CONFIG_FILES=(
+  cursor-flags.conf code-flags.conf spotify-flags.conf
   kdeglobals mimeapps.list pavucontrol.ini starship.toml user-dirs.dirs user-dirs.locale
 )
 
@@ -265,17 +266,26 @@ copy_configs() {
     backup_path "$HOME/.gtkrc-2.0"
   fi
   cp -a "$ROOT/home/.gtkrc-2.0" "$HOME/.gtkrc-2.0"
-  mkdir -p "$HOME/.local/bin" "$HOME/.local/share/fonts" "$HOME/.local/share/applications"
+  mkdir -p "$HOME/.local/bin" "$HOME/.local/share/fonts" "$HOME/.local/share/applications" \
+           "$HOME/.config/obsidian"
   cp -a "$ROOT/local-bin/qs" "$HOME/.local/bin/qs"
   cp -a "$ROOT/local-bin/hyprsunset" "$HOME/.local/bin/hyprsunset"
   cp -a "$ROOT/local-bin/csvlens-open" "$HOME/.local/bin/csvlens-open"
+  cp -a "$ROOT/local-bin/discord" "$HOME/.local/bin/discord"
+  cp -a "$ROOT/local-bin/slack" "$HOME/.local/bin/slack"
+  cp -a "$ROOT/local-bin/orca" "$HOME/.local/bin/orca"
+  if [[ -f "$ROOT/config/obsidian/user-flags.conf" ]]; then
+    cp -a "$ROOT/config/obsidian/user-flags.conf" "$HOME/.config/obsidian/user-flags.conf"
+  fi
   if [[ -d "$ROOT/local-share/fonts" ]]; then
     cp -a "$ROOT/local-share/fonts/." "$HOME/.local/share/fonts/"
   fi
   cp -a "$ROOT/local-share/applications/." "$HOME/.local/share/applications/"
   rewrite_home
   tune_hyprland
+  tune_gpu
   chmod +x "$HOME/.local/bin/qs" "$HOME/.local/bin/hyprsunset" "$HOME/.local/bin/csvlens-open" \
+    "$HOME/.local/bin/discord" "$HOME/.local/bin/slack" "$HOME/.local/bin/orca" \
     "$HOME/.config/rice/build-cssreload.sh"
   "$HOME/.config/rice/build-cssreload.sh" || echo "Nemo will keep its old colors until cssreload builds. Install gtk3 and gcc, then run ~/.config/rice/build-cssreload.sh"
   find "$HOME/.config/quickshell/scripts" "$HOME/.config/hypr/scripts" "$HOME/.config/rice" \
@@ -299,6 +309,10 @@ rewrite_home() {
     "$HOME/.gtkrc-2.0"
     "$HOME/.local/share/applications"
     "$HOME/.local/bin/qs"
+    "$HOME/.local/bin/discord"
+    "$HOME/.local/bin/slack"
+    "$HOME/.local/bin/orca"
+    "$HOME/.config/obsidian/user-flags.conf"
     "$HOME/.config/systemd/user/hyprsunset.service"
     "$HOME/.config/systemd/user/wallpaper-watch.service"
     "$HOME/.config/systemd/user/clip-history.service"
@@ -339,6 +353,60 @@ tune_hyprland() {
       -e 's/monitor_scale = 1.50/monitor_scale = 1/' \
       "$HOME/.config/hypr/settings.lua"
     echo "Monitor set to preferred mode, scale 1. Edit ~/.config/hypr/settings.lua if the picture is the wrong size."
+  fi
+}
+
+amd_render_node() {
+  local link pci vendor
+  for link in /dev/dri/by-path/pci-*-render; do
+    [[ -e "$link" ]] || continue
+    pci=$(basename "$link")
+    pci=${pci#pci-}
+    pci=${pci%-render}
+    vendor=$(cat "/sys/bus/pci/devices/$pci/vendor" 2>/dev/null || true)
+    if [[ "$vendor" == "0x1002" ]]; then
+      printf '%s\n' "$link"
+      return 0
+    fi
+  done
+  return 1
+}
+
+tune_gpu() {
+  local author="pci-0000:65:00.0-render"
+  local node="" files=() file
+  node=$(amd_render_node || true)
+  files=(
+    "$HOME/.config/code-flags.conf"
+    "$HOME/.config/cursor-flags.conf"
+    "$HOME/.config/spotify-flags.conf"
+    "$HOME/.config/obsidian/user-flags.conf"
+    "$HOME/.local/bin/discord"
+    "$HOME/.local/bin/slack"
+    "$HOME/.local/bin/orca"
+    "$HOME/.local/share/applications/heroic.desktop"
+  )
+  if [[ -n "$node" ]]; then
+    node=$(basename "$node")
+    if [[ "$node" != "$author" ]]; then
+      for file in "${files[@]}"; do
+        [[ -f "$file" ]] || continue
+        sed -i "s|$author|$node|g" "$file"
+      done
+    fi
+    return 0
+  fi
+  # No AMD render node. Drop the laptop override and the Mesa GL pins.
+  for file in "${files[@]}"; do
+    [[ -f "$file" ]] || continue
+    sed -i '/--render-node-override=/d' "$file"
+  done
+  if [[ -f "$HOME/.config/hypr/hyprland.lua" ]]; then
+    sed -i \
+      -e '/Laptop panel is on the AMD GPU/d' \
+      -e '/LIBVA_DRIVER_NAME/d' \
+      -e '/__GLX_VENDOR_LIBRARY_NAME/d' \
+      "$HOME/.config/hypr/hyprland.lua"
   fi
 }
 

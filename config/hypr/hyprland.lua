@@ -107,6 +107,9 @@ hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Ice")
 hl.env("HYPRCURSOR_SIZE", tostring(opt("cursor_size", 20)))
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("PATH", "__HOME__/.local/bin:" .. (os.getenv("PATH") or "/usr/bin"))
+-- Laptop panel is on the AMD GPU. Keep GL and video decode there.
+hl.env("LIBVA_DRIVER_NAME", "radeonsi")
+hl.env("__GLX_VENDOR_LIBRARY_NAME", "mesa")
 -- Nemo stays open across wallpaper changes. cssreload rereads gtk.css.
 hl.env("GTK_PATH", "__HOME__/.local/lib/gtk-3.0")
 hl.env("GTK_MODULES", "cssreload")
@@ -488,7 +491,8 @@ hl.layer_rule({
 hl.layer_rule({
     name = "power-menu",
     match = { namespace = "^qs-power$" },
-    blur = true,
+    blur = false,
+    no_anim = true,
     order = 200,
 })
 
