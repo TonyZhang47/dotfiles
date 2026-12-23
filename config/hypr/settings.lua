@@ -19,7 +19,7 @@ return {
     natural_scroll = false,
     tap_to_click = true,
     scroll_factor = 0.20,
-    vrr = 2,
+    vrr = 0,
     night_temp = 3500,
     wallpaper_transition = "random",
     wallpaper_duration = 1.8,

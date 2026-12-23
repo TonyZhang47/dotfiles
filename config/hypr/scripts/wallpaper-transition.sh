@@ -1,14 +1,24 @@
 #!/usr/bin/env bash
 # Show an image with the transition saved in settings.lua.
 #   wallpaper-transition.sh /path/to/image
+# Videos play through mpvpaper. awww first shows a still of the video.
 set -u
 IMAGE="${1:?image}"
 SETTINGS="$HOME/.config/hypr/settings.lua"
+VIDEO="$HOME/.config/quickshell/scripts/video-wallpaper.sh"
 
 if ! pgrep -x awww-daemon >/dev/null && ! pgrep -x awww >/dev/null; then
     awww-daemon >/dev/null 2>&1 &
     sleep 0.3
 fi
+
+ext=$(echo "${IMAGE##*.}" | tr 'A-Z' 'a-z')
+SHOW="$IMAGE"
+case "$ext" in
+    mp4|webm|mkv|mov)
+        SHOW=$("$VIDEO" poster "$IMAGE") || SHOW="$IMAGE"
+        ;;
+esac
 
 read -r KIND DURATION <<EOF
 $(awk '
@@ -39,7 +49,7 @@ case "$KIND" in
 esac
 
 ARGS=(
-    img "$IMAGE"
+    img "$SHOW"
     --resize crop
     --filter Lanczos3
     --transition-type "$TYPE"
@@ -82,3 +92,12 @@ PY
 esac
 
 awww "${ARGS[@]}"
+
+case "$ext" in
+    mp4|webm|mkv|mov)
+        "$VIDEO" start "$IMAGE" >/dev/null 2>&1 || true
+        ;;
+    *)
+        "$VIDEO" stop >/dev/null 2>&1 || true
+        ;;
+esac

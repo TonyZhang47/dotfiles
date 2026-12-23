@@ -11,11 +11,11 @@ BACKUP=""
 PACMAN_PKGS=(
   hyprland hypridle hyprlock hyprsunset hyprshutdown hyprpolkitagent hyprpaper hyprshot
   xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
-  kitty rofi nemo mako
+  kitty rofi nemo mako quickshell
   playerctl brightnessctl grim slurp wl-clipboard tesseract tesseract-data-eng
   pipewire pipewire-alsa pipewire-pulse wireplumber pavucontrol
-  cava gtk4 gtk4-layer-shell gjs dart-sass
-  gobject-introspection imagemagick inotify-tools curl jq
+  cava gtk3 gtk4 gcc pkgconf
+  imagemagick ffmpeg inotify-tools curl jq
   ttf-iosevka-nerd ttf-jetbrains-mono-nerd
   noto-fonts noto-fonts-cjk noto-fonts-emoji adwaita-fonts
   adw-gtk-theme
@@ -30,16 +30,14 @@ PACMAN_PKGS=(
 # Present in Chaotic-AUR on the machine this rice came from.
 # pacman is used when the package is already visible; otherwise yay builds it.
 AUR_PKGS=(
-  aylurs-gtk-shell
-  libastal-git
-  libastal-4-git
   spotify
   bibata-cursor-theme
+  mpvpaper
 )
 
 CONFIG_DIRS=(
-  ags bottom btop cava easyeffects fastfetch firefox-theme fish fontconfig
-  ghostty gtk-3.0 gtk-4.0 hypr kitty live-wallpapers mako matugen mpv
+  quickshell bottom btop cava easyeffects fastfetch firefox-theme fish fontconfig
+  ghostty gtk-3.0 gtk-4.0 hypr kitty mako matugen mpv
   nemo nmrs nvim nwg-displays nwg-look qt5ct qt6ct rice rofi rog
   xsettingsd yazi zsh
 )
@@ -136,7 +134,7 @@ enable_chaotic() {
     return
   fi
   log "Chaotic-AUR"
-  echo "AGS libraries and Spotify are published on Chaotic-AUR."
+  echo "Spotify, mpvpaper, and the Bibata cursor are published on Chaotic-AUR."
   echo "Without that repo, yay will build them from the AUR."
   if ! confirm "Enable Chaotic-AUR?" y; then
     return
@@ -240,8 +238,15 @@ copy_configs() {
     mkdir -p "$(dirname "$dest")"
     cp -a "$ROOT/config/$dir" "$dest"
   done
-  mkdir -p "$HOME/.config/wallpapers"
-  cp -a "$ROOT/config/wallpapers/." "$HOME/.config/wallpapers/"
+  if [[ -d "$HOME/.config/ags" ]]; then
+    backup_path "$HOME/.config/ags"
+  fi
+  mkdir -p "$HOME/.config/wallpapers" "$HOME/.config/live-wallpapers"
+  # Keep every picture already on disk. New files from the repo are added beside them.
+  cp -an "$ROOT/config/wallpapers/." "$HOME/.config/wallpapers/"
+  if [[ -d "$ROOT/config/live-wallpapers" ]]; then
+    cp -an "$ROOT/config/live-wallpapers/." "$HOME/.config/live-wallpapers/"
+  fi
   mkdir -p "$HOME/.config/systemd/user"
   cp -a "$ROOT/config/systemd/user/." "$HOME/.config/systemd/user/"
   mkdir -p "$HOME/.config/mozilla/native-messaging-hosts" \
@@ -261,7 +266,7 @@ copy_configs() {
   fi
   cp -a "$ROOT/home/.gtkrc-2.0" "$HOME/.gtkrc-2.0"
   mkdir -p "$HOME/.local/bin" "$HOME/.local/share/fonts" "$HOME/.local/share/applications"
-  cp -a "$ROOT/local-bin/ags" "$HOME/.local/bin/ags"
+  cp -a "$ROOT/local-bin/qs" "$HOME/.local/bin/qs"
   cp -a "$ROOT/local-bin/hyprsunset" "$HOME/.local/bin/hyprsunset"
   cp -a "$ROOT/local-bin/csvlens-open" "$HOME/.local/bin/csvlens-open"
   if [[ -d "$ROOT/local-share/fonts" ]]; then
@@ -270,8 +275,10 @@ copy_configs() {
   cp -a "$ROOT/local-share/applications/." "$HOME/.local/share/applications/"
   rewrite_home
   tune_hyprland
-  chmod +x "$HOME/.local/bin/ags" "$HOME/.local/bin/hyprsunset" "$HOME/.local/bin/csvlens-open"
-  find "$HOME/.config/ags/scripts" "$HOME/.config/hypr/scripts" "$HOME/.config/rice" \
+  chmod +x "$HOME/.local/bin/qs" "$HOME/.local/bin/hyprsunset" "$HOME/.local/bin/csvlens-open" \
+    "$HOME/.config/rice/build-cssreload.sh"
+  "$HOME/.config/rice/build-cssreload.sh" || echo "Nemo will keep its old colors until cssreload builds. Install gtk3 and gcc, then run ~/.config/rice/build-cssreload.sh"
+  find "$HOME/.config/quickshell/scripts" "$HOME/.config/hypr/scripts" "$HOME/.config/rice" \
     -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} +
   command -v fc-cache >/dev/null && fc-cache -f >/dev/null || true
   if [[ -n "$BACKUP" && -d "$BACKUP" ]]; then
@@ -282,7 +289,7 @@ copy_configs() {
 rewrite_home() {
   [[ "$HOME" == __HOME__ ]] && return 0
   local paths=() dir file
-  for dir in "${CONFIG_DIRS[@]}" wallpapers; do
+  for dir in "${CONFIG_DIRS[@]}" wallpapers live-wallpapers; do
     [[ -e "$HOME/.config/$dir" ]] && paths+=("$HOME/.config/$dir")
   done
   for file in "${CONFIG_FILES[@]}"; do
@@ -291,11 +298,12 @@ rewrite_home() {
   paths+=(
     "$HOME/.gtkrc-2.0"
     "$HOME/.local/share/applications"
-    "$HOME/.local/bin/ags"
+    "$HOME/.local/bin/qs"
     "$HOME/.config/systemd/user/hyprsunset.service"
     "$HOME/.config/systemd/user/wallpaper-watch.service"
     "$HOME/.config/systemd/user/clip-history.service"
     "$HOME/.config/systemd/user/hardware-watch.service"
+    "$HOME/.config/systemd/user/quickshell.service"
     "$HOME/.config/mozilla/native-messaging-hosts/rice_theme.json"
     "$HOME/.mozilla/native-messaging-hosts/rice_theme.json"
   )
@@ -337,7 +345,7 @@ tune_hyprland() {
 enable_user_services() {
   log "User services"
   systemctl --user daemon-reload || true
-  systemctl --user enable wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service || true
+  systemctl --user enable wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service quickshell.service || true
   systemctl --user enable pipewire.service pipewire-pulse.service wireplumber.service || true
   systemctl --user enable hyprpolkitagent.service || true
   systemctl --user start wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service \
@@ -366,7 +374,7 @@ The shell prompt lives in fish. Your login shell was left as it is.
 Run fish, or change it with:  chsh -s /usr/bin/fish
 
 Super+comma opens Kitty. Super+E opens Nemo. Super+Space opens the app launcher.
-Super+Shift+T picks a wallpaper. Wallpapers live in ~/.config/wallpapers.
+Super+Shift+T picks a wallpaper. Stills live in ~/.config/wallpapers. Videos live in ~/.config/live-wallpapers.
 Super+C toggles the idle lock. Super+R toggles warm light.
 Super+L opens power, reboot, lock, and sleep. Super+Shift+comma opens look settings.
 F4 shows or hides the desktop overlay. Super+Alt+V opens clipboard history.

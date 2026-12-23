@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Prefer the distro Quickshell. Fall back to a local rebuild if one is installed.
+set -euo pipefail
+
+if [[ -x /usr/bin/qs ]]; then
+    exec /usr/bin/qs "$@"
+fi
+if [[ -x /usr/bin/quickshell ]]; then
+    exec /usr/bin/quickshell "$@"
+fi
+if [[ -x "$HOME/.local/bin/quickshell" ]]; then
+    exec "$HOME/.local/bin/quickshell" "$@"
+fi
+
+echo "quickshell is not installed" >&2
+exit 1

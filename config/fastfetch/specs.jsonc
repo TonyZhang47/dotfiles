@@ -3,13 +3,13 @@
   "display": {
     "separator": "   ",
     "key": {
-      "width": 18
+      "width": 20
     },
     "color": {
-      "keys": "#baaa90",
-      "title": "#beb4a4",
-      "output": "#beb4a4",
-      "separator": "#ac9a7a"
+      "keys": "#bfa28d",
+      "title": "#c0ada1",
+      "output": "#c0ada1",
+      "separator": "#b39279"
     }
   },
   "logo": {
@@ -74,8 +74,16 @@
       "key": "Shell"
     },
     {
+      "type": "editor",
+      "key": "Editor"
+    },
+    {
       "type": "lm",
       "key": "Login"
+    },
+    {
+      "type": "de",
+      "key": "DE"
     },
     {
       "type": "wm",
@@ -123,10 +131,30 @@
       "temp": true,
       "driverSpecific": true
     },
+    {
+      "type": "npu",
+      "key": "NPU"
+    },
     "codec",
+    {
+      "type": "opengl",
+      "key": "OpenGL"
+    },
+    {
+      "type": "vulkan",
+      "key": "Vulkan"
+    },
+    {
+      "type": "opencl",
+      "key": "OpenCL"
+    },
     {
       "type": "memory",
       "key": "Memory"
+    },
+    {
+      "type": "physicalmemory",
+      "key": "RAM"
     },
     {
       "type": "swap",
@@ -162,6 +190,14 @@
       "temp": true
     },
     {
+      "type": "poweradapter",
+      "key": "Charger"
+    },
+    {
+      "type": "powerprofile",
+      "key": "Power"
+    },
+    {
       "type": "tpm",
       "key": "TPM"
     },
@@ -177,10 +213,25 @@
       "type": "bluetoothradio",
       "key": "Bluetooth"
     },
+    {
+      "type": "bluetooth",
+      "key": "BT Device"
+    },
+    {
+      "type": "keyboard",
+      "key": "Keyboard"
+    },
+    {
+      "type": "mouse",
+      "key": "Mouse"
+    },
     "break",
     {
       "type": "localip",
-      "key": "IP"
+      "key": "IP",
+      "showIpv6": true,
+      "showMac": true,
+      "showSpeed": true
     },
     {
       "type": "wifi",
@@ -189,6 +240,14 @@
     {
       "type": "dns",
       "key": "DNS"
+    },
+    {
+      "type": "netio",
+      "key": "Net I/O"
+    },
+    {
+      "type": "diskio",
+      "key": "Disk I/O"
     },
     {
       "type": "locale",

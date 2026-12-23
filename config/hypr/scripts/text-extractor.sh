@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Alt+S: drag a rectangle, read the text, copy it.
 set -u
+export PATH="$HOME/.local/bin:$PATH"
 
 notify() {
-    "$HOME/.config/ags/scripts/notify.sh" Text "$@"
+    "$HOME/.config/quickshell/scripts/notify.sh" Text "$@"
 }
 
 missing=()

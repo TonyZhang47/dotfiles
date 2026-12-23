@@ -1,7 +1,7 @@
 {
   "name": "rice_theme",
   "description": "Apply the wallpaper palette to Firefox",
-  "path": "__HOME__/.config/ags/scripts/firefox-theme-host.py",
+  "path": "__HOME__/.config/quickshell/scripts/firefox-theme-host.py",
   "type": "stdio",
   "allowed_extensions": [
     "rice-theme@local"

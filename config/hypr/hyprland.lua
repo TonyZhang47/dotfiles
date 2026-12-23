@@ -61,7 +61,7 @@ local fileManager = "nemo"
 local browser = "firefox-developer-edition"
 local music = "spotify"
 local notion = "firefox-developer-edition https://calendar.notion.so/"
-local launcher = "__HOME__/.config/ags/scripts/toggle.sh launcher"
+local launcher = "__HOME__/.config/quickshell/scripts/toggle.sh launcher"
 local runner = "rofi -show run"
 
 
@@ -74,24 +74,26 @@ local runner = "rofi -show run"
 
 hl.on("hyprland.start", function ()
 
+-- only while this VT is the one on screen
+hl.exec_cmd("__HOME__/.config/hypr/scripts/import-session-env.sh")
 --wallpaper
+hl.exec_cmd("__HOME__/.config/rice/build-cssreload.sh")
 hl.exec_cmd("awww-daemon > /dev/null 2>&1 &")
-hl.exec_cmd("__HOME__/.config/ags/scripts/restore-wallpaper.sh")
--- ags
-hl.exec_cmd("setsid -f __HOME__/.config/ags/scripts/ensure-ags.sh >/dev/null 2>&1")
+hl.exec_cmd("__HOME__/.config/quickshell/scripts/restore-wallpaper.sh")
+-- quickshell
+hl.exec_cmd("setsid -f __HOME__/.config/quickshell/scripts/ensure-qs.sh >/dev/null 2>&1")
 
 hl.exec_cmd("playerctld daemon")
 hl.exec_cmd("setsid -f __HOME__/.config/hypr/scripts/set-cursor.sh >/dev/null 2>&1")
 hl.exec_cmd("systemctl --user start hyprpolkitagent")
--- only while this VT is the one on screen
-hl.exec_cmd("__HOME__/.config/hypr/scripts/import-session-env.sh")
 hl.exec_cmd("systemctl --user start hyprsunset.service")
-hl.exec_cmd("setsid -f __HOME__/.config/ags/scripts/restore-warm-light.sh >/dev/null 2>&1")
+hl.exec_cmd("setsid -f __HOME__/.config/quickshell/scripts/restore-warm-light.sh >/dev/null 2>&1")
 
-hl.exec_cmd("__HOME__/.config/ags/scripts/on-power-source.sh")
-hl.exec_cmd("pgrep -f '/ags/scripts/watch-wallpapers.sh' >/dev/null || setsid -f __HOME__/.config/ags/scripts/watch-wallpapers.sh >/dev/null 2>&1")
+hl.exec_cmd("__HOME__/.config/quickshell/scripts/on-power-source.sh")
+hl.exec_cmd("pgrep -f '/quickshell/scripts/watch-wallpapers.sh' >/dev/null || setsid -f __HOME__/.config/quickshell/scripts/watch-wallpapers.sh >/dev/null 2>&1")
 hl.exec_cmd("systemctl --user start clip-history.service")
 hl.exec_cmd("systemctl --user start hardware-watch.service")
+hl.exec_cmd("systemctl --user start wallpaper-watch.service")
 end)
 
 
@@ -105,6 +107,9 @@ hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Ice")
 hl.env("HYPRCURSOR_SIZE", tostring(opt("cursor_size", 20)))
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("PATH", "__HOME__/.local/bin:" .. (os.getenv("PATH") or "/usr/bin"))
+-- Nemo stays open across wallpaper changes. cssreload rereads gtk.css.
+hl.env("GTK_PATH", "__HOME__/.local/lib/gtk-3.0")
+hl.env("GTK_MODULES", "cssreload")
 
 -----------------------
 ---- LOOK AND FEEL ----
@@ -173,7 +178,9 @@ hl.animation({ leaf = "windowsOut",  enabled = true, speed = 1.6, bezier = "ease
 hl.animation({ leaf = "windowsIn",   enabled = true, speed = 1.7, bezier = "easeOut", style = "popin 96%" })
 hl.animation({ leaf = "windowsMove", enabled = true, speed = 1.6, bezier = "easeOut" })
 hl.animation({ leaf = "fade",        enabled = true, speed = 1.4, bezier = "easeOut" })
-hl.animation({ leaf = "workspaces",  enabled = true, speed = 2.0, bezier = "easeOut", style = "slide" })
+hl.animation({ leaf = "workspaces",    enabled = false })
+hl.animation({ leaf = "workspacesIn",  enabled = false })
+hl.animation({ leaf = "workspacesOut", enabled = false })
 
 hl.config({
     dwindle = {
@@ -204,7 +211,15 @@ hl.config({
         disable_hyprland_logo   = true,
         disable_splash_rendering = true,
         key_press_enables_dpms = true,
-        vrr = opt("vrr", 2), -- fullscreen only, always-on feels slow after a mode change
+        vrr = opt("vrr", 0), -- keep the panel in one refresh mode
+    },
+})
+
+-- Chromium/Electron windows tag colour management. Auto-HDR then modesets
+-- the OLED on Super+B and the panel blanks until the switch finishes.
+hl.config({
+    render = {
+        cm_auto_hdr = 0,
     },
 })
 
@@ -260,8 +275,8 @@ hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + apostrophe", hl.dsp.window.close())
 
 -- alt+s copies text
-hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/screenshot-bind.sh clip"))
-hl.bind(secondMod .. " + S", hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/screenshot-bind.sh save"))
+hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/screenshot-bind.sh clip"))
+hl.bind(secondMod .. " + S", hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/screenshot-bind.sh save"))
 hl.bind("ALT + S", hl.dsp.exec_cmd("__HOME__/.config/hypr/scripts/text-extractor.sh"))
 hl.bind(mainMod .. " + semicolon", hl.dsp.exec_cmd(notion))
 
@@ -312,9 +327,9 @@ end)
 
 --hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
-hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/toggle.sh wallpaper"))
-hl.bind("SUPER + SHIFT + comma", hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/toggle.sh settings"))
-hl.bind("SUPER + SHIFT + N", hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/toggle.sh notifications"))
+hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/toggle.sh wallpaper"))
+hl.bind("SUPER + SHIFT + comma", hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/toggle.sh settings"))
+hl.bind("SUPER + SHIFT + N", hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/toggle.sh notifications"))
 
 -- close whatever is in front, otherwise pass the key
 local function makoShowing()
@@ -325,11 +340,11 @@ local function makoShowing()
     return raw:find("{", 1, true) ~= nil
 end
 
-local function agsPanelOpen()
+local function shellPanelOpen()
     local layers = hl.get_layers() or {}
     for _, layer in ipairs(layers) do
         local ns = layer.namespace
-        if (ns == "ags" or ns == "ags-power") and layer.mapped ~= false then
+        if (ns == "quickshell" or ns == "qs-power" or ns == "qs-overview" or ns == "qs-wallpaper") and layer.mapped ~= false then
             return true
         end
     end
@@ -365,8 +380,8 @@ hl.bind("Escape", function()
         os.execute("pkill -x rofi >/dev/null 2>&1")
         return
     end
-    if agsPanelOpen() then
-        os.execute("timeout 0.4 __HOME__/.local/bin/ags request hide-panels >/dev/null 2>&1")
+    if shellPanelOpen() then
+        os.execute("timeout 1.5 __HOME__/.local/bin/qs ipc call shell hidePanels >/dev/null 2>&1")
         return
     end
     local notes = hl.notification.get() or {}
@@ -389,8 +404,8 @@ hl.bind("Escape", function()
 end, { description = "Dismiss a notification or close a panel" })
 
 hl.bind(secondMod .. " + A", hl.dsp.exec_cmd("__HOME__/.config/hypr/scripts/specs.sh"))
-hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/toggle-idle.sh"))
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/toggle-warm-light.sh"))
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/toggle-idle.sh"))
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/toggle-warm-light.sh"))
 
 -- super+v is still focus-down
 hl.bind("SUPER + ALT + V", hl.dsp.exec_cmd("__HOME__/.config/hypr/scripts/clip-history.py pick"))
@@ -419,7 +434,7 @@ hl.bind(mainMod .. " + up",    hl.dsp.send_shortcut({ mods = "ALT", key = "up" }
 hl.bind(mainMod .. " + down",  hl.dsp.send_shortcut({ mods = "ALT", key = "down" }))
 
 -- overlays don't take ctrl+shift+i
-hl.bind(secondMod .. " + I", hl.dsp.exec_cmd("__HOME__/.local/bin/ags inspect"))
+hl.bind(secondMod .. " + I", hl.dsp.exec_cmd("kitty -e __HOME__/.local/bin/qs log"))
 
 
 -- keep 1-10 around so the pills don't disappear
@@ -437,30 +452,42 @@ for i = 1, 10 do
     hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
 end
 
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/toggle.sh power"))
-hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/toggle.sh vpn"))
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/toggle.sh power"))
+hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/toggle.sh vpn"))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("__HOME__/.config/hypr/scripts/firefox-detach-tab.sh"))
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("__HOME__/.config/hypr/scripts/tasks.sh"))
 
 -- home set is saved but left unmapped. F4 toggles the centered overlay above windows.
 hl.layer_rule({
     name = "desk-still",
-    match = { namespace = "^ags-desk$" },
+    match = { namespace = "^qs-desk$" },
     no_anim = true,
     animation = "fade",
 })
 
 hl.layer_rule({
     name = "desk-overlay",
-    match = { namespace = "^ags-overlay$" },
+    match = { namespace = "^qs-overlay$" },
     no_anim = true,
     animation = "fade",
     order = 100,
 })
 
 hl.layer_rule({
+    name = "overview-still",
+    match = { namespace = "^qs-overview$" },
+    no_anim = true,
+})
+
+hl.layer_rule({
+    name = "wallpaper-still",
+    match = { namespace = "^qs-wallpaper$" },
+    no_anim = true,
+})
+
+hl.layer_rule({
     name = "power-menu",
-    match = { namespace = "^ags-power$" },
+    match = { namespace = "^qs-power$" },
     blur = true,
     order = 200,
 })
@@ -469,7 +496,14 @@ hl.layer_rule({
 local deskStatePath = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/desk-overlay"
 
 local function deskRequest(arg)
-    return "__HOME__/.local/bin/ags request " .. arg .. " >/dev/null 2>&1"
+    local mapped = arg
+    if arg == "overlay-on" then mapped = "overlayOn"
+    elseif arg == "overlay-off" then mapped = "overlayOff"
+    elseif arg == "home-show" then mapped = "homeShow"
+    elseif arg == "desk-hold" then mapped = "deskHold"
+    elseif arg == "desk-show" then mapped = "deskShow"
+    end
+    return "__HOME__/.local/bin/qs ipc call shell " .. mapped .. " >/dev/null 2>&1"
 end
 
 local function readDeskRaised()
@@ -557,11 +591,11 @@ end)
 
 syncOverlayFocus()
 
--- ags isn't ready on the first timer
-local agsReadyPath = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/ags-ready"
+-- quickshell isn't ready on the first timer
+local qsReadyPath = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/qs-ready"
 local function bootDesk(left)
     return function()
-        local ready = io.open(agsReadyPath, "r")
+        local ready = io.open(qsReadyPath, "r")
         if ready then ready:close() end
         if (not ready or anyFullscreen()) and left > 0 then
             hl.timer(bootDesk(left - 1), { timeout = 500, type = "oneshot" })
@@ -580,9 +614,9 @@ local function activeWindow()
     return w
 end
 
--- alt+tab is the last two, super+tab is everything
+-- alt+tab is the last two, super+tab zooms out every desktop
 hl.bind("ALT + TAB", hl.dsp.exec_cmd("__HOME__/.config/hypr/scripts/alt-tab.py"))
-hl.bind("SUPER + TAB", hl.dsp.exec_cmd("__HOME__/.config/hypr/scripts/window-switcher.py"))
+hl.bind("SUPER + TAB", hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/toggle.sh overview"))
 
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
@@ -614,17 +648,17 @@ hl.bind(mainMod .. " + mouse:272", function()
 end, { mouse = true })
 hl.bind(secondMod .. " + mouse:272", hl.dsp.window.resize(), { mouse = true })
 
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/volume-key.sh up"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/volume-key.sh down"), { locked = true, repeating = true })
-hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/volume-key.sh mute"), { locked = true })
-hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/mic-key.sh"), { locked = true })
-hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/brightness-key.sh up"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/brightness-key.sh down"), { locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/volume-key.sh up"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/volume-key.sh down"), { locked = true, repeating = true })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/volume-key.sh mute"), { locked = true })
+hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/mic-key.sh"), { locked = true })
+hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/brightness-key.sh up"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/brightness-key.sh down"), { locked = true, repeating = true })
 
-hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/media-key.sh next"), { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/media-key.sh toggle"), { locked = true })
-hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/media-key.sh toggle"), { locked = true })
-hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("__HOME__/.config/ags/scripts/media-key.sh prev"), { locked = true })
+hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/media-key.sh next"), { locked = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/media-key.sh toggle"), { locked = true })
+hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/media-key.sh toggle"), { locked = true })
+hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/media-key.sh prev"), { locked = true })
 
 
 --------------------------------
@@ -655,13 +689,13 @@ hl.window_rule({
     size  = { "(monitor_w*0.52)", "(monitor_h*0.58)" },
 })
 
--- specs window is taller, the gpu line wraps otherwise
+-- specs uses two columns at the normal kitty font
 hl.window_rule({
     name  = "fastfetch-specs",
     match = { class = "^fastfetch-specs$" },
     float = true,
     center = true,
-    size  = { "(monitor_w*0.62)", "(monitor_h*0.86)" },
+    size  = { "(monitor_w*0.98)", "(monitor_h*0.90)" },
 })
 
 hl.window_rule({

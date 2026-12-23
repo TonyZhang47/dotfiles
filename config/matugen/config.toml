@@ -1,10 +1,9 @@
 [config]
 
-[templates.ags]
-input_path = '~/.config/matugen/templates/ags-colors.scss'
-# Rewriting this file is enough: AGS watches colors.scss and reapplies CSS
-# without rebuilding the windows, so the wallpaper list keeps its scroll.
-output_path = '~/.config/ags/colors.scss'
+[templates.quickshell]
+input_path = '~/.config/matugen/templates/qs-colors.scss'
+# Quickshell watches colors.scss and reapplies the palette live.
+output_path = '~/.config/quickshell/colors.scss'
 
 [templates.kitty]
 input_path = '~/.config/matugen/templates/kitty-colors.conf'
