@@ -60,13 +60,6 @@ image/x-xbitmap=org.gnome.Loupe.desktop
 image/x-xpixmap=org.gnome.Loupe.desktop
 text/markdown=nvim-kitty.desktop
 text/x-markdown=nvim-kitty.desktop
-x-scheme-handler/slack=slack.desktop
-text/csv=csvlens-kitty.desktop
-text/comma-separated-values=csvlens-kitty.desktop
-application/csv=csvlens-kitty.desktop
 
 [Added Associations]
 text/markdown=nvim.desktop;
-text/csv=csvlens-kitty.desktop;
-text/comma-separated-values=csvlens-kitty.desktop;
-application/csv=csvlens-kitty.desktop;

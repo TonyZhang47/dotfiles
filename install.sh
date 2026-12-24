@@ -22,30 +22,28 @@ PACMAN_PKGS=(
   adw-gtk-theme
   networkmanager bluez bluez-utils wireguard-tools
   starship fastfetch neovim fish
-  qt6ct qt5ct nwg-look nwg-displays
+  qt6ct qt5ct nwg-look
   power-profiles-daemon
-  mpv btop bluetui csvlens rog-control-center
+  mpv btop bluetui
   awww matugen firefox-developer-edition polkit
 )
 
 # Present in Chaotic-AUR on the machine this rice came from.
 # pacman is used when the package is already visible; otherwise yay builds it.
 AUR_PKGS=(
-  spotify
   bibata-cursor-theme
   mpvpaper
 )
 
 CONFIG_DIRS=(
-  quickshell bottom btop cava easyeffects fastfetch firefox-theme fish fontconfig
-  ghostty gtk-3.0 gtk-4.0 hypr kitty mako matugen mpv
-  nemo nmrs nvim nwg-displays nwg-look qt5ct qt6ct rice rofi rog
-  xsettingsd yazi zsh
+  quickshell btop cava fastfetch firefox-theme fish fontconfig
+  gtk-3.0 gtk-4.0 hypr kitty mako matugen mpv
+  nemo nvim nwg-look qt5ct qt6ct rice rofi
+  xsettingsd
 )
 
 CONFIG_FILES=(
-  cursor-flags.conf code-flags.conf spotify-flags.conf
-  kdeglobals mimeapps.list pavucontrol.ini starship.toml user-dirs.dirs user-dirs.locale
+  kdeglobals mimeapps.list starship.toml
 )
 
 usage() {
@@ -136,7 +134,7 @@ enable_chaotic() {
     return
   fi
   log "Chaotic-AUR"
-  echo "Spotify, mpvpaper, and the Bibata cursor are published on Chaotic-AUR."
+  echo "mpvpaper and the Bibata cursor are published on Chaotic-AUR."
   echo "Without that repo, yay will build them from the AUR."
   if ! confirm "Enable Chaotic-AUR?" y; then
     return
@@ -267,17 +265,9 @@ copy_configs() {
     backup_path "$HOME/.gtkrc-2.0"
   fi
   cp -a "$ROOT/home/.gtkrc-2.0" "$HOME/.gtkrc-2.0"
-  mkdir -p "$HOME/.local/bin" "$HOME/.local/share/fonts" "$HOME/.local/share/applications" \
-           "$HOME/.config/obsidian"
+  mkdir -p "$HOME/.local/bin" "$HOME/.local/share/fonts" "$HOME/.local/share/applications"
   cp -a "$ROOT/local-bin/qs" "$HOME/.local/bin/qs"
   cp -a "$ROOT/local-bin/hyprsunset" "$HOME/.local/bin/hyprsunset"
-  cp -a "$ROOT/local-bin/csvlens-open" "$HOME/.local/bin/csvlens-open"
-  cp -a "$ROOT/local-bin/discord" "$HOME/.local/bin/discord"
-  cp -a "$ROOT/local-bin/slack" "$HOME/.local/bin/slack"
-  cp -a "$ROOT/local-bin/orca" "$HOME/.local/bin/orca"
-  if [[ -f "$ROOT/config/obsidian/user-flags.conf" ]]; then
-    cp -a "$ROOT/config/obsidian/user-flags.conf" "$HOME/.config/obsidian/user-flags.conf"
-  fi
   if [[ -d "$ROOT/local-share/fonts" ]]; then
     cp -a "$ROOT/local-share/fonts/." "$HOME/.local/share/fonts/"
   fi
@@ -285,8 +275,7 @@ copy_configs() {
   rewrite_home
   tune_hyprland
   tune_gpu
-  chmod +x "$HOME/.local/bin/qs" "$HOME/.local/bin/hyprsunset" "$HOME/.local/bin/csvlens-open" \
-    "$HOME/.local/bin/discord" "$HOME/.local/bin/slack" "$HOME/.local/bin/orca" \
+  chmod +x "$HOME/.local/bin/qs" "$HOME/.local/bin/hyprsunset" \
     "$HOME/.config/rice/build-cssreload.sh"
   "$HOME/.config/rice/build-cssreload.sh" || echo "Nemo will keep its old colors until cssreload builds. Install gtk3 and gcc, then run ~/.config/rice/build-cssreload.sh"
   find "$HOME/.config/quickshell/scripts" "$HOME/.config/hypr/scripts" "$HOME/.config/rice" \
@@ -310,10 +299,6 @@ rewrite_home() {
     "$HOME/.gtkrc-2.0"
     "$HOME/.local/share/applications"
     "$HOME/.local/bin/qs"
-    "$HOME/.local/bin/discord"
-    "$HOME/.local/bin/slack"
-    "$HOME/.local/bin/orca"
-    "$HOME/.config/obsidian/user-flags.conf"
     "$HOME/.config/systemd/user/hyprsunset.service"
     "$HOME/.config/systemd/user/wallpaper-watch.service"
     "$HOME/.config/systemd/user/clip-history.service"
@@ -375,34 +360,12 @@ amd_render_node() {
 }
 
 tune_gpu() {
-  local author="pci-0000:65:00.0-render"
-  local node="" files=() file
+  local node=""
   node=$(amd_render_node || true)
-  files=(
-    "$HOME/.config/code-flags.conf"
-    "$HOME/.config/cursor-flags.conf"
-    "$HOME/.config/spotify-flags.conf"
-    "$HOME/.config/obsidian/user-flags.conf"
-    "$HOME/.local/bin/discord"
-    "$HOME/.local/bin/slack"
-    "$HOME/.local/bin/orca"
-    "$HOME/.local/share/applications/heroic.desktop"
-  )
   if [[ -n "$node" ]]; then
-    node=$(basename "$node")
-    if [[ "$node" != "$author" ]]; then
-      for file in "${files[@]}"; do
-        [[ -f "$file" ]] || continue
-        sed -i "s|$author|$node|g" "$file"
-      done
-    fi
     return 0
   fi
-  # No AMD render node. Drop the laptop override and the Mesa GL pins.
-  for file in "${files[@]}"; do
-    [[ -f "$file" ]] || continue
-    sed -i '/--render-node-override=/d' "$file"
-  done
+  # No AMD render node. Drop the laptop Mesa GL pins.
   if [[ -f "$HOME/.config/hypr/hyprland.lua" ]]; then
     sed -i \
       -e '/Laptop panel is on the AMD GPU/d' \

@@ -1,6 +1,0 @@
-#!/usr/bin/env bash
-# Keep Discord on native Wayland and the AMD GPU that drives the laptop panel.
-exec /usr/bin/discord \
-  --ozone-platform=wayland \
-  --render-node-override=/dev/dri/by-path/pci-0000:65:00.0-render \
-  "$@"

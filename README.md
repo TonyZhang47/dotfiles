@@ -35,9 +35,6 @@ Images live in `~/.config/wallpapers`, grouped by folder. Live GIFs and videos l
 **Firefox on this workspace**
 A link opens in the Firefox window already here. If Firefox is only open on another workspace, a new window starts here. `Super+D` moves the current tab into its own floating window.
 
-**Wayland, and the GPU that drives the panel**
-Spotify, Discord, Slack, Obsidian, Code, Cursor, Heroic, and Orca start on native Wayland. On a laptop whose screen is wired to the AMD GPU, they also stay on that GPU.
-
 **Install once, then update**
 The installer asks its questions first, then copies the configs. Replaced files go to `~/.local/share/hyprland-rice-backup-<date>`. Later, `./install.sh --configs` copies the configs again.
 
@@ -63,7 +60,7 @@ cd Hyprland
 
 During a full install the script also asks:
 
-1. **Chaotic-AUR.** Spotify, mpvpaper, and the Bibata cursor come from Chaotic-AUR on the machine this rice came from. Saying yes adds that repo. Saying no builds the same packages with `yay`.
+1. **Chaotic-AUR.** mpvpaper and the Bibata cursor come from Chaotic-AUR on the machine this rice came from. Saying yes adds that repo. Saying no builds the same packages with `yay`.
 2. **Keyboard.** The binds below are Dvorak. You can keep that or switch Hyprland to US QWERTY.
 3. **Monitor.** The built-in panel is named `eDP-1`, at `2880x1800`, scale `1.5`. On that laptop it runs at 120 Hz on power and 60 Hz on battery. Other machines should take the preferred mode.
 
@@ -76,10 +73,9 @@ The installer also:
 * Enables NetworkManager when no other network daemon is already running, and enables Bluetooth.
 * Copies `config/` to `~/.config/`, the GTK 2 theme file to `~/.gtkrc-2.0`, the local binaries, and the desktop files. Wallpapers already in `~/.config/wallpapers` and `~/.config/live-wallpapers` stay where they are.
 * Rewrites the author's home path (`__HOME__`) to your home directory.
-* Points Electron apps at this machine's AMD render node. If the machine has no AMD GPU, that override is removed.
 * Enables Quickshell, wallpaper previews, hyprsunset, clipboard history, hardware temperature notices, terminal input notices, PipeWire, and the Hyprland polkit agent.
 
-Spotify's login and editor, browser, and git profiles are not in this repo. Log into Spotify yourself.
+Editor, browser, and git profiles are not in this repo.
 
 ### After it finishes
 
@@ -134,9 +130,9 @@ git pull
 | Shell prompt | fish, with fastfetch on startup. The login shell is left unchanged |
 | Editor | Neovim. Movement is remapped for Dvorak (`n` down, `e` up, `i` right, `u` insert) |
 | Browser | Firefox Developer Edition |
-| Music | Spotify |
+| Task manager | btop, on `Super+I` |
 
-Ghostty config is included. The terminal bind opens Kitty.
+The terminal bind opens Kitty.
 Wi-Fi and Bluetooth live in look settings.
 
 </details>
@@ -153,9 +149,7 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | Super + comma | Kitty |
 | Super + E | Nemo |
 | Super + T | Firefox Developer Edition |
-| Super + J | Spotify |
 | Super + semicolon | Notion calendar in Firefox |
-| Super + A | ROG Control Center |
 | Super + Space | App launcher |
 | Super + Shift + Space | Rofi run |
 
@@ -230,8 +224,8 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | `config/rice/cssreload.c` | GTK module so Nemo can recolor without closing |
 | `config/systemd/user/` | Quickshell, wallpaper previews, hyprsunset, clipboard, hardware watch, terminal input notices |
 | `home/.gtkrc-2.0` | GTK 2 theme |
-| `local-bin/` | qs wrapper, hyprsunset, CSV opener, and Wayland launchers for Discord, Slack, and Orca |
-| `local-share/applications/` | Firefox, Neovim, CSV, Spotify, and the Electron launchers |
+| `local-bin/` | qs wrapper and hyprsunset |
+| `local-share/applications/` | Firefox and Neovim launchers |
 | `install.sh` | Installer |
 
 </details>
@@ -241,11 +235,11 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 
 Official repositories:
 
-`hyprland` `hypridle` `hyprlock` `hyprsunset` `hyprshutdown` `hyprpolkitagent` `hyprpaper` `hyprshot` `xdg-desktop-portal-hyprland` `xdg-desktop-portal-gtk` `kitty` `rofi` `nemo` `mako` `quickshell` `awww` `matugen` `ffmpeg` `firefox-developer-edition` `pipewire` `wireplumber` `cava` `btop` `csvlens` `rog-control-center` `grim` `slurp` `wl-clipboard` `tesseract` `jq` `playerctl` `brightnessctl` `adw-gtk-theme` `qt6ct` `nwg-look` `fish` `starship` `fastfetch` `neovim` `ttf-jetbrains-mono-nerd` `ttf-iosevka-nerd` `noto-fonts` `adwaita-fonts` `make` `git`
+`hyprland` `hypridle` `hyprlock` `hyprsunset` `hyprshutdown` `hyprpolkitagent` `hyprpaper` `hyprshot` `xdg-desktop-portal-hyprland` `xdg-desktop-portal-gtk` `kitty` `rofi` `nemo` `mako` `quickshell` `awww` `matugen` `ffmpeg` `firefox-developer-edition` `pipewire` `wireplumber` `cava` `btop` `grim` `slurp` `wl-clipboard` `tesseract` `jq` `playerctl` `brightnessctl` `adw-gtk-theme` `qt6ct` `nwg-look` `fish` `starship` `fastfetch` `neovim` `ttf-jetbrains-mono-nerd` `ttf-iosevka-nerd` `noto-fonts` `adwaita-fonts` `make` `git`
 
 Chaotic-AUR, or the AUR through yay:
 
-`spotify` `bibata-cursor-theme` `mpvpaper`
+`bibata-cursor-theme` `mpvpaper`
 
 `bibata-cursor-theme` is used from Chaotic-AUR here. If your pacman already sees that name, the script installs it with pacman.
 

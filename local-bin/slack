@@ -1,7 +1,0 @@
-#!/usr/bin/env bash
-# Keep Slack on native Wayland and the AMD GPU that drives the laptop panel.
-exec /usr/bin/slack \
-  --ozone-platform=wayland \
-  --disable-features=Vulkan \
-  --render-node-override=/dev/dri/by-path/pci-0000:65:00.0-render \
-  "$@"
