@@ -11,20 +11,19 @@ BACKUP=""
 PACMAN_PKGS=(
   hyprland hypridle hyprlock hyprsunset hyprshutdown hyprpolkitagent hyprpaper hyprshot
   xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
-  kitty rofi nemo mako quickshell
+  kitty rofi mako quickshell
   playerctl brightnessctl grim slurp wl-clipboard tesseract tesseract-data-eng
   pipewire pipewire-alsa pipewire-pulse wireplumber pavucontrol
-  cava gtk3 gtk4 gcc pkgconf make git
+  gtk3 gtk4 gcc pkgconf make git
   pixman libdrm pango libinput systemd-libs wayland libxkbcommon
-  imagemagick ffmpeg inotify-tools curl jq
+  imagemagick ffmpeg inotify-tools curl jq xdg-utils htop
   ttf-iosevka-nerd ttf-jetbrains-mono-nerd
   noto-fonts noto-fonts-cjk noto-fonts-emoji adwaita-fonts
   adw-gtk-theme
   networkmanager bluez bluez-utils wireguard-tools
-  starship fastfetch neovim fish
-  qt6ct qt5ct nwg-look
+  fastfetch neovim
+  qt6ct
   power-profiles-daemon
-  mpv btop bluetui
   awww matugen firefox-developer-edition polkit
 )
 
@@ -36,14 +35,14 @@ AUR_PKGS=(
 )
 
 CONFIG_DIRS=(
-  quickshell btop cava fastfetch firefox-theme fish fontconfig
-  gtk-3.0 gtk-4.0 hypr kitty mako matugen mpv
-  nemo nvim nwg-look qt5ct qt6ct rice rofi
+  quickshell fastfetch firefox-theme fontconfig
+  gtk-3.0 gtk-4.0 hypr kitty mako matugen
+  nvim qt6ct rice rofi
   xsettingsd
 )
 
 CONFIG_FILES=(
-  kdeglobals mimeapps.list starship.toml
+  kdeglobals mimeapps.list
 )
 
 usage() {
@@ -277,7 +276,7 @@ copy_configs() {
   tune_gpu
   chmod +x "$HOME/.local/bin/qs" "$HOME/.local/bin/hyprsunset" \
     "$HOME/.config/rice/build-cssreload.sh"
-  "$HOME/.config/rice/build-cssreload.sh" || echo "Nemo will keep its old colors until cssreload builds. Install gtk3 and gcc, then run ~/.config/rice/build-cssreload.sh"
+  "$HOME/.config/rice/build-cssreload.sh" || echo "GTK apps will keep their old colors until cssreload builds. Install gtk3 and gcc, then run ~/.config/rice/build-cssreload.sh"
   find "$HOME/.config/quickshell/scripts" "$HOME/.config/hypr/scripts" "$HOME/.config/rice" \
     -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} +
   command -v fc-cache >/dev/null && fc-cache -f >/dev/null || true
@@ -287,7 +286,6 @@ copy_configs() {
 }
 
 rewrite_home() {
-  [[ "$HOME" == __HOME__ ]] && return 0
   local paths=() dir file
   for dir in "${CONFIG_DIRS[@]}" wallpapers live-wallpapers; do
     [[ -e "$HOME/.config/$dir" ]] && paths+=("$HOME/.config/$dir")
@@ -310,8 +308,8 @@ rewrite_home() {
   )
   local f
   while IFS= read -r -d '' f; do
-    sed -i "s|__HOME__|$HOME|g" "$f"
-  done < <(grep -rIlZ --binary-files=without-match '__HOME__' "${paths[@]}" || true)
+    sed -i -e "s|__HOME__|$HOME|g" -e "s|/home/ping|$HOME|g" "$f"
+  done < <(grep -rIlZ --binary-files=without-match -e '__HOME__' -e '/home/ping' "${paths[@]}" || true)
 }
 
 tune_hyprland() {
@@ -327,20 +325,7 @@ tune_hyprland() {
     echo "Hyprland keyboard variant set to US QWERTY."
   fi
   echo
-  echo "Monitor: the built-in panel is eDP-1, 2880x1800 @ 120Hz, scale 1.5."
-  echo "On that laptop, unplugging power switches that panel to 60 Hz."
-  if confirm "Use this display's preferred mode and scale 1 instead?" y; then
-    sed -i \
-      -e 's/output   = "eDP-1"/output   = ""/' \
-      -e 's/opt("monitor_mode", "2880x1800")/opt("monitor_mode", "preferred")/' \
-      -e 's/opt("monitor_scale", 1.5)/opt("monitor_scale", 1)/' \
-      "$file"
-    sed -i \
-      -e 's/monitor_mode = "2880x1800"/monitor_mode = "preferred"/' \
-      -e 's/monitor_scale = 1.50/monitor_scale = 1/' \
-      "$HOME/.config/hypr/settings.lua"
-    echo "Monitor set to preferred mode, scale 1. Edit ~/.config/hypr/settings.lua if the picture is the wrong size."
-  fi
+  echo "Monitor: preferred mode and scale 1. Edit ~/.config/hypr/settings.lua if the picture is the wrong size."
 }
 
 amd_render_node() {
@@ -368,7 +353,7 @@ tune_gpu() {
   # No AMD render node. Drop the laptop Mesa GL pins.
   if [[ -f "$HOME/.config/hypr/hyprland.lua" ]]; then
     sed -i \
-      -e '/Laptop panel is on the AMD GPU/d' \
+      -e '/AMD GPUs: keep GL and video decode on Mesa/d' \
       -e '/LIBVA_DRIVER_NAME/d' \
       -e '/__GLX_VENDOR_LIBRARY_NAME/d' \
       "$HOME/.config/hypr/hyprland.lua"
@@ -386,15 +371,6 @@ enable_user_services() {
     hyprpolkitagent.service || echo "User services are enabled. They start with the graphical session."
 }
 
-cpu_boost() {
-  [[ -x "$HOME/.config/rice/install-cpu-boost-off.sh" ]] || return 0
-  echo
-  echo "Optional: keep CPU boost off across boot and sleep. This was written for an ASUS laptop."
-  if confirm "Install that tweak?" n; then
-    sudo "$HOME/.config/rice/install-cpu-boost-off.sh"
-  fi
-}
-
 finish() {
   cat <<EOF
 
@@ -403,10 +379,7 @@ Desktop files are in place.
 Start Hyprland from a TTY with:  Hyprland
 Or pick the Hyprland session in your display manager.
 
-The shell prompt lives in fish. Your login shell was left as it is.
-Run fish, or change it with:  chsh -s /usr/bin/fish
-
-Super+comma opens Kitty. Super+E opens Nemo. Super+Space opens the app launcher.
+Super+comma opens Kitty. Super+E opens the home folder. Super+Space opens the app launcher.
 Super+Shift+T picks a wallpaper. Stills live in ~/.config/wallpapers. Videos live in ~/.config/live-wallpapers.
 Super+C toggles the idle lock. Super+R toggles warm light.
 Super+L opens power, clock, and stats. Super+Shift+comma opens look settings.
@@ -437,7 +410,6 @@ case "$MODE" in
     install_packages
     if copy_configs; then
       enable_user_services
-      cpu_boost
       finish
     fi
     ;;

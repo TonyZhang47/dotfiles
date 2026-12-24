@@ -26,7 +26,7 @@ return {
     idle_dim = 60,
     idle_lock = 300,
     idle_sleep = 1800,
-    monitor_mode = "2880x1800",
-    monitor_scale = 1.50,
-    monitor_rate = 120,
+    monitor_mode = "preferred",
+    monitor_scale = 1.00,
+    monitor_rate = 60,
 }

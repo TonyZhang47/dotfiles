@@ -118,7 +118,7 @@ Singleton {
             onStreamFinished: {
                 try {
                     const items = JSON.parse(text)
-                    const item = items.find(mon => mon.name === "eDP-1") || items[0]
+                    const item = items.find(mon => String(mon.name || "").startsWith("eDP")) || items[0]
                     if (!item)
                         return
                     Sys.panel = Object.assign({}, item, {

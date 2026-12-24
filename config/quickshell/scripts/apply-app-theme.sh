@@ -3,7 +3,7 @@
 set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 
-# nwg-look left these as symlinks into the system theme
+# A previous theme tool can leave these as symlinks into the system theme
 for css in "$HOME/.config/gtk-3.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css"; do
     if [ -L "$css" ]; then
         rm -f "$css"
@@ -56,9 +56,24 @@ if [ -f "$userjs" ]; then
         "$userjs"
 fi
 
-link_firefox "$HOME/.config/mozilla/firefox/PROFILE.dev-edition-default"
-link_firefox "$HOME/.config/mozilla/firefox/PROFILE.default-release"
-link_firefox "$HOME/.config/mozilla/firefox/PROFILE.default"
+link_firefox_profiles() {
+    local root ini path rel
+    for root in "$HOME/.config/mozilla/firefox" "$HOME/.mozilla/firefox"; do
+        ini="$root/profiles.ini"
+        [ -f "$ini" ] || continue
+        while IFS= read -r rel; do
+            [ -n "$rel" ] || continue
+            case "$rel" in
+                /*) path=$rel ;;
+                *) path="$root/$rel" ;;
+            esac
+            link_firefox "$path"
+        done < <(awk -F= '
+            $1 == "Path" { print $2 }
+        ' "$ini")
+    done
+}
+link_firefox_profiles
 
 python3 "$HOME/.config/quickshell/scripts/apply-app-theme.py" || true
 
@@ -81,7 +96,6 @@ if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface monospace-font-name 'Iosevka Nerd Font Mono 11' >/dev/null 2>&1 || true
     gsettings set org.gnome.desktop.interface color-scheme "$COLOR_SCHEME" >/dev/null 2>&1 || true
     gsettings set org.gnome.desktop.interface gtk-application-prefer-dark-theme "$([ "$COLOR_MODE" = dark ] && echo true || echo false)" >/dev/null 2>&1 || true
-    # nemo reads the cinnamon theme name
     gsettings set org.cinnamon.desktop.interface gtk-theme "$GTK_THEME" >/dev/null 2>&1 || true
     gsettings set org.cinnamon.desktop.interface icon-theme Adwaita >/dev/null 2>&1 || true
     # flip the name so apps actually reload the css

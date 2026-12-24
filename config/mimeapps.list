@@ -1,6 +1,4 @@
 [Default Applications]
-inode/directory=nemo.desktop
-application/x-gnome-saved-search=nemo.desktop
 text/html=firefox-developer-edition.desktop
 x-scheme-handler/http=firefox-developer-edition.desktop
 x-scheme-handler/https=firefox-developer-edition.desktop
@@ -22,11 +20,6 @@ text/x-c=nvim.desktop
 text/x-c++=nvim.desktop
 application/x-shellscript=nvim.desktop
 application/x-zerosize=nvim.desktop
-audio/flac=mpv.desktop
-audio/ogg=mpv.desktop
-audio/webm=mpv.desktop
-video/ogg=mpv.desktop
-video/webm=mpv.desktop
 image/apng=org.gnome.Loupe.desktop
 image/avif=org.gnome.Loupe.desktop
 image/bmp=org.gnome.Loupe.desktop

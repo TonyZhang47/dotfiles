@@ -25,10 +25,6 @@ output_path = '~/.config/rofi/rofi-dark-colors.rasi'
 input_path = '~/.config/matugen/templates/mako-config'
 output_path = '~/.config/mako/config'
 
-[templates.cava]
-input_path = '~/.config/matugen/templates/cava-config'
-output_path = '~/.config/cava/config'
-
 [templates.firefox]
 input_path = '~/.config/matugen/templates/firefox-colors.css'
 output_path = '~/.config/firefox-theme/colors.css'
@@ -53,25 +49,13 @@ output_path = '~/.config/gtk-3.0/gtk.css'
 input_path = '~/.config/matugen/templates/gtk-colors.css'
 output_path = '~/.config/gtk-4.0/gtk.css'
 
-[templates.qt5]
-input_path = '~/.config/matugen/templates/qt-rice.conf'
-output_path = '~/.config/qt5ct/colors/rice.conf'
-
 [templates.qt6]
 input_path = '~/.config/matugen/templates/qt-rice.conf'
 output_path = '~/.config/qt6ct/colors/rice.conf'
 
-[templates.btop]
-input_path = '~/.config/matugen/templates/btop-rice.theme'
-output_path = '~/.config/btop/themes/rice.theme'
-
 [templates.fzf]
 input_path = '~/.config/matugen/templates/fzf-rice.sh'
 output_path = '~/.config/rice/fzf.sh'
-
-[templates.mpv]
-input_path = '~/.config/matugen/templates/mpv-colors.conf'
-output_path = '~/.config/mpv/colors.conf'
 
 [templates.rice_env]
 input_path = '~/.config/matugen/templates/rice-colors.env'

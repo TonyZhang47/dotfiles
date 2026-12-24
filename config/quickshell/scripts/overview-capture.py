@@ -39,7 +39,7 @@ def logical_monitor() -> dict:
     width = int(round(float(mon.get("width") or 1920) / scale))
     height = int(round(float(mon.get("height") or 1080) / scale))
     return {
-        "name": mon.get("name") or "eDP-1",
+        "name": mon.get("name") or "",
         "w": max(1, width),
         "h": max(1, height),
     }

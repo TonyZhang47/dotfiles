@@ -18,7 +18,7 @@ cd Hyprland
 ## Highlights
 
 **Wallpaper colors everywhere**
-matugen reads the current picture and recolors Quickshell, Kitty, Rofi, Mako, GTK, Qt, cava, btop, Neovim, and Firefox. A new wallpaper rebuilds the palette.
+matugen reads the current picture and recolors Quickshell, Kitty, Rofi, Mako, GTK, Qt, Neovim, and Firefox. A new wallpaper rebuilds the palette.
 
 **Overlays instead of a bar**
 Quickshell draws the launcher, settings, notifications, power screen, VPN list, wallpaper picker, and Super+Tab overview.
@@ -62,17 +62,15 @@ During a full install the script also asks:
 
 1. **Chaotic-AUR.** mpvpaper and the Bibata cursor come from Chaotic-AUR on the machine this rice came from. Saying yes adds that repo. Saying no builds the same packages with `yay`.
 2. **Keyboard.** The binds below are Dvorak. You can keep that or switch Hyprland to US QWERTY.
-3. **Monitor.** The built-in panel is named `eDP-1`, at `2880x1800`, scale `1.5`. On that laptop it runs at 120 Hz on power and 60 Hz on battery. Other machines should take the preferred mode.
-
-An optional prompt can install a CPU-boost-off tweak written for an ASUS laptop. Leave that off unless you want it.
+3. **Monitor.** The session starts on the display's preferred mode and scale 1. Change `monitor_mode`, `monitor_scale`, and `monitor_rate` in `~/.config/hypr/settings.lua` if the picture is the wrong size.
 
 The installer also:
 
-* Installs the Hyprland session, Quickshell, Kitty, Nemo, Rofi, Mako, Firefox Developer Edition, and the tools the keybinds call.
+* Installs the Hyprland session, Quickshell, Kitty, Rofi, Mako, Firefox Developer Edition, and the tools the keybinds call.
 * Detects AMD, Intel, and NVIDIA graphics. AMD and Intel get the open Mesa drivers. NVIDIA drivers are installed only if you say yes.
 * Enables NetworkManager when no other network daemon is already running, and enables Bluetooth.
 * Copies `config/` to `~/.config/`, the GTK 2 theme file to `~/.gtkrc-2.0`, the local binaries, and the desktop files. Wallpapers already in `~/.config/wallpapers` and `~/.config/live-wallpapers` stay where they are.
-* Rewrites the author's home path (`__HOME__`) to your home directory.
+* Rewrites `__HOME__` in the copied configs to your home directory.
 * Enables Quickshell, wallpaper previews, hyprsunset, clipboard history, hardware temperature notices, terminal input notices, PipeWire, and the Hyprland polkit agent.
 
 Editor, browser, and git profiles are not in this repo.
@@ -87,17 +85,9 @@ Hyprland
 
 A display manager can start the Hyprland session instead.
 
-The styled prompt is fish:
-
-```bash
-fish
-# or, to make it the login shell:
-chsh -s /usr/bin/fish
-```
-
 ### Black screen on login
 
-The monitor settings in `~/.config/hypr/settings.lua` may not match the panel. Switch to a TTY with `Ctrl+Alt+F3`, then either edit `monitor_mode` and `monitor_scale` there or run `./install.sh --configs` and accept the preferred mode.
+The monitor settings in `~/.config/hypr/settings.lua` may not match the panel. Switch to a TTY with `Ctrl+Alt+F3`, then edit `monitor_mode` and `monitor_scale` there.
 
 ## Update
 
@@ -120,17 +110,16 @@ git pull
 | Desktop | Quickshell launcher, settings, notifications, and Super+Tab overview |
 | Terminal | Kitty, Iosevka Nerd Font Mono. `Ctrl+Shift+A` selects the current command |
 | Launcher | Quickshell. `Super+Shift+Space` still opens Rofi's run prompt |
-| Files | Nemo |
+| Files | The desktop default, opened with `xdg-open` |
 | Notifications | Mako, with history on `Super+Shift+N` |
-| Lock screen | hyprlock and cava bars |
+| Lock screen | hyprlock |
 | Power screen | Clock, weather, stats, and the current wallpaper, with shutdown, reboot, lock, and sleep |
 | Wallpaper | `awww` for stills and GIFs, `mpvpaper` for videos |
 | GTK | adw-gtk3-dark |
 | Cursor | Bibata Modern Ice |
-| Shell prompt | fish, with fastfetch on startup. The login shell is left unchanged |
 | Editor | Neovim. Movement is remapped for Dvorak (`n` down, `e` up, `i` right, `u` insert) |
 | Browser | Firefox Developer Edition |
-| Task manager | btop, on `Super+I` |
+| Task manager | htop, on `Super+I` |
 
 The terminal bind opens Kitty.
 Wi-Fi and Bluetooth live in look settings.
@@ -147,9 +136,8 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | Keys | Action |
 | --- | --- |
 | Super + comma | Kitty |
-| Super + E | Nemo |
+| Super + E | Home folder |
 | Super + T | Firefox Developer Edition |
-| Super + semicolon | Notion calendar in Firefox |
 | Super + Space | App launcher |
 | Super + Shift + Space | Rofi run |
 
@@ -221,7 +209,7 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | `config/matugen/` | Wallpaper color templates |
 | `config/kitty/`, `rofi/`, `mako/` | Programs themed from the wallpaper |
 | `config/wallpapers/` | Pictures the picker shows |
-| `config/rice/cssreload.c` | GTK module so Nemo can recolor without closing |
+| `config/rice/cssreload.c` | GTK module so open GTK windows can recolor without closing |
 | `config/systemd/user/` | Quickshell, wallpaper previews, hyprsunset, clipboard, hardware watch, terminal input notices |
 | `home/.gtkrc-2.0` | GTK 2 theme |
 | `local-bin/` | qs wrapper and hyprsunset |
@@ -235,7 +223,7 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 
 Official repositories:
 
-`hyprland` `hypridle` `hyprlock` `hyprsunset` `hyprshutdown` `hyprpolkitagent` `hyprpaper` `hyprshot` `xdg-desktop-portal-hyprland` `xdg-desktop-portal-gtk` `kitty` `rofi` `nemo` `mako` `quickshell` `awww` `matugen` `ffmpeg` `firefox-developer-edition` `pipewire` `wireplumber` `cava` `btop` `grim` `slurp` `wl-clipboard` `tesseract` `jq` `playerctl` `brightnessctl` `adw-gtk-theme` `qt6ct` `nwg-look` `fish` `starship` `fastfetch` `neovim` `ttf-jetbrains-mono-nerd` `ttf-iosevka-nerd` `noto-fonts` `adwaita-fonts` `make` `git`
+`hyprland` `hypridle` `hyprlock` `hyprsunset` `hyprshutdown` `hyprpolkitagent` `hyprpaper` `hyprshot` `xdg-desktop-portal-hyprland` `xdg-desktop-portal-gtk` `kitty` `rofi` `mako` `quickshell` `awww` `matugen` `ffmpeg` `firefox-developer-edition` `pipewire` `wireplumber` `grim` `slurp` `wl-clipboard` `tesseract` `jq` `playerctl` `brightnessctl` `adw-gtk-theme` `qt6ct` `fastfetch` `neovim` `htop` `xdg-utils` `ttf-jetbrains-mono-nerd` `ttf-iosevka-nerd` `noto-fonts` `adwaita-fonts` `make` `git`
 
 Chaotic-AUR, or the AUR through yay:
 

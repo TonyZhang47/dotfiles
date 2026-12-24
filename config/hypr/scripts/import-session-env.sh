@@ -43,10 +43,10 @@ publish_env() {
     fi
 }
 
-# nemo is one process. a later open stays on the display it started on.
-release_foreign_nemo() {
+# A file manager started on another VT can keep that display.
+release_foreign_files() {
     local pid disp
-    for pid in $(pgrep -x nemo || true); do
+    for pid in $(pgrep -x nemo || true) $(pgrep -x nautilus || true) $(pgrep -x thunar || true) $(pgrep -x dolphin || true); do
         disp=$(proc_display "$pid")
         if [[ "$disp" != "$WAYLAND_DISPLAY" ]]; then
             kill "$pid" 2>/dev/null || true
@@ -67,7 +67,7 @@ move_portals() {
 
 claim_session() {
     publish_env
-    release_foreign_nemo
+    release_foreign_files
     move_portals
 }
 
@@ -84,7 +84,7 @@ sync_if_foreground() {
         return 0
     fi
 
-    release_foreign_nemo
+    release_foreign_files
     if ! systemctl --user is-active --quiet xdg-desktop-portal-gtk.service; then
         local now
         now=$(date +%s)

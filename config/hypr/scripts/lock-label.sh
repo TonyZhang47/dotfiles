@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Text for hyprlock labels. argv: day | time | date | cava | track
+# Text for hyprlock labels. argv: day | time | date | track
 case "${1:-}" in
     day)
         # Small tracked caption above the military clock.
@@ -15,15 +15,6 @@ case "${1:-}" in
         ;;
     date)
         printf '<span font_family="Iosevka Nerd Font Mono" font_weight="300" letter_spacing="3600">%s</span>\n' "$(date +'%B %-d')"
-        ;;
-    cava)
-        f="${XDG_RUNTIME_DIR:-/tmp}/hyprlock-cava"
-        if [ -s "$f" ]; then
-            cat "$f"
-        else
-            printf '▁%.0s' {1..42}
-            printf '\n'
-        fi
         ;;
     track)
         status=$(playerctl status 2>/dev/null || true)

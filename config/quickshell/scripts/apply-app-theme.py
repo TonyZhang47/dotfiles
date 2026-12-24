@@ -360,8 +360,8 @@ def patch_hyprlock() -> None:
     still = current_wallpaper_still()
     if still:
         text = re.sub(r"^    path = .*", f"    path = {still}", text, count=1, flags=re.M)
-    # day caption, military clock, date, cava, track
-    label_alphas = [0.70, 0.96, 0.58, 0.82, 0.72]
+    # day caption, military clock, date, track
+    label_alphas = [0.70, 0.96, 0.58, 0.72]
     idx = 0
 
     def next_label(match: re.Match[str]) -> str:
@@ -412,6 +412,44 @@ def ensure_btop_theme() -> None:
     else:
         text = 'color_theme = "rice"\n' + text
     path.write_text(text, encoding="utf-8")
+
+
+def firefox_profiles() -> list[Path]:
+    roots = [
+        HOME / ".config/mozilla/firefox",
+        HOME / ".mozilla/firefox",
+    ]
+    found: list[Path] = []
+    seen: set[Path] = set()
+    for root in roots:
+        ini = root / "profiles.ini"
+        if not ini.is_file():
+            continue
+        current: dict[str, str] = {}
+        sections: list[dict[str, str]] = []
+        for raw in ini.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = raw.strip()
+            if not line or line.startswith(("#", ";")):
+                continue
+            if line.startswith("[") and line.endswith("]"):
+                if current:
+                    sections.append(current)
+                current = {}
+                continue
+            if "=" in line:
+                key, value = line.split("=", 1)
+                current[key.strip()] = value.strip()
+        if current:
+            sections.append(current)
+        for section in sections:
+            rel = section.get("Path")
+            if not rel:
+                continue
+            path = Path(rel) if section.get("IsRelative", "1") == "0" else root / rel
+            if path.is_dir() and path not in seen:
+                seen.add(path)
+                found.append(path)
+    return found
 
 
 def rgb_list(value: str) -> list[int]:
@@ -551,11 +589,7 @@ def install_firefox_theme() -> None:
     import uuid
 
     now_ms = int(time.time() * 1000)
-    profiles = [
-        HOME / ".config/mozilla/firefox/PROFILE.dev-edition-default",
-        HOME / ".config/mozilla/firefox/PROFILE.default-release",
-        HOME / ".config/mozilla/firefox/PROFILE.default",
-    ]
+    profiles = firefox_profiles()
     for profile in profiles:
         if not profile.is_dir():
             continue
@@ -663,9 +697,10 @@ def install_firefox_detach_tab() -> None:
         zf.writestr("manifest.json", manifest_path.read_text(encoding="utf-8"))
         zf.writestr("background.js", background.read_text(encoding="utf-8"))
 
-    profile = HOME / ".config/mozilla/firefox/PROFILE.dev-edition-default"
-    if not profile.is_dir():
+    profiles = firefox_profiles()
+    if not profiles:
         return
+    profile = profiles[0]
     ext_dir = profile / "extensions"
     ext_dir.mkdir(parents=True, exist_ok=True)
     dest = ext_dir / f"{addon_id}.xpi"
@@ -752,10 +787,6 @@ def main() -> None:
         merge_discord,
         merge_bottom,
         patch_hyprlock,
-        patch_fish,
-        patch_starship,
-        ensure_mpv_include,
-        ensure_btop_theme,
         install_firefox_theme,
         install_firefox_detach_tab,
     ):

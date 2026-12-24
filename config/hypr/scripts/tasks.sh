@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # super+i. open the task manager, press again to close.
-class=btop-tasks
+class=htop-tasks
 addr=$(hyprctl clients -j | python3 -c '
 import json, sys
 class_name = sys.argv[1]
@@ -23,4 +23,4 @@ exec kitty --class "$class" --title Tasks \
     --override remember_window_size=no \
     --override cursor_trail=0 \
     --override cursor_blink_interval=0 \
-    btop
+    htop

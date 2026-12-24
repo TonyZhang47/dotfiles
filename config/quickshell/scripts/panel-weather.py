@@ -1,21 +1,31 @@
 #!/usr/bin/env python3
-"""Local weather for Super+C. Open-Meteo first, NWS if that fails."""
+"""Local weather for the power screen. Open-Meteo first, NWS if that fails."""
 import json
 import os
+import sys
 import time
+import urllib.parse
 import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from weather_location import load as load_location
 
 CACHE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "qs-weather.json")
 TTL = 10 * 60
-LAT, LON = 0.0, 0.0
 TIMEOUT = 12
 UA = "hyprland-rice/1.0 (desktop; +https://forecast.weather.gov)"
+LOCATION = load_location() or {}
+LAT = LOCATION.get("lat")
+LON = LOCATION.get("lon")
+CITY = LOCATION.get("city") or "Local"
+TIMEZONE = LOCATION.get("timezone") or "auto"
 OPEN_METEO = (
     "https://api.open-meteo.com/v1/forecast"
     f"?latitude={LAT}&longitude={LON}"
     "&current=temperature_2m,apparent_temperature,weather_code,is_day"
     "&temperature_unit=fahrenheit"
-    "&timezone=auto"
+    f"&timezone={urllib.parse.quote(str(TIMEZONE))}"
 )
 NWS_POINTS = f"https://api.weather.gov/points/{LAT},{LON}"
 FALLBACK = {
@@ -23,7 +33,7 @@ FALLBACK = {
     "temp": "--",
     "temp_c": "--",
     "text": "Weather unavailable",
-    "city": "Local",
+    "city": CITY,
 }
 
 # WMO weather interpretation codes.
@@ -90,7 +100,7 @@ def payload(icon: str, temp_f, text: str, feels: str = "") -> dict:
         "temp_c": f"{temp_c}°C" if temp_c is not None else "--",
         "feels": feels,
         "text": text,
-        "city": "Local",
+        "city": CITY,
     }
 
 
@@ -103,6 +113,8 @@ def icon_from_text(text: str, day: bool) -> str:
 
 
 def fetch_open_meteo() -> dict:
+    if LAT is None or LON is None:
+        raise RuntimeError("weather location unavailable")
     cur = get_json(OPEN_METEO).get("current") or {}
     f = cur.get("temperature_2m")
     feels = cur.get("apparent_temperature")
@@ -114,6 +126,8 @@ def fetch_open_meteo() -> dict:
 
 
 def fetch_nws() -> dict:
+    if LAT is None or LON is None:
+        raise RuntimeError("weather location unavailable")
     points = get_json(NWS_POINTS)
     hourly = (points.get("properties") or {}).get("forecastHourly")
     if not hourly:

@@ -41,9 +41,9 @@ DEFAULTS = {
     "idle_dim": 60,
     "idle_lock": 300,
     "idle_sleep": 1800,
-    "monitor_mode": "2880x1800",
-    "monitor_scale": 1.5,
-    "monitor_rate": 120,
+    "monitor_mode": "preferred",
+    "monitor_scale": 1.0,
+    "monitor_rate": 60,
 }
 
 LAYOUTS = {"", "dvorak", "colemak"}
@@ -341,7 +341,7 @@ def apply_display(name, res, rate, scale):
     data["monitor_scale"] = scale_f
     data = normalize(data)
     write_lua(data)
-    position = "0x0" if name == "eDP-1" else "auto"
+    position = "0x0" if name.startswith("eDP") else "auto"
     expr = (
         "hl.monitor({ output = "
         + json.dumps(name)

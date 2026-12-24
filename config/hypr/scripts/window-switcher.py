@@ -3,6 +3,7 @@
 import json
 import subprocess
 import sys
+from pathlib import Path
 
 
 def hypr(*args):
@@ -94,7 +95,7 @@ def main():
             "-p",
             "Task View",
             "-config",
-            "__HOME__/.config/rofi/config.rasi",
+            str(Path.home() / ".config/rofi/config.rasi"),
             "-theme-str",
             "window { width: 640px; } listview { lines: 12; fixed-height: false; }",
         ],

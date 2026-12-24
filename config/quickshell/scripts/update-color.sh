@@ -80,11 +80,7 @@ mkdir -p \
     "$HOME/.config/rice" \
     "$HOME/.config/gtk-3.0" \
     "$HOME/.config/gtk-4.0" \
-    "$HOME/.config/qt5ct/colors" \
-    "$HOME/.config/qt6ct/colors" \
-    "$HOME/.config/btop/themes" \
-    "$HOME/.config/heroic/themes" \
-    "$HOME/.config/mpv"
+    "$HOME/.config/qt6ct/colors"
 SCHEME="$HOME/.config/rice/scheme.json"
 MODE_FILE="$HOME/.config/rice/color-mode"
 MODE=$(tr -d '[:space:]' <"$MODE_FILE" 2>/dev/null || true)

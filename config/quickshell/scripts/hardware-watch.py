@@ -72,7 +72,7 @@ def read_sensors() -> dict[str, float]:
             label = read_text(chip_dir / f"{stem}_label")
             if chip == "nvme" and nvme_has_composite and label.lower() != "composite":
                 continue
-            # Some ASUS boards expose a stuck 20 C ACPI zone that is not a real sensor.
+            # Some boards expose a stuck ACPI zone that is not a real sensor.
             if chip == "acpitz" and stem == "temp2" and temp_c <= 25.0:
                 continue
 

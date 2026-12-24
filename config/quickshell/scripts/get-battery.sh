@@ -62,7 +62,7 @@ try:
 except Exception:
     raise SystemExit(0)
 for monitor in monitors:
-    if monitor.get("name") == "eDP-1":
+    if str(monitor.get("name") or "").startswith("eDP"):
         print(round(monitor.get("refreshRate") or 0))
         break
 ' 2>/dev/null || true
@@ -70,7 +70,10 @@ for monitor in monitors:
 
 stamp="${XDG_RUNTIME_DIR:-/tmp}/battery-ac-online"
 want=60
-[ "$online" = 1 ] && want=120
+if [ "$online" = 1 ]; then
+    want=$(awk '$1 == "monitor_rate" { gsub(/[",]/, "", $3); print $3; exit }' "$HOME/.config/hypr/settings.lua" 2>/dev/null || true)
+    want=${want:-60}
+fi
 if [ ! -f "$stamp" ]; then
     printf '%s\n' "$online" >"$stamp"
     "$HOME/.config/quickshell/scripts/on-power-source.sh"

@@ -334,7 +334,7 @@ PanelWindow {
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: ShellState.script("open.sh", ["nemo", modelData[1]])
+                                onClicked: ShellState.script("open.sh", ["xdg-open", modelData[1]])
                             }
                         }
                     }
