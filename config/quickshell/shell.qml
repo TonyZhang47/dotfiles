@@ -14,7 +14,6 @@ ShellRoot {
     Overview {}
     Vpn {}
     Power {}
-    DeskOverlay {}
 
     // Keep the overview wallpaper decoded so Super+Tab does not hitch on first paint.
     PanelWindow {
@@ -78,18 +77,6 @@ ShellRoot {
             ShellState.hidePanels()
         }
 
-        function overlayOn(): void {
-            ShellState.setOverlay(true)
-        }
-
-        function overlayOff(): void {
-            ShellState.setOverlay(false)
-        }
-
-        function homeShow(): void {}
-        function deskHold(): void {}
-        function deskShow(): void {}
-
         function open(): string {
             return ShellState.open
         }
@@ -102,10 +89,5 @@ ShellRoot {
         Component.onCompleted: {
             setText("1\n")
         }
-    }
-
-    Component.onCompleted: {
-        const overlay = (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/desk-overlay"
-        // overlay state is watched by State
     }
 }

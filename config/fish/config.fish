@@ -12,14 +12,14 @@ set -g fish_greeting ""
 # hex values get rewritten when the wallpaper changes
 set -g fish_color_normal normal
 set -g fish_color_command white --bold
-set -g fish_color_param bd8765
-set -g fish_color_valid_path --underline bd8765
+set -g fish_color_param b3934f
+set -g fish_color_valid_path --underline b3934f
 set -g fish_color_keyword magenta
 set -g fish_color_quote yellow
-set -g fish_color_redirection 84b3cb
-set -g fish_color_end b18e4c
+set -g fish_color_redirection b9ba5d
+set -g fish_color_end 9f9a44
 set -g fish_color_operator brmagenta
-set -g fish_color_escape 84b3cb
+set -g fish_color_escape b9ba5d
 set -g fish_color_comment brblack
 set -g fish_color_autosuggestion brblack
 set -g fish_color_selection white --background=brblack

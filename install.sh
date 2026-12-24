@@ -14,7 +14,8 @@ PACMAN_PKGS=(
   kitty rofi nemo mako quickshell
   playerctl brightnessctl grim slurp wl-clipboard tesseract tesseract-data-eng
   pipewire pipewire-alsa pipewire-pulse wireplumber pavucontrol
-  cava gtk3 gtk4 gcc pkgconf
+  cava gtk3 gtk4 gcc pkgconf make git
+  pixman libdrm pango libinput systemd-libs wayland libxkbcommon
   imagemagick ffmpeg inotify-tools curl jq
   ttf-iosevka-nerd ttf-jetbrains-mono-nerd
   noto-fonts noto-fonts-cjk noto-fonts-emoji adwaita-fonts
@@ -317,6 +318,7 @@ rewrite_home() {
     "$HOME/.config/systemd/user/wallpaper-watch.service"
     "$HOME/.config/systemd/user/clip-history.service"
     "$HOME/.config/systemd/user/hardware-watch.service"
+    "$HOME/.config/systemd/user/terminal-input-watch.service"
     "$HOME/.config/systemd/user/quickshell.service"
     "$HOME/.config/mozilla/native-messaging-hosts/rice_theme.json"
     "$HOME/.mozilla/native-messaging-hosts/rice_theme.json"
@@ -413,10 +415,10 @@ tune_gpu() {
 enable_user_services() {
   log "User services"
   systemctl --user daemon-reload || true
-  systemctl --user enable wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service quickshell.service || true
+  systemctl --user enable wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service terminal-input-watch.service quickshell.service || true
   systemctl --user enable pipewire.service pipewire-pulse.service wireplumber.service || true
   systemctl --user enable hyprpolkitagent.service || true
-  systemctl --user start wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service \
+  systemctl --user start wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service terminal-input-watch.service \
     pipewire.service pipewire-pulse.service wireplumber.service \
     hyprpolkitagent.service || echo "User services are enabled. They start with the graphical session."
 }
@@ -444,8 +446,8 @@ Run fish, or change it with:  chsh -s /usr/bin/fish
 Super+comma opens Kitty. Super+E opens Nemo. Super+Space opens the app launcher.
 Super+Shift+T picks a wallpaper. Stills live in ~/.config/wallpapers. Videos live in ~/.config/live-wallpapers.
 Super+C toggles the idle lock. Super+R toggles warm light.
-Super+L opens power, reboot, lock, and sleep. Super+Shift+comma opens look settings.
-F4 shows or hides the desktop overlay. Super+Alt+V opens clipboard history.
+Super+L opens power, clock, and stats. Super+Shift+comma opens look settings.
+Super+Alt+V opens clipboard history. Super+Tab opens the desktop overview.
 Super+F opens VPN connections. Super+D detaches the current Firefox tab. Super+I opens the task manager.
 
 The binds are written for Dvorak unless you switched the layout during install.

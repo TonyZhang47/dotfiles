@@ -1,14 +1,11 @@
 pragma Singleton
 import Quickshell
-import Quickshell.Io
 import QtQuick
 
 Singleton {
     id: root
 
     property string open: ""
-    property bool overlay: false
-    property bool overlayWanted: false
 
     readonly property var panels: ["control-center", "wallpaper", "settings", "notifications", "launcher", "vpn", "overview", "power"]
 
@@ -27,11 +24,6 @@ Singleton {
             root.open = name
     }
 
-    function setOverlay(on) {
-        root.overlayWanted = on
-        root.overlay = on
-    }
-
     function run(args) {
         Quickshell.execDetached(args)
     }
@@ -48,20 +40,5 @@ Singleton {
         if (extra)
             cmd.push(...extra)
         Quickshell.execDetached(cmd)
-    }
-
-    FileView {
-        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/desk-overlay"
-        watchChanges: true
-        onLoadedChanged: if (loaded) applyDesk()
-        onFileChanged: {
-            reload()
-            applyDesk()
-        }
-        function applyDesk() {
-            const on = text().trim() !== "0" && text().trim() !== ""
-            ShellState.overlayWanted = on
-            ShellState.overlay = on
-        }
     }
 }

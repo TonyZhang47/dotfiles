@@ -21,7 +21,10 @@ cd Hyprland
 matugen reads the current picture and recolors Quickshell, Kitty, Rofi, Mako, GTK, Qt, cava, btop, Neovim, and Firefox. A new wallpaper rebuilds the palette.
 
 **Overlays instead of a bar**
-Quickshell draws the launcher, settings, notifications, power screen, VPN list, wallpaper picker, and Super+Tab overview. `F4` shows or hides the desktop overlay. It starts hidden.
+Quickshell draws the launcher, settings, notifications, power screen, VPN list, wallpaper picker, and Super+Tab overview.
+
+**Scroll that keeps moving**
+A Hyprland plugin carries a touchpad fling after the fingers lift. Browsers keep their own scrolling. Kitty uses its own momentum. The first login builds the plugin.
 
 **Look settings**
 `Super+Shift+comma` opens gaps, blur, rounding, the wallpaper transition, and warm-light warmth. The values are written to `~/.config/hypr/settings.lua` and read on the next config load.
@@ -74,7 +77,7 @@ The installer also:
 * Copies `config/` to `~/.config/`, the GTK 2 theme file to `~/.gtkrc-2.0`, the local binaries, and the desktop files. Wallpapers already in `~/.config/wallpapers` and `~/.config/live-wallpapers` stay where they are.
 * Rewrites the author's home path (`__HOME__`) to your home directory.
 * Points Electron apps at this machine's AMD render node. If the machine has no AMD GPU, that override is removed.
-* Enables Quickshell, wallpaper previews, hyprsunset, clipboard history, hardware temperature notices, PipeWire, and the Hyprland polkit agent.
+* Enables Quickshell, wallpaper previews, hyprsunset, clipboard history, hardware temperature notices, terminal input notices, PipeWire, and the Hyprland polkit agent.
 
 Spotify's login and editor, browser, and git profiles are not in this repo. Log into Spotify yourself.
 
@@ -118,13 +121,13 @@ git pull
 | Piece | Choice |
 | --- | --- |
 | Window manager | Hyprland, configured in Lua. Dwindle layout, blur, gaps, rounded corners |
-| Desktop | Quickshell clock, weather, and stats. `F4` shows or hides the overlay |
-| Terminal | Kitty, Iosevka Nerd Font Mono |
+| Desktop | Quickshell launcher, settings, notifications, and Super+Tab overview |
+| Terminal | Kitty, Iosevka Nerd Font Mono. `Ctrl+Shift+A` selects the current command |
 | Launcher | Quickshell. `Super+Shift+Space` still opens Rofi's run prompt |
 | Files | Nemo |
 | Notifications | Mako, with history on `Super+Shift+N` |
 | Lock screen | hyprlock and cava bars |
-| Power screen | Current wallpaper, blurred, with shutdown, reboot, lock, and sleep |
+| Power screen | Clock, weather, stats, and the current wallpaper, with shutdown, reboot, lock, and sleep |
 | Wallpaper | `awww` for stills and GIFs, `mpvpaper` for videos |
 | GTK | adw-gtk3-dark |
 | Cursor | Bibata Modern Ice |
@@ -190,7 +193,7 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | Super + Shift + N | Notification history |
 | Super + Shift + A | Machine specs |
 | Super + I | Task manager |
-| Super + L | Shutdown, reboot, lock, and sleep |
+| Super + L | Power screen, with the clock and machine stats |
 | Super + F | VPN connections |
 | Super + D | Detach the current Firefox tab |
 | Super + C | Toggle idle lock |
@@ -199,7 +202,6 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | Super + Shift + S | Screenshot region saved to `~/Pictures/Screenshots` |
 | Alt + S | Copy text from a screen region |
 | Super + Alt + V | Clipboard history |
-| F4 | Show or hide the desktop overlay |
 | Escape | Close a panel, picker, or notification |
 
 **Media**
@@ -226,7 +228,7 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | `config/kitty/`, `rofi/`, `mako/` | Programs themed from the wallpaper |
 | `config/wallpapers/` | Pictures the picker shows |
 | `config/rice/cssreload.c` | GTK module so Nemo can recolor without closing |
-| `config/systemd/user/` | Quickshell, wallpaper previews, hyprsunset, clipboard, hardware watch |
+| `config/systemd/user/` | Quickshell, wallpaper previews, hyprsunset, clipboard, hardware watch, terminal input notices |
 | `home/.gtkrc-2.0` | GTK 2 theme |
 | `local-bin/` | qs wrapper, hyprsunset, CSV opener, and Wayland launchers for Discord, Slack, and Orca |
 | `local-share/applications/` | Firefox, Neovim, CSV, Spotify, and the Electron launchers |
@@ -239,7 +241,7 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 
 Official repositories:
 
-`hyprland` `hypridle` `hyprlock` `hyprsunset` `hyprshutdown` `hyprpolkitagent` `hyprpaper` `hyprshot` `xdg-desktop-portal-hyprland` `xdg-desktop-portal-gtk` `kitty` `rofi` `nemo` `mako` `quickshell` `awww` `matugen` `ffmpeg` `firefox-developer-edition` `pipewire` `wireplumber` `cava` `btop` `csvlens` `rog-control-center` `grim` `slurp` `wl-clipboard` `tesseract` `jq` `playerctl` `brightnessctl` `adw-gtk-theme` `qt6ct` `nwg-look` `fish` `starship` `fastfetch` `neovim` `ttf-jetbrains-mono-nerd` `ttf-iosevka-nerd` `noto-fonts` `adwaita-fonts`
+`hyprland` `hypridle` `hyprlock` `hyprsunset` `hyprshutdown` `hyprpolkitagent` `hyprpaper` `hyprshot` `xdg-desktop-portal-hyprland` `xdg-desktop-portal-gtk` `kitty` `rofi` `nemo` `mako` `quickshell` `awww` `matugen` `ffmpeg` `firefox-developer-edition` `pipewire` `wireplumber` `cava` `btop` `csvlens` `rog-control-center` `grim` `slurp` `wl-clipboard` `tesseract` `jq` `playerctl` `brightnessctl` `adw-gtk-theme` `qt6ct` `nwg-look` `fish` `starship` `fastfetch` `neovim` `ttf-jetbrains-mono-nerd` `ttf-iosevka-nerd` `noto-fonts` `adwaita-fonts` `make` `git`
 
 Chaotic-AUR, or the AUR through yay:
 

@@ -33,7 +33,7 @@ DEFAULTS = {
     "accel_profile": "flat",
     "natural_scroll": False,
     "tap_to_click": True,
-    "scroll_factor": 0.2,
+    "scroll_factor": 0.7,
     "vrr": 0,
     "night_temp": 3500,
     "wallpaper_transition": "random",

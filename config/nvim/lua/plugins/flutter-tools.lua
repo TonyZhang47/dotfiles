@@ -29,11 +29,9 @@ return {
           open_cmd = "tabedit", -- Command to use for opening the dev logs
         },
         lsp = {
-          color = {
-            enabled = true, -- Enable colors for LSP diagnostics
-            background = true, -- Use background color for Flutter's diagnostics
-          },
           on_attach = function(_, bufnr)
+            -- Neovim 0.12+ draws Flutter color swatches itself.
+            vim.lsp.document_color.enable(true, { bufnr = bufnr })
             -- Keybindings for LSP actions
             local opts = { noremap = true, silent = true }
             vim.api.nvim_buf_set_keymap(bufnr, "n", "gd", "<Cmd>lua vim.lsp.buf.definition()<CR>", opts)

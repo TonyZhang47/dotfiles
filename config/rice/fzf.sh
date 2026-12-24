@@ -1,2 +1,2 @@
 # Wallpaper colors for fzf / eza. Sourced from rice.zsh.
-export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:+$FZF_DEFAULT_OPTS }--color=bg:#1c1b11,fg:#c0ada1,hl:#45a198,bg+:#312f1f,fg+:#c0ada1,hl+:#45a198,info:#b39279,prompt:#45a198,pointer:#c0ada1,marker:#bd8765,spinner:#45a198,header:#b39279,border:#46442d"
+export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:+$FZF_DEFAULT_OPTS }--color=bg:#1d2021,fg:#beb4a4,hl:#b8905a,bg+:#2e3335,fg+:#beb4a4,hl+:#b8905a,info:#ac9a7a,prompt:#b8905a,pointer:#beb4a4,marker:#b3934f,spinner:#b8905a,header:#ac9a7a,border:#41484a"

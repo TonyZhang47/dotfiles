@@ -44,7 +44,7 @@ PanelWindow {
     property var look: ({
         gaps_in: 9, gaps_out: 18, rounding: 14, border_size: 0, blur: true, blur_size: 5, blur_passes: 2,
         animations: true, shadow: true, cursor_size: 20, repeat_rate: 25, repeat_delay: 300, sensitivity: 1,
-        kb_variant: "dvorak", accel_profile: "flat", natural_scroll: false, tap_to_click: true, scroll_factor: 0.2,
+        kb_variant: "dvorak", accel_profile: "flat", natural_scroll: false, tap_to_click: true, scroll_factor: 0.7,
         vrr: 0, night_temp: 3500, wallpaper_transition: "random", wallpaper_duration: 1.8,
         idle_dim: 60, idle_lock: 300, idle_sleep: 1800
     })
@@ -677,7 +677,7 @@ PanelWindow {
                             model: [
                                 ["Open", [["Super + Space", "Search apps"], ["Super + Shift + Space", "Run a command"], ["Super + ,", "Terminal"], ["Super + T", "Browser"], ["Super + E", "Files"], ["Super + J", "Music"]]],
                                 ["Windows", [["Super + '", "Close window"], ["Super + H", "Float"], ["Super + B", "Fullscreen"], ["Super + Tab", "Zoom out and scroll desktops"], ["Alt + Tab", "Last window"]]],
-                                ["System", [["Super + L", "Power screen"], ["Super + F", "VPN"], ["Super + C", "Idle lock"], ["Super + R", "Warm light"], ["Super + Shift + ,", "Settings"], ["Super + Shift + N", "Notifications"], ["Super + Shift + T", "Wallpapers"]]]
+                                ["System", [["Super + L", "Power, clock, and stats"], ["Super + F", "VPN"], ["Super + C", "Idle lock"], ["Super + R", "Warm light"], ["Super + Shift + ,", "Settings"], ["Super + Shift + N", "Notifications"], ["Super + Shift + T", "Wallpapers"]]]
                             ]
                             Column {
                                 width: page.width

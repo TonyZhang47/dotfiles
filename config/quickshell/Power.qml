@@ -30,8 +30,12 @@ PanelWindow {
     }
 
     property int sel: 2
+    property date clock: new Date()
     property string bg: ""
     property string wallpaper: ""
+    property string iconDir: ""
+    property int iconStamp: 0
+    readonly property int iconPx: Math.max(26, Math.round(26 * root.devicePixelRatio))
 
     readonly property string photo: {
         if (bg)
@@ -63,6 +67,16 @@ PanelWindow {
         bgProc.running = true
     }
 
+    function loadIcons() {
+        iconProc.running = true
+    }
+
+    function iconSource(name) {
+        if (!iconDir)
+            return Quickshell.iconPath(name, true)
+        return "file://" + iconDir + "/" + name + ".svg?v=" + iconStamp
+    }
+
     function stillPath(raw) {
         const path = String(raw || "").trim()
         if (!path)
@@ -82,11 +96,15 @@ PanelWindow {
         if (!visible)
             return
         sel = 2
+        clock = new Date()
         loadBg()
         keys.forceActiveFocus()
     }
 
-    Component.onCompleted: loadBg()
+    Component.onCompleted: {
+        loadBg()
+        loadIcons()
+    }
 
     FileView {
         path: (Quickshell.env("HOME") || "") + "/.config/wallpapers/.current"
@@ -97,6 +115,29 @@ PanelWindow {
             root.loadBg()
         }
         onAdapterUpdated: root.wallpaper = root.stillPath(text())
+    }
+
+    FileView {
+        path: Theme.config + "/colors.scss"
+        watchChanges: true
+        onFileChanged: {
+            reload()
+            root.loadIcons()
+        }
+    }
+
+    Process {
+        id: iconProc
+        command: ["bash", Theme.scripts + "/power-icons.sh"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const path = text.trim()
+                if (path) {
+                    root.iconDir = path
+                    root.iconStamp += 1
+                }
+            }
+        }
     }
 
     Process {
@@ -133,67 +174,167 @@ PanelWindow {
         }
     }
 
+    readonly property var stats: [
+        { label: "CPU", value: Sys.cpu },
+        { label: "RAM", value: Sys.memory },
+        { label: "Disk", value: Sys.disk },
+        { label: "Battery", value: Sys.battery }
+    ]
+    readonly property int tile: 118
+    readonly property int gap: 14
+    readonly property int grid: tile * 4 + gap * 3
+    readonly property color card: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b, 0.84)
+
     Column {
         anchors.centerIn: parent
-        spacing: 10
+        spacing: 0
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatTime(Sys.now, "hh:mm")
+            text: Qt.formatDate(root.clock, "dddd").toUpperCase()
             color: Theme.foreground
+            opacity: 0.72
             font.family: Theme.font
             font.weight: Font.Light
-            font.pixelSize: 84
-        }
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatDateTime(Sys.now, "dddd, MMMM dd").toUpperCase()
-            color: Theme.color5
-            font.family: Theme.font
-            font.pixelSize: 13
-            font.letterSpacing: 3
-        }
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: {
-                const hour = Sys.now.getHours()
-                if (hour < 5) return "Good Night"
-                if (hour < 12) return "Good Morning"
-                if (hour < 18) return "Good Afternoon"
-                return "Good Evening"
-            }
-            color: Theme.color4
-            font.family: Theme.font
-            font.pixelSize: 12
+            font.pixelSize: 18
+            font.letterSpacing: 10
         }
 
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 18
-            topPadding: 12
-            Repeater {
-                model: root.actions
-                Column {
-                    spacing: 10
+            topPadding: 6
+            Text {
+                text: Qt.formatTime(root.clock, "hh:mm")
+                color: Theme.foreground
+                font.family: Theme.font
+                font.weight: Font.Light
+                font.pixelSize: 112
+            }
+            Text {
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 20
+                text: Qt.formatTime(root.clock, ":ss.zzz")
+                color: Theme.color6
+                font.family: Theme.font
+                font.weight: Font.Light
+                font.pixelSize: 28
+            }
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Qt.formatDate(root.clock, "MMMM d")
+            color: Theme.color6
+            font.family: Theme.font
+            font.weight: Font.Light
+            font.pixelSize: 16
+            font.letterSpacing: 3
+        }
+
+        Column {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: root.grid
+            spacing: 14
+            topPadding: 34
+
+            Rectangle {
+                width: parent.width
+                height: 64
+                radius: 22
+                color: root.card
+
+                Text {
+                    anchors.centerIn: parent
+                    text: (Sys.weather.temp_c || "--") + "   ·   " + (Sys.weather.text || "") + "   ·   " + (Sys.weather.city || "")
+                    color: Theme.foreground
+                    font.family: Theme.font
+                    font.weight: Font.Light
+                    font.pixelSize: 18
+                }
+                MouseArea { anchors.fill: parent }
+            }
+
+            Row {
+                width: parent.width
+                spacing: root.gap
+                Repeater {
+                    model: root.stats
                     Rectangle {
-                        width: 112
+                        width: root.tile
+                        height: 96
+                        radius: 22
+                        color: root.card
+                        MouseArea { anchors.fill: parent }
+
+                        Column {
+                            anchors.centerIn: parent
+                            spacing: 7
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: modelData.label.toUpperCase()
+                                color: Theme.color5
+                                font.family: Theme.font
+                                font.pixelSize: 11
+                                font.letterSpacing: 2
+                            }
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: modelData.value + "%"
+                                color: Theme.foreground
+                                font.family: Theme.font
+                                font.weight: Font.Light
+                                font.pixelSize: 26
+                            }
+                            Rectangle {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                width: 68
+                                height: 4
+                                radius: 2
+                                color: Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.16)
+                                Rectangle {
+                                    width: parent.width * Math.max(0, Math.min(1, modelData.value / 100))
+                                    height: parent.height
+                                    radius: 2
+                                    color: Theme.color6
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Row {
+                width: parent.width
+                spacing: root.gap
+                topPadding: 10
+                Repeater {
+                    model: root.actions
+                    Rectangle {
+                        width: root.tile
                         height: 112
                         radius: 22
-                        color: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b, 0.72)
+                        color: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b, root.sel === index ? 0.94 : 0.84)
+                        border.width: root.sel === index ? 1 : 0
+                        border.color: Qt.rgba(Theme.foreground.r, Theme.foreground.g, Theme.foreground.b, 0.32)
                         Column {
                             anchors.centerIn: parent
                             spacing: 10
-                            Text {
+                            Item {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: {
-                                    if (modelData.label === "Shutdown") return "⏻"
-                                    if (modelData.label === "Reboot") return "↻"
-                                    if (modelData.label === "Lock") return ""
-                                    return ""
+                                width: 26
+                                height: 26
+                                Image {
+                                    anchors.centerIn: parent
+                                    width: 26
+                                    height: 26
+                                    source: root.iconSource(modelData.icon)
+                                    sourceSize: Qt.size(root.iconPx, root.iconPx)
+                                    fillMode: Image.PreserveAspectFit
+                                    horizontalAlignment: Image.AlignHCenter
+                                    verticalAlignment: Image.AlignVCenter
+                                    smooth: true
+                                    mipmap: false
                                 }
-                                color: Theme.foreground
-                                font.family: Theme.font
-                                font.pixelSize: 26
                             }
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
@@ -201,6 +342,7 @@ PanelWindow {
                                 color: Theme.foreground
                                 font.family: Theme.font
                                 font.pixelSize: 13
+                                horizontalAlignment: Text.AlignHCenter
                             }
                         }
                         MouseArea {
@@ -210,16 +352,15 @@ PanelWindow {
                             onClicked: root.act(index)
                         }
                     }
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        visible: root.sel === index
-                        text: "────"
-                        color: Theme.foreground
-                        font.family: Theme.font
-                        font.pixelSize: 9
-                    }
                 }
             }
         }
+    }
+
+    Timer {
+        interval: 16
+        running: root.open
+        repeat: true
+        onTriggered: root.clock = new Date()
     }
 }

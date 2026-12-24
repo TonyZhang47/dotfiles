@@ -94,6 +94,8 @@ hl.exec_cmd("pgrep -f '/quickshell/scripts/watch-wallpapers.sh' >/dev/null || se
 hl.exec_cmd("systemctl --user start clip-history.service")
 hl.exec_cmd("systemctl --user start hardware-watch.service")
 hl.exec_cmd("systemctl --user start wallpaper-watch.service")
+hl.exec_cmd("systemctl --user start terminal-input-watch.service")
+hl.exec_cmd("__HOME__/.config/hypr/scripts/load-kinetic-scroll.sh")
 end)
 
 
@@ -254,7 +256,7 @@ hl.config({
         force_no_accel = false,
         touchpad = {
             natural_scroll = opt("natural_scroll", false),
-            scroll_factor = opt("scroll_factor", 0.2),
+            scroll_factor = opt("scroll_factor", 0.7),
             tap_to_click = opt("tap_to_click", true),
         },
     },
@@ -265,6 +267,29 @@ hl.gesture({
     direction = "horizontal",
     action = "workspace"
 })
+
+-- Touchpad fling after the fingers lift. Browsers keep their own kinetic
+-- scrolling; kitty already has momentum in its scrollback.
+-- Plugin keys use underscores, and they only exist after the plugin loads.
+pcall(function()
+    hl.config({
+        plugin = {
+            kinetic_scroll = {
+                enabled = 1,
+                decel = 0.92,
+                min_velocity = 0.5,
+                interval_ms = 8,
+                delta_multiplier = 1.0,
+                disable_in_browser = 1,
+                stop_on_target_change = 1,
+                disabled_classes = "kitty",
+                debug = 0,
+                stop_on_click = 0,
+                stop_on_focus = 0,
+            },
+        },
+    })
+end)
 
 ---------------------
 ---- KEYBINDINGS ----
@@ -460,22 +485,6 @@ hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("__HOME__/.config/quickshell/scripts/
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("__HOME__/.config/hypr/scripts/firefox-detach-tab.sh"))
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("__HOME__/.config/hypr/scripts/tasks.sh"))
 
--- home set is saved but left unmapped. F4 toggles the centered overlay above windows.
-hl.layer_rule({
-    name = "desk-still",
-    match = { namespace = "^qs-desk$" },
-    no_anim = true,
-    animation = "fade",
-})
-
-hl.layer_rule({
-    name = "desk-overlay",
-    match = { namespace = "^qs-overlay$" },
-    no_anim = true,
-    animation = "fade",
-    order = 100,
-})
-
 hl.layer_rule({
     name = "overview-still",
     match = { namespace = "^qs-overview$" },
@@ -496,35 +505,6 @@ hl.layer_rule({
     order = 200,
 })
 
--- off at login. the flag survives a reload, not a reboot.
-local deskStatePath = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/desk-overlay"
-
-local function deskRequest(arg)
-    local mapped = arg
-    if arg == "overlay-on" then mapped = "overlayOn"
-    elseif arg == "overlay-off" then mapped = "overlayOff"
-    elseif arg == "home-show" then mapped = "homeShow"
-    elseif arg == "desk-hold" then mapped = "deskHold"
-    elseif arg == "desk-show" then mapped = "deskShow"
-    end
-    return "__HOME__/.local/bin/qs ipc call shell " .. mapped .. " >/dev/null 2>&1"
-end
-
-local function readDeskRaised()
-    local f = io.open(deskStatePath, "r")
-    if not f then return false end
-    local line = f:read("*l")
-    f:close()
-    return line ~= "0"
-end
-
-local function writeDeskRaised(raised)
-    local f = io.open(deskStatePath, "w")
-    if not f then return end
-    f:write(raised and "1\n" or "0\n")
-    f:close()
-end
-
 local function workspaceId(ws)
     if type(ws) == "number" then return ws end
     if ws == nil then return nil end
@@ -533,8 +513,7 @@ local function workspaceId(ws)
     return nil
 end
 
--- mapping the desk under a real fullscreen sticks the layer at alpha 0.
--- a fullscreen window on another workspace does not.
+-- a fullscreen window on another workspace does not count
 local function anyFullscreen()
     local active = nil
     if hl.get_active_workspace ~= nil then
@@ -568,24 +547,7 @@ local function syncOverlayFocusSoon()
     hl.timer(syncOverlayFocus, { timeout = 50, type = "oneshot" })
 end
 
-local function pushOverlay()
-    local arg = readDeskRaised() and "overlay-on" or "overlay-off"
-    hl.dispatch(hl.dsp.exec_cmd(deskRequest(arg)))
-end
-
-local function showHome()
-    if anyFullscreen() then return end
-    hl.dispatch(hl.dsp.exec_cmd(deskRequest("home-show")))
-end
-
-hl.bind("F4", function()
-    writeDeskRaised(not readDeskRaised())
-    pushOverlay()
-end)
-
 hl.on("window.fullscreen", function()
-    showHome()
-    pushOverlay()
     syncOverlayFocusSoon()
 end)
 
@@ -594,22 +556,6 @@ hl.on("window.close", function()
 end)
 
 syncOverlayFocus()
-
--- quickshell isn't ready on the first timer
-local qsReadyPath = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/qs-ready"
-local function bootDesk(left)
-    return function()
-        local ready = io.open(qsReadyPath, "r")
-        if ready then ready:close() end
-        if (not ready or anyFullscreen()) and left > 0 then
-            hl.timer(bootDesk(left - 1), { timeout = 500, type = "oneshot" })
-            return
-        end
-        showHome()
-        pushOverlay()
-    end
-end
-hl.timer(bootDesk(360), { timeout = 500, type = "oneshot" })
 
 local function activeWindow()
     if hl.get_active_window == nil then return nil end
@@ -676,13 +622,12 @@ hl.window_rule({
     suppress_event = "maximize",
 })
 
--- new windows float. empty xwayland classes stay unmatched.
+-- new windows float at the size the app asks for. empty xwayland classes stay unmatched.
 hl.window_rule({
     name  = "spawn-float",
     match = { class = ".+" },
     float = true,
     center = true,
-    size  = { "(monitor_w*0.52)", "(monitor_h*0.58)" },
 })
 
 hl.window_rule({
@@ -690,7 +635,6 @@ hl.window_rule({
     match = { initial_class = ".+" },
     float = true,
     center = true,
-    size  = { "(monitor_w*0.52)", "(monitor_h*0.58)" },
 })
 
 -- specs uses two columns at the normal kitty font
@@ -732,6 +676,41 @@ local function spawnOtherFloats(w)
     return list or {}
 end
 
+local function vec2(value)
+    if type(value) ~= "table" then return nil, nil end
+    local x = tonumber(value.x or value[1])
+    local y = tonumber(value.y or value[2])
+    return x, y
+end
+
+local function logicalMonitorSize(w)
+    local mon = w and w.monitor or nil
+    if mon == nil then return nil, nil end
+    local scale = tonumber(mon.scale) or 1
+    if scale <= 0 then scale = 1 end
+    local width = tonumber(mon.width) or 0
+    local height = tonumber(mon.height) or 0
+    if width <= 0 or height <= 0 then return nil, nil end
+    return math.floor(width / scale + 0.5), math.floor(height / scale + 0.5)
+end
+
+-- keep a newly opened float inside the monitor, without forcing one default size
+local function fitOpenedWindow(w)
+    local winW, winH = vec2(w.size)
+    local monW, monH = logicalMonitorSize(w)
+    if winW == nil or winH == nil or monW == nil or monH == nil then return end
+    local gap = 36
+    local maxW = math.max(1, monW - gap)
+    local maxH = math.max(1, monH - gap)
+    if winW <= maxW and winH <= maxH then return end
+    hl.dispatch(hl.dsp.window.resize({
+        window = w,
+        x = math.min(winW, maxW),
+        y = math.min(winH, maxH),
+    }))
+    hl.dispatch(hl.dsp.window.center({ window = w }))
+end
+
 hl.on("window.open", function(w)
     if w == nil then return end
     local class = string.lower(tostring(w.class or w.initial_class or ""))
@@ -741,6 +720,8 @@ hl.on("window.open", function(w)
         hl.dispatch(hl.dsp.window.float({ action = "set", window = w }))
         hl.dispatch(hl.dsp.window.center({ window = w }))
     end
+
+    fitOpenedWindow(w)
 
     local at = w.at
     if at == nil or at.x == nil or at.y == nil then return end
