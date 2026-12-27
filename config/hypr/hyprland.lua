@@ -60,7 +60,7 @@ hl.config({
 
 local terminal    = "kitty"
 local fileManager = "xdg-open " .. home
-local browser = "firefox-developer-edition"
+local browser = "zen-browser"
 local launcher = home .. "/.config/quickshell/scripts/toggle.sh launcher"
 local runner = "rofi -show run"
 
@@ -116,6 +116,8 @@ hl.env("__GLX_VENDOR_LIBRARY_NAME", "mesa")
 -- GTK apps stay open across wallpaper changes. cssreload rereads gtk.css.
 hl.env("GTK_PATH", home .. "/.local/lib/gtk-3.0")
 hl.env("GTK_MODULES", "cssreload")
+-- less rings the terminal bell at end-of-file and on failed searches.
+hl.env("LESS", "-Q")
 
 -----------------------
 ---- LOOK AND FEEL ----
@@ -218,6 +220,7 @@ hl.config({
         disable_splash_rendering = true,
         key_press_enables_dpms = true,
         vrr = opt("vrr", 0), -- keep the panel in one refresh mode
+        bell_sound = "none",
     },
 })
 
@@ -766,16 +769,53 @@ local function sizeFits(winW, winH, monW, monH)
     return winW < monW and winH < monH
 end
 
+local function zenRestoreHasNoSize()
+    local home = os.getenv("HOME") or ""
+    local profiles = io.open(home .. "/.config/zen/profiles.ini", "r")
+    if profiles == nil then return true end
+    local path = nil
+    local section = ""
+    for line in profiles:lines() do
+        local nextSection = line:match("^%[(.+)%]$")
+        if nextSection ~= nil then section = nextSection end
+        local value = line:match("^Path=(.+)$")
+        if value ~= nil and path == nil and section:match("^Profile") then
+            path = value
+        end
+        local installed = line:match("^Default=(.+)$")
+        if installed ~= nil and section:match("^Install") then
+            path = installed
+        end
+    end
+    profiles:close()
+    if path == nil or path == "" then return true end
+    local file = io.open(home .. "/.config/zen/" .. path .. "/xulstore.json", "r")
+    if file == nil then return true end
+    local text = file:read("*a") or ""
+    file:close()
+    local width = text:match('"main%-window"%s*:%s*{[^}]*"width"%s*:%s*"(%d+)"')
+    local height = text:match('"main%-window"%s*:%s*{[^}]*"height"%s*:%s*"(%d+)"')
+    local sizemode = text:match('"main%-window"%s*:%s*{[^}]*"sizemode"%s*:%s*"([^"]+)"')
+    if width == nil or height == nil then return true end
+    if sizemode == "maximized" and tonumber(width) <= 296 and tonumber(height) <= 296 then
+        return true
+    end
+    return false
+end
+
 local function requestedSize(w, monW, monH)
     local winW, winH = vec2(w.size)
     local asked = winW ~= nil and winH ~= nil and winW > 1 and winH > 1
     -- Hyprland gives 640x400 when the client does not ask for a size.
     if asked and winW == 640 and winH == 400 then asked = false end
-    -- Firefox saves sizemode=maximized. Hyprland ignores that, and the window
-    -- falls back to a short strip about 296px tall.
+    -- Firefox and Zen save sizemode=maximized at 296x296. Hyprland ignores
+    -- maximize, so that restore is not a usable asked size.
     local class = windowClassName(w)
     local title = tostring(w.title or w.initial_title or "")
     if asked and class == "firefox-developer-edition" and title:find("Mozilla Firefox", 1, true) and winH < 400 then
+        asked = false
+    end
+    if asked and class == "zen" and title:find("Zen Browser", 1, true) and zenRestoreHasNoSize() then
         asked = false
     end
     -- Hyprland clamps an oversized request to the monitor before window.open,

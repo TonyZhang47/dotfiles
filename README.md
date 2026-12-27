@@ -35,8 +35,8 @@ Images live in `~/.config/wallpapers`, grouped by folder. Live GIFs and videos l
 **Memory guard**
 A user service watches available RAM. If a process starts filling memory, it is stopped before the desktop freezes. Slice caps keep leftover jobs from growing without a limit.
 
-**Firefox on this workspace**
-A link opens in the Firefox window already here. If Firefox is only open on another workspace, a new window starts here. `Super+D` moves the current tab into its own floating window.
+**Zen Browser on this workspace**
+A link opens in the Zen window already here. If Zen is only open on another workspace, a new window starts here. `Super+D` moves the current Firefox Developer Edition tab into its own floating window.
 
 **Install once, then update**
 The installer asks its questions first, then copies the configs. Replaced files go to `~/.local/share/hyprland-rice-backup-<date>`. Later, `./install.sh --configs` copies the configs again.
@@ -69,7 +69,7 @@ During a full install the script also asks:
 
 The installer also:
 
-* Installs the Hyprland session, Quickshell, Kitty, Rofi, Mako, Firefox Developer Edition, and the tools the keybinds call.
+* Installs the Hyprland session, Quickshell, Kitty, Rofi, Mako, Zen Browser, Firefox Developer Edition, and the tools the keybinds call.
 * Detects AMD, Intel, and NVIDIA graphics. AMD and Intel get the open Mesa drivers. NVIDIA drivers are installed only if you say yes.
 * Enables NetworkManager when no other network daemon is already running, and enables Bluetooth.
 * Copies `config/` to `~/.config/`, the GTK 2 theme file to `~/.gtkrc-2.0`, the local binaries, and the desktop files. Wallpapers already in `~/.config/wallpapers` and `~/.config/live-wallpapers` stay where they are.
@@ -121,7 +121,7 @@ git pull
 | GTK | adw-gtk3-dark |
 | Cursor | Bibata Modern Ice |
 | Editor | Neovim. Movement is remapped for Dvorak (`n` down, `e` up, `i` right, `u` insert) |
-| Browser | Firefox Developer Edition |
+| Browser | Zen Browser |
 | Task manager | htop, on `Super+I` |
 
 The terminal bind opens Kitty.
@@ -140,7 +140,7 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | --- | --- |
 | Super + comma | Kitty |
 | Super + E | Home folder |
-| Super + T | Firefox Developer Edition |
+| Super + T | Zen Browser |
 | Super + Space | App launcher |
 | Super + Shift + Space | Rofi run |
 
@@ -216,7 +216,7 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | `config/systemd/user/` | Quickshell, wallpaper previews, hyprsunset, clipboard, hardware watch, terminal input notices, memory guard, RAM caps |
 | `home/.gtkrc-2.0` | GTK 2 theme |
 | `local-bin/` | qs wrapper and hyprsunset |
-| `local-share/applications/` | Firefox and Neovim launchers |
+| `local-share/applications/` | Zen, Firefox, and Neovim launchers |
 | `install.sh` | Installer |
 
 </details>
@@ -230,7 +230,7 @@ Official repositories:
 
 Chaotic-AUR, or the AUR through yay:
 
-`bibata-cursor-theme` `mpvpaper`
+`bibata-cursor-theme` `mpvpaper` `zen-browser-bin`
 
 `bibata-cursor-theme` is used from Chaotic-AUR here. If your pacman already sees that name, the script installs it with pacman.
 

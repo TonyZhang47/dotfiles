@@ -32,6 +32,7 @@ PACMAN_PKGS=(
 AUR_PKGS=(
   bibata-cursor-theme
   mpvpaper
+  zen-browser-bin
 )
 
 CONFIG_DIRS=(
@@ -133,7 +134,7 @@ enable_chaotic() {
     return
   fi
   log "Chaotic-AUR"
-  echo "mpvpaper and the Bibata cursor are published on Chaotic-AUR."
+  echo "mpvpaper, the Bibata cursor, and Zen Browser are published on Chaotic-AUR."
   echo "Without that repo, yay will build them from the AUR."
   if ! confirm "Enable Chaotic-AUR?" y; then
     return

@@ -9,10 +9,10 @@ fi
 
 LOC=$(python3 "$HOME/.config/quickshell/scripts/weather_location.py" 2>/dev/null || true)
 if [ -z "$LOC" ]; then
-    exec "$HOME/.config/quickshell/scripts/open.sh" firefox-developer-edition "https://open-meteo.com/"
+    exec "$HOME/.config/quickshell/scripts/open.sh" zen-browser "https://open-meteo.com/"
 fi
 
 LAT=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["lat"])' "$LOC")
 LON=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["lon"])' "$LOC")
 URL="https://forecast.weather.gov/MapClick.php?lat=${LAT}&lon=${LON}"
-exec "$HOME/.config/quickshell/scripts/open.sh" firefox-developer-edition "$URL"
+exec "$HOME/.config/quickshell/scripts/open.sh" zen-browser "$URL"

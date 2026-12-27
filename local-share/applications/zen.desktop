@@ -1,0 +1,28 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Zen Browser
+GenericName=Web Browser
+Comment=A fast, private and secure web browser built to improve your day-to-day experience.
+Exec=__HOME__/.config/hypr/scripts/zen-here %u
+Icon=zen-browser
+Terminal=false
+StartupNotify=true
+StartupWMClass=zen
+DBusActivatable=false
+Categories=Network;WebBrowser;
+MimeType=application/json;application/pdf;application/rdf+xml;application/rss+xml;application/x-xpinstall;application/xhtml+xml;application/xml;text/html;text/xml;x-scheme-handler/chrome;x-scheme-handler/http;x-scheme-handler/https;x-scheme-handler/mailto;x-scheme-handler/about;x-scheme-handler/unknown;
+Actions=new-window;new-private-window;open-profile-manager;
+X-MultipleArgs=false
+
+[Desktop Action new-window]
+Name=New Window
+Exec=/opt/zen-browser-bin/zen-bin --new-window %u
+
+[Desktop Action new-private-window]
+Name=New Private Window
+Exec=/opt/zen-browser-bin/zen-bin --private-window %u
+
+[Desktop Action open-profile-manager]
+Name=Open Profile Manager
+Exec=/opt/zen-browser-bin/zen-bin --ProfileManager
