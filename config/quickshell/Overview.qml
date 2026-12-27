@@ -28,6 +28,9 @@ PanelWindow {
     property string selected: ""
     property string rowAnchor: ""
     property string openedAddress: ""
+    property bool keyboardLock: false
+    property real lockX: -1
+    property real lockY: -1
     property string screenSource: ""
     property string wallpaper: ""
     property int wallpaperStamp: 0
@@ -191,9 +194,29 @@ PanelWindow {
         return String((ipc && ipc.class) || (lay && lay.class) || (top && top.class) || "").toLowerCase()
     }
 
+    function liveWindow(top) {
+        if (!top)
+            return false
+        const ipc = ipcOf(top)
+        if (ipc.hidden === true || ipc.mapped === false)
+            return false
+        if (!workspaceId(top))
+            return false
+        const addr = normAddr(top.address)
+        if (addr && layoutWindows[addr])
+            return true
+        if (ipc.mapped === true)
+            return true
+        // Windows on another workspace often have no fresh IPC map flag.
+        // A real client still has a Wayland handle. Closed handles do not.
+        return !!top.wayland
+    }
+
     function skipWindow(top) {
         const cls = windowClass(top)
-        return cls.indexOf("xdg-desktop-portal") === 0 || cls === "rofi" || cls === "gjs"
+        if (cls.indexOf("xdg-desktop-portal") === 0 || cls === "rofi" || cls === "gjs")
+            return true
+        return !liveWindow(top)
     }
 
     readonly property var layoutMemo: ({ windows: ({}), rows: ({}), key: "" })
@@ -256,6 +279,8 @@ PanelWindow {
         const ids = []
         const list = toplevelList()
         for (let i = 0; i < list.length; i++) {
+            if (!list[i] || skipWindow(list[i]))
+                continue
             const id = workspaceId(list[i])
             if (id && ids.indexOf(id) < 0)
                 ids.push(id)
@@ -285,7 +310,8 @@ PanelWindow {
         if (!same && !motionAnim.running)
             workspaces = next
         recacheCardSize()
-        if (!selected)
+        const live = allWindows()
+        if (!selected || !live.find(top => sameAddr(top.address, selected)))
             pickDefault()
         if (!userMoved && !closing && !motionAnim.running)
             syncScroll()
@@ -313,6 +339,8 @@ PanelWindow {
             layoutWindows = next
             if (!(shown && (motionAnim.running || closing)))
                 thumbStamp = Date.now()
+            if (shown && !closing && !motionAnim.running)
+                refreshGroups()
             if (shown && !closing && motion < 0.04 && veil > 0.5)
                 freezeGeometry()
         } catch (err) {
@@ -386,35 +414,12 @@ PanelWindow {
         return Math.max(0, r - safe / Math.SQRT2 + 1)
     }
 
+    function cardMargin() {
+        return 14
+    }
+
     function cardPad() {
-        return cornerInset(20) * 2
-    }
-
-    function sharedCardAspect() {
-        const aspects = []
-        for (let i = 0; i < workspaces.length; i++) {
-            const wins = windowsOn(workspaces[i])
-            for (let j = 0; j < wins.length; j++) {
-                const ipc = ipcOf(wins[j])
-                const size = ipc && ipc.size ? ipc.size : null
-                if (size && size[0] > 0 && size[1] > 0)
-                    aspects.push(size[0] / size[1])
-            }
-        }
-        if (!aspects.length)
-            return monW / Math.max(1, monH)
-        aspects.sort((a, b) => a - b)
-        return aspects[Math.floor(aspects.length / 2)]
-    }
-
-    function widestCardAspect() {
-        let widest = sharedCardAspect()
-        for (let i = 0; i < workspaces.length; i++) {
-            const wins = windowsOn(workspaces[i])
-            for (let j = 0; j < wins.length; j++)
-                widest = Math.max(widest, windowAspect(wins[j]))
-        }
-        return widest
+        return cardMargin() * 2
     }
 
     property var cachedCardSize: ({ w: 320, h: 200 })
@@ -426,7 +431,9 @@ PanelWindow {
         const viewW = root.width > 200 ? root.width : monW
         const viewH = root.height > 200 ? root.height : monH
         const areaW = Math.max(120, viewW - 48)
-        const aspect = widestCardAspect()
+        // One shared card size for every window. Monitor aspect keeps the
+        // cards the same shape even when the open apps are mixed sizes.
+        const aspect = monW / Math.max(1, monH)
         let outerW = (areaW - gapX * (cols - 1)) / cols
         let w = Math.max(80, outerW - pad)
         let h = w / Math.max(0.01, aspect)
@@ -449,18 +456,32 @@ PanelWindow {
         const frozen = frozenOf(top)
         if (frozen && frozen.w > 0 && frozen.h > 0)
             return frozen.w / frozen.h
-        return sharedCardAspect()
+        return monW / Math.max(1, monH)
+    }
+
+    // Scale the whole window into the shared overview box. The card is the
+    // window itself, so nothing is cropped and no filler is drawn around it.
+    function fittedCardSize(top) {
+        const slot = cardSize(0)
+        const aspect = windowAspect(top)
+        let w = slot.w
+        let h = w / Math.max(0.01, aspect)
+        if (h > slot.h) {
+            h = slot.h
+            w = h * aspect
+        }
+        return { w: w, h: h }
     }
 
     function rowMetrics(ws, rowH) {
         const wins = windowsOn(ws)
         const pad = cardPad()
-        const contentH = cardSize(rowH).h
-        const h = contentH + pad
+        const size = cardSize(rowH)
+        const width = size.w + pad
+        const h = size.h + pad
         const widths = []
         let total = 0
         for (let i = 0; i < wins.length; i++) {
-            const width = contentH * windowAspect(wins[i]) + pad
             widths.push(width)
             total += width
         }
@@ -536,13 +557,17 @@ PanelWindow {
     }
 
     function activeHScroll(ws, rowH) {
-        if (Number(ws) !== Number(focusWs) || closing || motion < 0.98 || !userHMoved)
+        // Keep the row where the user left it while closing, so the zoom
+        // starts from the card they chose instead of jumping to another app.
+        if (closing && Number(ws) === Number(focusWs))
+            return clampHScroll(ws, hScroll, rowH)
+        if (Number(ws) !== Number(focusWs) || motion < 0.98 || !userHMoved)
             return hScrollForSelected(ws, rowH)
         return clampHScroll(ws, hScroll, rowH)
     }
 
     function packedRow(ws, rowH) {
-        const key = [scroll.toFixed(1), hScroll.toFixed(1), focusWs, width, height, closing ? 1 : 0, userHMoved ? 1 : 0, rowH.toFixed(1)].join(":")
+        const key = [scroll.toFixed(1), hScroll.toFixed(1), focusWs, width, height, closing ? 1 : 0, userHMoved ? 1 : 0, rowH.toFixed(1), selected, rowAnchor, pendingFocus && pendingFocus.address ? pendingFocus.address : ""].join(":")
         if (layoutMemo.key !== key) {
             layoutMemo.rows = {}
             layoutMemo.key = key
@@ -583,7 +608,18 @@ PanelWindow {
         return { x: start.x, y: start.y + dy, w: start.w, h: start.h }
     }
 
-    function windowRect(top, ws, rowH) {
+    function closeFocusAddress() {
+        if (pendingFocus && pendingFocus.address)
+            return pendingFocus.address
+        if (pendingFocus && pendingFocus.ws && Number(pendingFocus.ws) !== Number(openedWs)) {
+            const list = windowsOn(pendingFocus.ws)
+            const focused = list.find(top => top.activated) || list[0]
+            return focused ? focused.address : ""
+        }
+        return openedAddress
+    }
+
+    function overviewRect(top, ws, rowH) {
         const packed = packedRow(ws, rowH)
         const wins = packed.wins
         let index = wins.findIndex(item => sameAddr(item.address, top.address))
@@ -591,11 +627,29 @@ PanelWindow {
             index = 0
         const start = startRect(top, ws)
         const local = (packed.rects && packed.rects[index]) || { x: start.x, y: 0, w: start.w, h: start.h }
-        const end = {
-            x: local.x,
-            y: rowScreenY(ws) + local.y,
-            w: local.w,
-            h: local.h
+        const fit = fittedCardSize(top)
+        const scale = local.w > 1 ? Math.min(1, local.w / Math.max(1, cardSize(0).w + cardPad())) : 1
+        const margin = cardMargin() * scale
+        const fitW = fit.w * scale
+        const fitH = fit.h * scale
+        return {
+            x: local.x + (local.w - fitW) / 2 - margin,
+            y: rowScreenY(ws) + local.y + (local.h - fitH) / 2 - margin,
+            w: fitW + margin * 2,
+            h: fitH + margin * 2
+        }
+    }
+
+    function windowRect(top, ws, rowH) {
+        const start = startRect(top, ws)
+        const end = overviewRect(top, ws, rowH)
+        // Close zooms only the chosen window back to its desktop place.
+        // Other cards stay in the overview and fade, so the exit cannot
+        // travel toward a different app and then snap to the focused one.
+        if (closing) {
+            const focusAddr = closeFocusAddress()
+            if (focusAddr && !sameAddr(top.address, focusAddr))
+                return end
         }
         const t = motion
         return {
@@ -616,6 +670,17 @@ PanelWindow {
         if (motionAnim.running)
             return Number(ws) === Number(openedWs) ? 1 : 0
         return Number(ws) === Number(openedWs) ? 1 : Math.max(0, sideReveal)
+    }
+
+    function cardOpacity(top, ws) {
+        if (!closing)
+            return 1
+        const focusAddr = closeFocusAddress()
+        if (focusAddr && sameAddr(top.address, focusAddr))
+            return 1
+        if (focusAddr)
+            return Math.max(0, motion)
+        return 1
     }
 
     function cardFullyOnScreen(rect) {
@@ -763,6 +828,10 @@ PanelWindow {
         restoreTimer2.stop()
         hideTimer.stop()
         hideWait.stop()
+        hideWait.after = null
+        hideTimer.after = null
+        restoreTimer.after = null
+        restoreTimer2.after = null
         openHold.stop()
         previewDelay.stop()
         zoomHold.stop()
@@ -787,6 +856,9 @@ PanelWindow {
         pickDefault()
         syncHScroll()
         openedAddress = selected
+        keyboardLock = false
+        lockX = -1
+        lockY = -1
         thumbStamp = Date.now()
         groupRetry.restart()
         keys.forceActiveFocus()
@@ -869,6 +941,8 @@ PanelWindow {
         pendingFocus = resolveFocus(after)
         const ws = pendingFocus.ws || openedWs
         focusWs = ws
+        if (!pendingFocus.address && Number(ws) === Number(openedWs) && openedAddress)
+            pendingFocus.address = openedAddress
         if (pendingFocus.address) {
             selected = pendingFocus.address
             rowAnchor = selected
@@ -937,21 +1011,28 @@ PanelWindow {
         const current = Hyprland.focusedWorkspace ? Number(Hyprland.focusedWorkspace.id) : 0
         const want = after && after.ws ? Number(after.ws) : current
         closeWatch.stop()
-        // Same workspace: drop the overlay on the last zoom frame so the
-        // desktop is not left sitting under a mismatched card for extra frames.
+        // Focus the chosen window before the overlay drops. Same-workspace
+        // closes used to unmap first, and Hyprland then put the old window back.
+        restoreFocus(after)
         if (!want || want === current) {
             hideOverlay()
             return
         }
-        restoreFocus(after)
         hideWait.after = after
         hideWait.ticks = 0
         hideWait.restart()
     }
 
     function hideOverlay() {
-        const after = hideWait.after || hideTimer.after || pendingFocus
+        const pending = pendingFocus || hideWait.after || hideTimer.after
+        const after = pending ? {
+            ws: pending.ws,
+            address: pending.address ? String(pending.address) : "",
+            floating: !!pending.floating
+        } : null
         pendingFocus = null
+        hideWait.after = null
+        hideTimer.after = null
         shown = false
         closing = false
         veil = 0
@@ -986,11 +1067,59 @@ PanelWindow {
         closeOverview({ ws: Number(id) })
     }
 
+    function outlinedWindow() {
+        const list = allWindows()
+        for (let i = 0; i < list.length; i++) {
+            if (list[i] && sameAddr(list[i].address, selected))
+                return list[i]
+        }
+        return null
+    }
+
+    function selectAddress(address, ws) {
+        if (!address)
+            return
+        selected = address
+        rowAnchor = address
+        if (ws)
+            focusWs = Number(ws)
+    }
+
+    function hoverSelect(top, ws, area, mouse) {
+        if (!top || !shown || closing || motionAnimRunning || motion < 0.95)
+            return
+        if (keyboardLock) {
+            if (!area || !mouse)
+                return
+            const point = area.mapToItem(stage, mouse.x, mouse.y)
+            if (lockX < 0) {
+                lockX = point.x
+                lockY = point.y
+                return
+            }
+            const dx = point.x - lockX
+            const dy = point.y - lockY
+            if (dx * dx + dy * dy < 144)
+                return
+            keyboardLock = false
+        }
+        selectAddress(top.address, ws)
+    }
+
+    function focusOutlined() {
+        const top = outlinedWindow()
+        if (top)
+            focusWindow(top)
+        else
+            closeOverview()
+    }
+
     function focusWindow(top) {
         if (!top)
             return
         const ipc = ipcOf(top)
         const frozen = frozenOf(top)
+        selectAddress(top.address, workspaceId(top) || focusWs || openedWs)
         closeOverview({
             ws: workspaceId(top) || focusWs || openedWs,
             address: top.address,
@@ -1089,6 +1218,9 @@ PanelWindow {
         if (index < 0)
             index = 0
         const next = list[(index + delta + list.length) % list.length]
+        keyboardLock = true
+        lockX = -1
+        lockY = -1
         selected = next.address
         rowAnchor = selected
         snapTo(indexOf(workspaceId(next) || openedWs))
@@ -1101,6 +1233,9 @@ PanelWindow {
             if (index < 0)
                 index = 0
             const next = row[Math.max(0, Math.min(row.length - 1, index + delta))]
+            keyboardLock = true
+            lockX = -1
+            lockY = -1
             selected = next.address
             rowAnchor = selected
             userHMoved = false
@@ -1133,8 +1268,12 @@ PanelWindow {
                 shown = true
                 return
             }
-            if (shown && !closing)
-                closeOverview()
+            if (shown && !closing) {
+                if (ShellState.panelCancel)
+                    closeOverview()
+                else
+                    focusOutlined()
+            }
         }
     }
 
@@ -1236,7 +1375,7 @@ PanelWindow {
                         readonly property string thumb: root.thumbFor(modelData)
                         readonly property bool showCard: onDesk && root.primed && root.cardShown(modelData, desk.ws, rect)
                         visible: showCard
-                        opacity: showCard ? 1 : 0
+                        opacity: showCard ? root.cardOpacity(modelData, desk.ws) : 0
                         z: root.cardStack(modelData)
                         x: rect.x
                         y: rect.y - desk.y
@@ -1250,16 +1389,10 @@ PanelWindow {
                                 id: card
                                 // Match the desktop window curve, then open a little rounder.
                                 readonly property real cardRadius: 14 + 6 * root.motion
-                                // Keep the whole window inside the rounded corner.
-                                readonly property real previewInset: root.cornerInset(card.cardRadius) * root.motion
+                                // Keep the whole window inside the rounded card.
+                                readonly property real previewInset: root.cardMargin() * root.motion
                                 readonly property real screenX: win.x
                                 readonly property real screenY: desk.y + win.y
-
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: card.cardRadius
-                                    color: "transparent"
-                                }
 
                                 Item {
                                     id: preview
@@ -1280,8 +1413,8 @@ PanelWindow {
                                         id: copy
                                         property bool copyReady: false
                                         onHasContentChanged: copyReady = hasContent
-                                        // Fit the whole window in the card. Corner covers only
-                                        // round the outside, they do not crop the preview.
+                                        // Show the whole window. The card is sized to this
+                                        // preview, so the app is not cropped or letterboxed.
                                         readonly property real srcAspect: {
                                             if (copy.sourceSize.height > 0)
                                                 return copy.sourceSize.width / copy.sourceSize.height
@@ -1339,7 +1472,7 @@ PanelWindow {
                                     anchors.fill: parent
                                     radius: card.cardRadius
                                     color: "transparent"
-                                    border.width: root.sameAddr(modelData.address, root.selected) && root.motion > 0.55 ? 2 : 0
+                                    border.width: root.sameAddr(win.modelData.address, root.selected) && root.motion > 0.55 ? 2 : 0
                                     border.color: Theme.color8
                                     antialiasing: true
                                 }
@@ -1354,7 +1487,8 @@ PanelWindow {
                             property real pressScroll: 0
                             property bool panning: false
                             onEntered: {
-                                root.selected = modelData.address
+                                if (!root.keyboardLock)
+                                    root.hoverSelect(modelData, desk.ws, null, null)
                             }
                             onPressed: mouse => {
                                 pressX = mouse.x
@@ -1362,6 +1496,8 @@ PanelWindow {
                                 panning = false
                             }
                             onPositionChanged: mouse => {
+                                if (!pressed)
+                                    root.hoverSelect(modelData, desk.ws, winMouse, mouse)
                                 if (!pressed || !root.shown || root.closing || root.motion < 0.85)
                                     return
                                 const dx = mouse.x - pressX
@@ -1382,8 +1518,10 @@ PanelWindow {
                                     root.snapH()
                             }
                             onClicked: {
-                                if (!panning)
+                                if (!panning) {
+                                    root.keyboardLock = false
                                     root.focusWindow(modelData)
+                                }
                             }
                             onWheel: wheel => root.handleWheel(wheel)
                         }
@@ -1449,30 +1587,26 @@ PanelWindow {
             anchors.fill: parent
             focus: true
             Keys.onEscapePressed: root.closeOverview()
-            Keys.onReturnPressed: {
-                const list = root.toplevelList()
-                let found = null
-                for (let i = 0; i < list.length; i++) {
-                    const top = list[i]
-                    if (top && root.sameAddr(top.address, root.selected)) {
-                        found = top
-                        break
-                    }
-                }
-                if (found)
-                    root.focusWindow(found)
-                else
-                    root.focusWorkspace(root.focusWs)
-            }
+            Keys.onReturnPressed: root.focusOutlined()
             Keys.onDownPressed: {
                 root.userMoved = true
+                root.keyboardLock = true
+                root.lockX = -1
+                root.lockY = -1
                 root.snapTo(root.nearestIndex() + 1)
             }
             Keys.onUpPressed: {
                 root.userMoved = true
+                root.keyboardLock = true
+                root.lockX = -1
+                root.lockY = -1
                 root.snapTo(root.nearestIndex() - 1)
             }
-            Keys.onTabPressed: event => root.moveSel(event.modifiers & Qt.ShiftModifier ? -1 : 1)
+            Keys.onTabPressed: event => {
+                // Super+Tab opens and closes this overview. Tab must not move
+                // the outline, including the Tab that arrives with that bind.
+                event.accepted = true
+            }
             Keys.onLeftPressed: root.moveRow(-1)
             Keys.onRightPressed: root.moveRow(1)
         }

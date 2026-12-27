@@ -21,7 +21,7 @@ cd Hyprland
 matugen reads the current picture and recolors Quickshell, Kitty, Rofi, Mako, GTK, Qt, Neovim, and Firefox. A new wallpaper rebuilds the palette.
 
 **Overlays instead of a bar**
-Quickshell draws the launcher, settings, notifications, power screen, VPN list, wallpaper picker, and Super+Tab overview.
+Quickshell draws the launcher, settings, notifications, power screen, VPN list, wallpaper picker, and Super+Tab overview. The overview shows each live window as its own card.
 
 **Scroll that keeps moving**
 A Hyprland plugin carries a touchpad fling after the fingers lift. Browsers keep their own scrolling. Kitty uses its own momentum. The first login builds the plugin.
@@ -31,6 +31,9 @@ A Hyprland plugin carries a touchpad fling after the fingers lift. Browsers keep
 
 **Wallpapers, still or moving**
 Images live in `~/.config/wallpapers`, grouped by folder. Live GIFs and videos live in `~/.config/live-wallpapers`. Drop an `.mp4`, `.webm`, `.mkv`, or `.mov` there, or in a folder one level down. `Super+Shift+T` opens the picker.
+
+**Memory guard**
+A user service watches available RAM. If a process starts filling memory, it is stopped before the desktop freezes. Slice caps keep leftover jobs from growing without a limit.
 
 **Firefox on this workspace**
 A link opens in the Firefox window already here. If Firefox is only open on another workspace, a new window starts here. `Super+D` moves the current tab into its own floating window.
@@ -210,7 +213,7 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | `config/kitty/`, `rofi/`, `mako/` | Programs themed from the wallpaper |
 | `config/wallpapers/` | Pictures the picker shows |
 | `config/rice/cssreload.c` | GTK module so open GTK windows can recolor without closing |
-| `config/systemd/user/` | Quickshell, wallpaper previews, hyprsunset, clipboard, hardware watch, terminal input notices |
+| `config/systemd/user/` | Quickshell, wallpaper previews, hyprsunset, clipboard, hardware watch, terminal input notices, memory guard, RAM caps |
 | `home/.gtkrc-2.0` | GTK 2 theme |
 | `local-bin/` | qs wrapper and hyprsunset |
 | `local-share/applications/` | Firefox and Neovim launchers |

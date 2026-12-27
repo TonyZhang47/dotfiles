@@ -95,6 +95,7 @@ hl.exec_cmd("systemctl --user start clip-history.service")
 hl.exec_cmd("systemctl --user start hardware-watch.service")
 hl.exec_cmd("systemctl --user start wallpaper-watch.service")
 hl.exec_cmd("systemctl --user start terminal-input-watch.service")
+hl.exec_cmd("systemctl --user start memory-guard.service")
 hl.exec_cmd(home .. "/.config/hypr/scripts/load-kinetic-scroll.sh")
 end)
 
@@ -670,10 +671,11 @@ local function spawnOtherFloats(w)
 end
 
 local function vec2(value)
-    if type(value) ~= "table" then return nil, nil end
-    local x = tonumber(value.x or value[1])
-    local y = tonumber(value.y or value[2])
-    return x, y
+    if value == nil then return nil, nil end
+    local okX, x = pcall(function() return value.x or value[1] end)
+    local okY, y = pcall(function() return value.y or value[2] end)
+    if not okX or not okY then return nil, nil end
+    return tonumber(x), tonumber(y)
 end
 
 local function logicalMonitorSize(w)
@@ -687,21 +689,192 @@ local function logicalMonitorSize(w)
     return math.floor(width / scale + 0.5), math.floor(height / scale + 0.5)
 end
 
--- keep a newly opened float inside the monitor, without forcing one default size
-local function fitOpenedWindow(w)
+-- apps keep the size they ask for. missing size, or a size that does not fit
+-- the screen, uses the 998x696 box. a later launch reuses that first size, so a
+-- resize from the previous session is ignored.
+local spawnFallbackW = 998
+local spawnFallbackH = 696
+local launchSizeFile = (os.getenv("HOME") or "") .. "/.local/state/hypr/launch-sizes"
+local launchSizes = {}
+
+local function loadLaunchSizes()
+    launchSizes = {}
+    local file = io.open(launchSizeFile, "r")
+    if file == nil then return end
+    for line in file:lines() do
+        local class, width, height = line:match("^(%S+)%s+(%d+)%s+(%d+)$")
+        if class ~= nil then
+            launchSizes[class] = { tonumber(width), tonumber(height) }
+        end
+    end
+    file:close()
+end
+
+local function saveLaunchSizes()
+    os.execute("mkdir -p " .. string.format("%q", (os.getenv("HOME") or "") .. "/.local/state/hypr"))
+    local file = io.open(launchSizeFile, "w")
+    if file == nil then return end
+    for class, size in pairs(launchSizes) do
+        if size ~= nil and size[1] ~= nil and size[2] ~= nil then
+            file:write(string.format("%s %d %d\n", class, size[1], size[2]))
+        end
+    end
+    file:close()
+end
+
+loadLaunchSizes()
+
+local function windowClassName(win)
+    if win == nil then return "" end
+    local ok, class = pcall(function() return win.class or win.initial_class end)
+    if not ok then return "" end
+    return string.lower(tostring(class or ""))
+end
+
+local function classAlreadyOpen(w)
+    local class = windowClassName(w)
+    local addr = tostring(w.address or "")
+    if class == "" or hl.get_windows == nil then return false end
+    local ok, wins = pcall(hl.get_windows)
+    if not ok or type(wins) ~= "table" then return false end
+    for _, other in pairs(wins) do
+        if other ~= nil and windowClassName(other) == class then
+            local otherAddr = tostring(other.address or "")
+            if otherAddr ~= "" and otherAddr ~= addr then
+                local mappedOk, mapped = pcall(function() return other.mapped end)
+                if not mappedOk or mapped ~= false then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
+local function fallbackSize(monW, monH)
+    local targetW, targetH = spawnFallbackW, spawnFallbackH
+    if monW ~= nil and monH ~= nil then
+        targetW = math.min(targetW, monW)
+        targetH = math.min(targetH, monH)
+    end
+    return targetW, targetH
+end
+
+local function sizeFits(winW, winH, monW, monH)
+    if winW == nil or winH == nil or winW <= 1 or winH <= 1 then return false end
+    if monW == nil or monH == nil then return true end
+    return winW < monW and winH < monH
+end
+
+local function requestedSize(w, monW, monH)
     local winW, winH = vec2(w.size)
-    local monW, monH = logicalMonitorSize(w)
-    if winW == nil or winH == nil or monW == nil or monH == nil then return end
-    local gap = 36
-    local maxW = math.max(1, monW - gap)
-    local maxH = math.max(1, monH - gap)
-    if winW <= maxW and winH <= maxH then return end
+    local asked = winW ~= nil and winH ~= nil and winW > 1 and winH > 1
+    -- Hyprland gives 640x400 when the client does not ask for a size.
+    if asked and winW == 640 and winH == 400 then asked = false end
+    -- Firefox saves sizemode=maximized. Hyprland ignores that, and the window
+    -- falls back to a short strip about 296px tall.
+    local class = windowClassName(w)
+    local title = tostring(w.title or w.initial_title or "")
+    if asked and class == "firefox-developer-edition" and title:find("Mozilla Firefox", 1, true) and winH < 400 then
+        asked = false
+    end
+    -- Hyprland clamps an oversized request to the monitor before window.open,
+    -- so a window that already fills the screen did not fit at the size asked for.
+    if asked and sizeFits(winW, winH, monW, monH) then
+        return winW, winH
+    end
+    return nil, nil
+end
+
+local function applyWindowSize(w, targetW, targetH)
+    local winW, winH = vec2(w.size)
+    if winW == targetW and winH == targetH then return end
     hl.dispatch(hl.dsp.window.resize({
         window = w,
-        x = math.min(winW, maxW),
-        y = math.min(winH, maxH),
+        x = targetW,
+        y = targetH,
     }))
     hl.dispatch(hl.dsp.window.center({ window = w }))
+end
+
+-- sizes that keep the app usable. a saved splash or a clipped request loses to these.
+local preferredLaunchSize = {
+    spotify = { 1181, 885 },
+    discord = { 1280, 720 },
+    steam = { 1280, 800 },
+    ["org.pulseaudio.pavucontrol"] = { 1100, 560 },
+    ["net.lutris.lutris"] = { 998, 696 },
+    ["com.github.wwmm.easyeffects"] = { 1200, 720 },
+}
+
+local function isSplashWindow(w)
+    local title = string.lower(tostring(w.title or w.initial_title or ""))
+    local winW, winH = vec2(w.size)
+    if title:find("updater", 1, true) then return true end
+    if winW ~= nil and winH ~= nil and winH <= 160 and winW <= 500 then return true end
+    return false
+end
+
+local function savedSizeUsable(saved)
+    if saved == nil or saved[1] == nil or saved[2] == nil then return false end
+    if saved[2] <= 160 and saved[1] <= 500 then return false end
+    return true
+end
+
+local function fitOpenedWindow(w)
+    local class = windowClassName(w)
+    if isSplashWindow(w) then return end
+
+    local monW, monH = logicalMonitorSize(w)
+    local askedW, askedH = requestedSize(w, monW, monH)
+    local mainWindow = class ~= "" and not classAlreadyOpen(w)
+    local saved = mainWindow and launchSizes[class] or nil
+    if not savedSizeUsable(saved) then saved = nil end
+
+    local preferred = preferredLaunchSize[class]
+    if preferred ~= nil and sizeFits(preferred[1], preferred[2], monW, monH) then
+        askedW, askedH = preferred[1], preferred[2]
+        saved = nil
+    end
+
+    local targetW, targetH
+    if saved ~= nil and sizeFits(saved[1], saved[2], monW, monH) then
+        targetW, targetH = saved[1], saved[2]
+    elseif askedW ~= nil and askedH ~= nil then
+        targetW, targetH = askedW, askedH
+    else
+        targetW, targetH = fallbackSize(monW, monH)
+    end
+
+    applyWindowSize(w, targetW, targetH)
+
+    if mainWindow then
+        launchSizes[class] = { targetW, targetH }
+        saveLaunchSizes()
+    end
+end
+
+local function refitWindowSoon(w)
+    if w == nil or hl.timer == nil then return end
+    local addr = tostring(w.address or "")
+    if addr == "" then return end
+    hl.timer(function()
+        if hl.get_windows == nil then return end
+        local ok, wins = pcall(hl.get_windows)
+        if not ok or type(wins) ~= "table" then return end
+        for _, win in pairs(wins) do
+            if win ~= nil and tostring(win.address or "") == addr then
+                if isSplashWindow(win) then return end
+                local class = windowClassName(win)
+                local preferred = preferredLaunchSize[class]
+                local winW, winH = vec2(win.size)
+                if preferred ~= nil and winW ~= nil and winH ~= nil and (winW < preferred[1] or winH < preferred[2]) then
+                    fitOpenedWindow(win)
+                end
+                return
+            end
+        end
+    end, { timeout = 2500, type = "oneshot" })
 end
 
 hl.on("window.open", function(w)
@@ -715,6 +888,7 @@ hl.on("window.open", function(w)
     end
 
     fitOpenedWindow(w)
+    refitWindowSoon(w)
 
     local at = w.at
     if at == nil or at.x == nil or at.y == nil then return end

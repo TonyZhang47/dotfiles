@@ -1,0 +1,5 @@
+# Keep the memory watchdog alive even if app or session slices hit their caps.
+[Slice]
+MemoryAccounting=yes
+MemoryMin=16M
+MemoryMax=64M

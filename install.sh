@@ -303,6 +303,8 @@ rewrite_home() {
     "$HOME/.config/systemd/user/hardware-watch.service"
     "$HOME/.config/systemd/user/terminal-input-watch.service"
     "$HOME/.config/systemd/user/quickshell.service"
+    "$HOME/.config/systemd/user/memory-guard.service"
+    "$HOME/.config/systemd/user/apply-ram-caps.service"
     "$HOME/.config/mozilla/native-messaging-hosts/rice_theme.json"
     "$HOME/.mozilla/native-messaging-hosts/rice_theme.json"
   )
@@ -363,10 +365,11 @@ tune_gpu() {
 enable_user_services() {
   log "User services"
   systemctl --user daemon-reload || true
-  systemctl --user enable wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service terminal-input-watch.service quickshell.service || true
+  systemctl --user enable wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service terminal-input-watch.service quickshell.service memory-guard.service apply-ram-caps.timer || true
   systemctl --user enable pipewire.service pipewire-pulse.service wireplumber.service || true
   systemctl --user enable hyprpolkitagent.service || true
   systemctl --user start wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service terminal-input-watch.service \
+    memory-guard.service apply-ram-caps.timer \
     pipewire.service pipewire-pulse.service wireplumber.service \
     hyprpolkitagent.service || echo "User services are enabled. They start with the graphical session."
 }

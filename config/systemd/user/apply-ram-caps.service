@@ -1,0 +1,7 @@
+[Unit]
+Description=Cap leftover user slices so no job can fill RAM
+After=default.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/quickshell/scripts/apply-ram-caps.sh
