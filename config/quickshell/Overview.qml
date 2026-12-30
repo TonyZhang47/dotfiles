@@ -939,6 +939,8 @@ PanelWindow {
         veilAnim.stop()
         closeWatch.restart()
         pendingFocus = resolveFocus(after)
+        if (after && after.address && pendingFocus.address)
+            Hyprland.dispatch("(function() raiseFullscreen(\"address:" + hexAddress(pendingFocus.address) + "\") end)")
         const ws = pendingFocus.ws || openedWs
         focusWs = ws
         if (!pendingFocus.address && Number(ws) === Number(openedWs) && openedAddress)

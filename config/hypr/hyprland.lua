@@ -435,11 +435,93 @@ hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(home .. "/.config/quickshell/scripts/
 -- super+v is still focus-down
 hl.bind("SUPER + ALT + V", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/clip-history.py pick"))
 
+-- Hyprland keeps floats above a fullscreen window even after it is raised.
+-- Lowering a float is what sends it back underneath.
+local function floatsOverFullscreen(fs)
+    local list = {}
+    if fs == nil or fs.workspace == nil then return list end
+    local mode = fs.fullscreen
+    if type(mode) ~= "number" or mode == 0 then return list end
+    for _, w in ipairs(hl.get_workspace_windows(fs.workspace) or {}) do
+        if w.address ~= fs.address and w.floating and w.allowed_over_fullscreen
+            and not w.pinned and not w.hidden and w.accepts_input
+            and (w.class or "") ~= "" and (w.fullscreen or 0) == 0 then
+            list[#list + 1] = w
+        end
+    end
+    return list
+end
+
+local function coverFloats(fs)
+    local floats = floatsOverFullscreen(fs)
+    -- top down, so the lowered floats keep their order
+    for i = #floats, 1, -1 do
+        hl.dispatch(hl.dsp.window.alter_zorder({ mode = "bottom", window = floats[i] }))
+    end
+end
+
+-- global so alt-tab.py and the overview can call it
+function raiseFullscreen(selector)
+    local w
+    if selector ~= nil then
+        w = hl.get_window(selector)
+    else
+        w = hl.get_active_window()
+    end
+    if w ~= nil then coverFloats(w) end
+end
+
+local function inside(pos, x, y, width, height)
+    return pos.x >= x and pos.y >= y and pos.x < x + width and pos.y < y + height
+end
+
+local function insideWindow(pos, w)
+    return inside(pos, w.at.x, w.at.y, w.size.x, w.size.y)
+end
+
+-- This runs before Hyprland moves focus, and hover may already have focused
+-- the fullscreen window, so go by what is under the cursor.
+local function clickRaisesFullscreen()
+    local ws = hl.get_active_special_workspace() or hl.get_active_workspace()
+    local fs = ws and ws.fullscreen_window
+    if fs == nil then return end
+    local floats = floatsOverFullscreen(fs)
+    if #floats == 0 then return end
+
+    local pos = hl.get_cursor_pos()
+    if pos == nil or not insideWindow(pos, fs) then return end
+    for _, w in ipairs(floats) do
+        if insideWindow(pos, w) then return end
+    end
+    for _, w in ipairs(hl.get_windows({ mapped = true }) or {}) do
+        if w.pinned and insideWindow(pos, w) then return end
+    end
+    -- panels, rofi and notifications sit above everything
+    for _, layer in ipairs(hl.get_layers() or {}) do
+        local above = layer.layer == 3 or (layer.layer == 2 and layer.above_fullscreen)
+        if above and layer.mapped ~= false and inside(pos, layer.x, layer.y, layer.w, layer.h) then
+            return
+        end
+    end
+
+    coverFloats(fs)
+end
+
+-- hover only focuses, a click raises. the click still reaches the app.
+for _, button in ipairs({ "mouse:272", "mouse:273", "mouse:274" }) do
+    hl.bind(button, function() pcall(clickRaisesFullscreen) end, { non_consuming = true })
+end
+
 -- focus and raise. arrows stay for the app.
 local function focusRaise(direction)
     return function()
+        local before = hl.get_active_window()
         hl.dispatch(hl.dsp.focus({ direction = direction }))
         hl.dispatch(hl.dsp.window.bring_to_top())
+        local after = hl.get_active_window()
+        if after ~= nil and (before == nil or before.address ~= after.address) then
+            coverFloats(after)
+        end
     end
 end
 hl.bind(mainMod .. " + M", focusRaise("left"))

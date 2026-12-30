@@ -115,12 +115,6 @@ if [[ "$RELOAD_APPS" != "--generate-only" && "$RELOAD_APPS" != "-g" ]]; then
             run_if_exists kitty @ --to "unix:$SOCKET" set-colors -a -c ~/.config/kitty/kitty-colors.conf
         fi
     done
-
-    for sock in /tmp/nvim*; do
-        if [ -S "$sock" ]; then
-            run_if_exists nvim --server "$sock" --remote-send "<cmd>colorscheme lush-colors<CR>"
-        fi
-    done
 fi
 
 "$HOME/.config/quickshell/scripts/apply-app-theme.sh" || true

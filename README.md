@@ -1,7 +1,7 @@
 # Hyprland
 
 **An Arch Linux desktop built around Hyprland, Quickshell, and colors taken from the wallpaper.**
-One palette follows the terminal, editor, GTK and Qt apps, notifications, and Firefox.
+One palette follows the terminal, GTK and Qt apps, notifications, and Firefox.
 
 [![Arch Linux](https://img.shields.io/badge/Arch_Linux-1793D1?style=flat-square&logo=archlinux&logoColor=white)](https://archlinux.org)
 [![Hyprland](https://img.shields.io/badge/Hyprland-Lua-58E1FF?style=flat-square)](https://hypr.land)
@@ -18,7 +18,7 @@ cd Hyprland
 ## Highlights
 
 **Wallpaper colors everywhere**
-matugen reads the current picture and recolors Quickshell, Kitty, Rofi, Mako, GTK, Qt, Neovim, and Firefox. A new wallpaper rebuilds the palette.
+matugen reads the current picture and recolors Quickshell, Kitty, Rofi, Mako, GTK, Qt, and Firefox. A new wallpaper rebuilds the palette.
 
 **Overlays instead of a bar**
 Quickshell draws the launcher, settings, notifications, power screen, VPN list, wallpaper picker, and Super+Tab overview. The overview shows each live window as its own card.
@@ -120,7 +120,7 @@ git pull
 | Wallpaper | `awww` for stills and GIFs, `mpvpaper` for videos |
 | GTK | adw-gtk3-dark |
 | Cursor | Bibata Modern Ice |
-| Editor | Neovim. Movement is remapped for Dvorak (`n` down, `e` up, `i` right, `u` insert) |
+| Editor | Neovim with LazyVim |
 | Browser | Zen Browser |
 | Task manager | htop, on `Super+I` |
 
@@ -151,6 +151,7 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | Super + apostrophe | Close window |
 | Super + H | Float, or leave fullscreen and tile |
 | Super + B | Fullscreen |
+| Click a fullscreen window | Send floating windows behind it |
 | Super + M / Z | Focus left / right and raise the window |
 | Super + V / W | Focus up / down and raise the window |
 | Super + Shift + M / Z | Move the window left / right |
@@ -226,7 +227,7 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 
 Official repositories:
 
-`hyprland` `hypridle` `hyprlock` `hyprsunset` `hyprshutdown` `hyprpolkitagent` `hyprpaper` `hyprshot` `xdg-desktop-portal-hyprland` `xdg-desktop-portal-gtk` `kitty` `rofi` `mako` `quickshell` `awww` `matugen` `ffmpeg` `firefox-developer-edition` `pipewire` `wireplumber` `grim` `slurp` `wl-clipboard` `tesseract` `jq` `playerctl` `brightnessctl` `adw-gtk-theme` `qt6ct` `fastfetch` `neovim` `htop` `xdg-utils` `ttf-jetbrains-mono-nerd` `ttf-iosevka-nerd` `noto-fonts` `adwaita-fonts` `make` `git`
+`hyprland` `hypridle` `hyprlock` `hyprsunset` `hyprshutdown` `hyprpolkitagent` `hyprpaper` `hyprshot` `xdg-desktop-portal-hyprland` `xdg-desktop-portal-gtk` `kitty` `rofi` `mako` `quickshell` `awww` `matugen` `ffmpeg` `firefox-developer-edition` `pipewire` `wireplumber` `grim` `slurp` `wl-clipboard` `tesseract` `jq` `playerctl` `brightnessctl` `adw-gtk-theme` `qt6ct` `fastfetch` `neovim` `ripgrep` `fd` `tree-sitter-cli` `unzip` `htop` `xdg-utils` `ttf-jetbrains-mono-nerd` `ttf-iosevka-nerd` `noto-fonts` `adwaita-fonts` `make` `git`
 
 Chaotic-AUR, or the AUR through yay:
 

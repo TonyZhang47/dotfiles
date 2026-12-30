@@ -51,6 +51,8 @@ def focus(win):
     hypr("dispatch", f'hl.dsp.focus({{ window = "address:{addr}" }})')
     if win.get("floating"):
         hypr("dispatch", "hl.dsp.window.bring_to_top()")
+    if win.get("fullscreen"):
+        hypr("eval", f'raiseFullscreen("address:{addr}")')
 
 
 def main():

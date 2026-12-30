@@ -9,14 +9,6 @@ output_path = '~/.config/quickshell/colors.scss'
 input_path = '~/.config/matugen/templates/kitty-colors.conf'
 output_path = '~/.config/kitty/kitty-colors.conf'
 
-[templates.lush]
-input_path = '~/.config/matugen/templates/lush-colors.json'
-output_path = '~/.config/nvim/colors/lush-colors.json'
-
-[templates.vim]
-input_path = '~/.config/matugen/templates/vim-colors.vim'
-output_path = '~/.config/nvim/colors/vim-colors.vim'
-
 [templates.rofi]
 input_path = '~/.config/matugen/templates/rofi-dark-colors.rasi'
 output_path = '~/.config/rofi/rofi-dark-colors.rasi'

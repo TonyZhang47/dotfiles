@@ -21,7 +21,7 @@ PACMAN_PKGS=(
   noto-fonts noto-fonts-cjk noto-fonts-emoji adwaita-fonts
   adw-gtk-theme
   networkmanager bluez bluez-utils wireguard-tools
-  fastfetch neovim
+  fastfetch neovim ripgrep fd tree-sitter-cli unzip
   qt6ct
   power-profiles-daemon
   awww matugen firefox-developer-edition polkit
