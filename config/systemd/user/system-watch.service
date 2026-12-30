@@ -1,0 +1,14 @@
+[Unit]
+Description=Notify about disk, updates, failed services, dGPU, and Wi-Fi
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.config/quickshell/scripts/system-watch.py
+Restart=on-failure
+RestartSec=2
+Slice=session.slice
+
+[Install]
+WantedBy=default.target

@@ -74,7 +74,7 @@ The installer also:
 * Enables NetworkManager when no other network daemon is already running, and enables Bluetooth.
 * Copies `config/` to `~/.config/`, the GTK 2 theme file to `~/.gtkrc-2.0`, the local binaries, and the desktop files. Wallpapers already in `~/.config/wallpapers` and `~/.config/live-wallpapers` stay where they are.
 * Rewrites `__HOME__` in the copied configs to your home directory.
-* Enables Quickshell, wallpaper previews, hyprsunset, clipboard history, hardware temperature notices, terminal input notices, PipeWire, and the Hyprland polkit agent.
+* Enables Quickshell, wallpaper previews, hyprsunset, clipboard history, PipeWire, and the Hyprland polkit agent. It also turns on notices for hardware temperature, terminal input, account lockouts, and system health, which covers disk space, updates, failed services, and Wi-Fi.
 
 Editor, browser, and git profiles are not in this repo.
 
@@ -214,7 +214,7 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | `config/kitty/`, `rofi/`, `mako/` | Programs themed from the wallpaper |
 | `config/wallpapers/` | Pictures the picker shows |
 | `config/rice/cssreload.c` | GTK module so open GTK windows can recolor without closing |
-| `config/systemd/user/` | Quickshell, wallpaper previews, hyprsunset, clipboard, hardware watch, terminal input notices, memory guard, RAM caps |
+| `config/systemd/user/` | Quickshell, wallpaper previews, hyprsunset, clipboard, hardware watch, terminal input notices, account lock watch, system watch, memory guard, RAM caps |
 | `home/.gtkrc-2.0` | GTK 2 theme |
 | `local-bin/` | qs wrapper and hyprsunset |
 | `local-share/applications/` | Zen, Firefox, and Neovim launchers |
@@ -227,7 +227,7 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 
 Official repositories:
 
-`hyprland` `hypridle` `hyprlock` `hyprsunset` `hyprshutdown` `hyprpolkitagent` `hyprpaper` `hyprshot` `xdg-desktop-portal-hyprland` `xdg-desktop-portal-gtk` `kitty` `rofi` `mako` `quickshell` `awww` `matugen` `ffmpeg` `firefox-developer-edition` `pipewire` `wireplumber` `grim` `slurp` `wl-clipboard` `tesseract` `jq` `playerctl` `brightnessctl` `adw-gtk-theme` `qt6ct` `fastfetch` `neovim` `ripgrep` `fd` `tree-sitter-cli` `unzip` `htop` `xdg-utils` `ttf-jetbrains-mono-nerd` `ttf-iosevka-nerd` `noto-fonts` `adwaita-fonts` `make` `git`
+`hyprland` `hypridle` `hyprlock` `hyprsunset` `hyprshutdown` `hyprpolkitagent` `hyprpaper` `hyprshot` `xdg-desktop-portal-hyprland` `xdg-desktop-portal-gtk` `kitty` `rofi` `mako` `quickshell` `awww` `matugen` `ffmpeg` `firefox-developer-edition` `pipewire` `wireplumber` `grim` `slurp` `wl-clipboard` `tesseract` `jq` `playerctl` `brightnessctl` `adw-gtk-theme` `qt6ct` `fastfetch` `neovim` `pacman-contrib` `ripgrep` `fd` `tree-sitter-cli` `unzip` `htop` `xdg-utils` `ttf-jetbrains-mono-nerd` `ttf-iosevka-nerd` `noto-fonts` `adwaita-fonts` `make` `git`
 
 Chaotic-AUR, or the AUR through yay:
 

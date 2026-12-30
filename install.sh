@@ -21,7 +21,7 @@ PACMAN_PKGS=(
   noto-fonts noto-fonts-cjk noto-fonts-emoji adwaita-fonts
   adw-gtk-theme
   networkmanager bluez bluez-utils wireguard-tools
-  fastfetch neovim ripgrep fd tree-sitter-cli unzip
+  fastfetch neovim ripgrep fd tree-sitter-cli unzip pacman-contrib
   qt6ct
   power-profiles-daemon
   awww matugen firefox-developer-edition polkit
@@ -303,6 +303,8 @@ rewrite_home() {
     "$HOME/.config/systemd/user/clip-history.service"
     "$HOME/.config/systemd/user/hardware-watch.service"
     "$HOME/.config/systemd/user/terminal-input-watch.service"
+    "$HOME/.config/systemd/user/faillock-watch.service"
+    "$HOME/.config/systemd/user/system-watch.service"
     "$HOME/.config/systemd/user/quickshell.service"
     "$HOME/.config/systemd/user/memory-guard.service"
     "$HOME/.config/systemd/user/apply-ram-caps.service"
@@ -366,10 +368,10 @@ tune_gpu() {
 enable_user_services() {
   log "User services"
   systemctl --user daemon-reload || true
-  systemctl --user enable wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service terminal-input-watch.service quickshell.service memory-guard.service apply-ram-caps.timer || true
+  systemctl --user enable wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service terminal-input-watch.service faillock-watch.service system-watch.service quickshell.service memory-guard.service apply-ram-caps.timer || true
   systemctl --user enable pipewire.service pipewire-pulse.service wireplumber.service || true
   systemctl --user enable hyprpolkitagent.service || true
-  systemctl --user start wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service terminal-input-watch.service \
+  systemctl --user start wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service terminal-input-watch.service faillock-watch.service system-watch.service \
     memory-guard.service apply-ram-caps.timer \
     pipewire.service pipewire-pulse.service wireplumber.service \
     hyprpolkitagent.service || echo "User services are enabled. They start with the graphical session."

@@ -95,6 +95,8 @@ hl.exec_cmd("systemctl --user start clip-history.service")
 hl.exec_cmd("systemctl --user start hardware-watch.service")
 hl.exec_cmd("systemctl --user start wallpaper-watch.service")
 hl.exec_cmd("systemctl --user start terminal-input-watch.service")
+hl.exec_cmd("systemctl --user start faillock-watch.service")
+hl.exec_cmd("systemctl --user start system-watch.service")
 hl.exec_cmd("systemctl --user start memory-guard.service")
 hl.exec_cmd(home .. "/.config/hypr/scripts/load-kinetic-scroll.sh")
 end)
@@ -275,7 +277,16 @@ hl.gesture({
 -- Touchpad fling after the fingers lift. Browsers keep their own kinetic
 -- scrolling; kitty already has momentum in its scrollback.
 -- Plugin keys use underscores, and they only exist after the plugin loads.
-pcall(function()
+-- At startup load-kinetic-scroll.sh applies them; this covers later reloads.
+-- pcall cannot hide unknown-key errors, so check that the plugin is loaded.
+local kineticScrollLoaded = false
+for _, plugin in ipairs(hl.get_loaded_plugins()) do
+    if plugin.name == "hypr-kinetic-scroll" then
+        kineticScrollLoaded = true
+        break
+    end
+end
+if kineticScrollLoaded then
     hl.config({
         plugin = {
             kinetic_scroll = {
@@ -293,7 +304,7 @@ pcall(function()
             },
         },
     })
-end)
+end
 
 ---------------------
 ---- KEYBINDINGS ----
