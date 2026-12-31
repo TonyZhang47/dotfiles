@@ -39,7 +39,7 @@ CONFIG_DIRS=(
   quickshell fastfetch firefox-theme fontconfig
   gtk-3.0 gtk-4.0 hypr kitty mako matugen
   nvim qt6ct rice rofi
-  xsettingsd
+  xsettingsd MangoHud
 )
 
 CONFIG_FILES=(
@@ -305,6 +305,7 @@ rewrite_home() {
     "$HOME/.config/systemd/user/terminal-input-watch.service"
     "$HOME/.config/systemd/user/faillock-watch.service"
     "$HOME/.config/systemd/user/system-watch.service"
+    "$HOME/.config/systemd/user/battery-guard.service"
     "$HOME/.config/systemd/user/quickshell.service"
     "$HOME/.config/systemd/user/memory-guard.service"
     "$HOME/.config/systemd/user/apply-ram-caps.service"
@@ -368,10 +369,10 @@ tune_gpu() {
 enable_user_services() {
   log "User services"
   systemctl --user daemon-reload || true
-  systemctl --user enable wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service terminal-input-watch.service faillock-watch.service system-watch.service quickshell.service memory-guard.service apply-ram-caps.timer || true
+  systemctl --user enable wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service terminal-input-watch.service faillock-watch.service system-watch.service battery-guard.service quickshell.service memory-guard.service apply-ram-caps.timer || true
   systemctl --user enable pipewire.service pipewire-pulse.service wireplumber.service || true
   systemctl --user enable hyprpolkitagent.service || true
-  systemctl --user start wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service terminal-input-watch.service faillock-watch.service system-watch.service \
+  systemctl --user start wallpaper-watch.service hyprsunset.service clip-history.service hardware-watch.service terminal-input-watch.service faillock-watch.service system-watch.service battery-guard.service \
     memory-guard.service apply-ram-caps.timer \
     pipewire.service pipewire-pulse.service wireplumber.service \
     hyprpolkitagent.service || echo "User services are enabled. They start with the graphical session."

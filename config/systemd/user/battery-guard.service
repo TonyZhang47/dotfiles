@@ -1,0 +1,14 @@
+[Unit]
+Description=Warn about low battery and close heavy apps at 5%
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.config/quickshell/scripts/battery-guard.py
+Restart=always
+RestartSec=2
+Slice=session.slice
+
+[Install]
+WantedBy=default.target

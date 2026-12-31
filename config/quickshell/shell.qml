@@ -14,6 +14,7 @@ ShellRoot {
     Overview {}
     Vpn {}
     Power {}
+    StatsOverlay {}
 
     // Keep the overview wallpaper decoded so Super+Tab does not hitch on first paint.
     PanelWindow {

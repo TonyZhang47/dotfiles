@@ -7,6 +7,7 @@ Singleton {
 
     property string open: ""
     property bool panelCancel: false
+    property bool stats: false
 
     readonly property var panels: ["control-center", "wallpaper", "settings", "notifications", "launcher", "vpn", "overview", "power"]
 
@@ -16,6 +17,10 @@ Singleton {
     }
 
     function toggle(name) {
+        if (name === "stats") {
+            root.stats = !root.stats
+            return
+        }
         if (!panels.includes(name))
             return
         root.panelCancel = false

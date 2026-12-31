@@ -97,6 +97,7 @@ hl.exec_cmd("systemctl --user start wallpaper-watch.service")
 hl.exec_cmd("systemctl --user start terminal-input-watch.service")
 hl.exec_cmd("systemctl --user start faillock-watch.service")
 hl.exec_cmd("systemctl --user start system-watch.service")
+hl.exec_cmd("systemctl --user start battery-guard.service")
 hl.exec_cmd("systemctl --user start memory-guard.service")
 hl.exec_cmd(home .. "/.config/hypr/scripts/load-kinetic-scroll.sh")
 end)
@@ -510,7 +511,7 @@ local function clickRaisesFullscreen()
     -- panels, rofi and notifications sit above everything
     for _, layer in ipairs(hl.get_layers() or {}) do
         local above = layer.layer == 3 or (layer.layer == 2 and layer.above_fullscreen)
-        if above and layer.mapped ~= false and inside(pos, layer.x, layer.y, layer.w, layer.h) then
+        if above and layer.namespace ~= "qs-stats" and layer.mapped ~= false and inside(pos, layer.x, layer.y, layer.w, layer.h) then
             return
         end
     end
@@ -537,6 +538,30 @@ local function focusRaise(direction)
 end
 hl.bind(mainMod .. " + M", focusRaise("left"))
 hl.bind(mainMod .. " + Z", focusRaise("right"))
+-- Super+Alt+Z toggles MangoHud in a game and the desktop stats overlay elsewhere.
+function toggleMangoHud()
+    local w = hl.get_active_window()
+    local pid = w and tonumber(w.pid)
+    if pid == nil or pid <= 0 then return false end
+    local sockets = io.open("/proc/net/unix", "r")
+    if sockets == nil then return false end
+    local any = sockets:read("a"):find("@mangohud-", 1, true)
+    sockets:close()
+    if not any then return false end
+    -- Hyprland reaps children itself, so read the answer from output.
+    local pipe = io.popen(home .. "/.config/hypr/scripts/mangohud-toggle.py " .. math.floor(pid) .. " 2>/dev/null")
+    if pipe == nil then return false end
+    local answer = pipe:read("a") or ""
+    pipe:close()
+    return answer:find("toggled", 1, true) ~= nil
+end
+function toggleStats()
+    local ok, toggled = pcall(toggleMangoHud)
+    if not (ok and toggled) then
+        hl.dispatch(hl.dsp.exec_cmd(home .. "/.config/quickshell/scripts/toggle.sh stats"))
+    end
+end
+hl.bind("SUPER + ALT + Z", toggleStats)
 hl.bind(mainMod .. " + V", focusRaise("up"))
 hl.bind(mainMod .. " + W", focusRaise("down"))
 
@@ -574,6 +599,12 @@ hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(home .. "/.config/quickshell/scripts/
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(home .. "/.config/quickshell/scripts/toggle.sh vpn"))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/firefox-detach-tab.sh"))
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/tasks.sh"))
+
+hl.layer_rule({
+    name = "stats-still",
+    match = { namespace = "^qs-stats$" },
+    no_anim = true,
+})
 
 hl.layer_rule({
     name = "overview-still",

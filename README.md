@@ -35,6 +35,12 @@ Images live in `~/.config/wallpapers`, grouped by folder. Live GIFs and videos l
 **Memory guard**
 A user service watches available RAM. If a process starts filling memory, it is stopped before the desktop freezes. Slice caps keep leftover jobs from growing without a limit.
 
+**Battery guard**
+A user service warns at 20% and 15%, even when a charger is connected but can't keep up. At 5%, if the battery is still draining, it closes heavy apps.
+
+**Stats overlay**
+`Super+Alt+Z` shows GPU, CPU, RAM, and battery readings in a box you can drag. Double-click the box to put it back in the corner. In a game running MangoHud, the same keys toggle MangoHud. MangoHud is optional, and `~/.config/MangoHud/MangoHud.conf` sets up the control socket this needs.
+
 **Zen Browser on this workspace**
 A link opens in the Zen window already here. If Zen is only open on another workspace, a new window starts here. `Super+D` moves the current Firefox Developer Edition tab into its own floating window.
 
@@ -74,7 +80,7 @@ The installer also:
 * Enables NetworkManager when no other network daemon is already running, and enables Bluetooth.
 * Copies `config/` to `~/.config/`, the GTK 2 theme file to `~/.gtkrc-2.0`, the local binaries, and the desktop files. Wallpapers already in `~/.config/wallpapers` and `~/.config/live-wallpapers` stay where they are.
 * Rewrites `__HOME__` in the copied configs to your home directory.
-* Enables Quickshell, wallpaper previews, hyprsunset, clipboard history, PipeWire, and the Hyprland polkit agent. It also turns on notices for hardware temperature, terminal input, account lockouts, and system health, which covers disk space, updates, failed services, and Wi-Fi.
+* Enables Quickshell, wallpaper previews, hyprsunset, clipboard history, PipeWire, and the Hyprland polkit agent. It also turns on notices for hardware temperature, terminal input, account lockouts, low battery, and system health, which covers disk space, updates, failed services, and Wi-Fi.
 
 Editor, browser, and git profiles are not in this repo.
 
@@ -179,6 +185,7 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | Super + Shift + N | Notification history |
 | Super + Shift + A | Machine specs |
 | Super + I | Task manager |
+| Super + Alt + Z | Stats overlay, or MangoHud in a game |
 | Super + L | Power screen, with the clock and machine stats |
 | Super + F | VPN connections |
 | Super + D | Detach the current Firefox tab |
@@ -214,7 +221,7 @@ Dvorak is the layout these letters assume. If the installer switched you to QWER
 | `config/kitty/`, `rofi/`, `mako/` | Programs themed from the wallpaper |
 | `config/wallpapers/` | Pictures the picker shows |
 | `config/rice/cssreload.c` | GTK module so open GTK windows can recolor without closing |
-| `config/systemd/user/` | Quickshell, wallpaper previews, hyprsunset, clipboard, hardware watch, terminal input notices, account lock watch, system watch, memory guard, RAM caps |
+| `config/systemd/user/` | Quickshell, wallpaper previews, hyprsunset, clipboard, hardware watch, terminal input notices, account lock watch, system watch, battery guard, memory guard, RAM caps |
 | `home/.gtkrc-2.0` | GTK 2 theme |
 | `local-bin/` | qs wrapper and hyprsunset |
 | `local-share/applications/` | Zen, Firefox, and Neovim launchers |
